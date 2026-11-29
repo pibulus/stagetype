@@ -51,10 +51,18 @@
   ::selection { background: var(--pill-soft); color: #1e1714; }
 
   header {
-    position: sticky; top: 0; z-index: 10; background: var(--ground);
+    position: sticky; top: 0; z-index: 20; background: var(--ground);
     padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
     display: flex; gap: 10px; align-items: center;
     border-bottom: 1.5px solid color-mix(in srgb, var(--line) 24%, transparent);
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 100%;
+    height: 26px;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 72%, transparent) 45%, transparent 100%);
   }
   .live-badge {
     font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 12.5px;
@@ -95,13 +103,47 @@
 
   #panel { position: relative; }
   #panel[open] > summary { background: var(--pill); color: #1e1714; border-color: #1e1714; }
+  .panel-scrim {
+    position: fixed; inset: 0; z-index: 15;
+    background: rgba(30, 23, 20, 0.28);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+  }
   .panel-body {
     position: absolute; top: calc(100% + 8px); right: 0;
     background: var(--surface); border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--line);
-    border-radius: 22px; padding: 16px;
+    border-radius: 22px; padding: 14px 16px 16px;
     width: min(306px, calc(100vw - 28px));
     max-height: calc(100dvh - 88px); overflow-y: auto; overscroll-behavior: contain;
-    display: flex; flex-direction: column; gap: 13px; z-index: 25;
+    display: flex; flex-direction: column; gap: 12px; z-index: 25;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 16%, transparent);
+  }
+  .panel-head-title {
+    font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: var(--ink);
+  }
+  .panel-close {
+    width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0;
+    border-radius: 999px; font-size: 16px; line-height: 1; box-shadow: none;
+    background: var(--ground); border: 1.5px solid color-mix(in srgb, var(--line) 45%, transparent);
+  }
+  .panel-divider {
+    border: 0; margin: 2px 0; height: 1px;
+    background: color-mix(in srgb, var(--line) 20%, transparent);
+  }
+  .toggle-row {
+    width: 100%; justify-content: space-between; box-shadow: none; padding: 0 12px 0 15px;
+  }
+  .toggle-pill {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--ground); color: var(--muted);
+    border: 1.5px solid color-mix(in srgb, var(--line) 35%, transparent);
+  }
+  .toggle-row[aria-pressed="true"] .toggle-pill {
+    background: #1e1714; color: #fffdf5; border-color: #1e1714;
   }
   .panel-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .panel-label { width: 100%; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
@@ -137,13 +179,13 @@
   /* Feed Area */
   #feed {
     flex: 1 0 auto; width: 100%;
-    padding: 24px 20px 100px; font-size: var(--size); line-height: 1.5; max-width: 46em; margin: 0 auto;
+    padding: 28px 20px 100px; font-size: var(--size); line-height: 1.5; max-width: 46em; margin: 0 auto;
     font-family: var(--face, var(--face-system)); font-weight: var(--weight, 400);
   }
   #feed p { margin: 0 0 .75em; opacity: .82; transition: opacity .5s ease; }
   #feed p.fresh { opacity: 1; font-weight: min(700, calc(var(--weight, 400) + 200)); }
   :root[data-flow="settled"] #interim { display: none; }
-  #feed p.fresh span {
+  #feed p.fresh .fresh-accent {
     background-image: linear-gradient(color-mix(in srgb, var(--pill-soft) 58%, transparent), color-mix(in srgb, var(--pill-soft) 58%, transparent));
     background-repeat: no-repeat; background-size: 0% 45%; background-position: 0 85%;
     animation: sweep 1.1s var(--spring) .1s forwards;
@@ -180,8 +222,8 @@
   @keyframes sweep { to { background-size: 100% 45%; } }
 
   /* Keep dark-theme highlight washes within WCAG AAA/AA caption contrast floors. */
-  :root[data-theme="espresso"] #feed p.fresh span,
-  :root[data-theme="night"] #feed p.fresh span {
+  :root[data-theme="espresso"] #feed p.fresh .fresh-accent,
+  :root[data-theme="night"] #feed p.fresh .fresh-accent {
     background-image: linear-gradient(color-mix(in srgb, var(--pill-soft) 24%, transparent), color-mix(in srgb, var(--pill-soft) 24%, transparent));
   }
   :root[data-loose="1"] #feed { line-height: 1.95; }
@@ -361,6 +403,10 @@
   <details id="panel">
     <summary aria-label="Reading settings">Aa</summary>
     <div class="panel-body">
+      <div class="panel-head">
+        <span class="panel-head-title">Reading settings</span>
+        <button type="button" id="panelCloseBtn" class="panel-close" aria-label="Close settings">×</button>
+      </div>
       <div class="panel-row">
         <span class="panel-label">Text size</span>
         <button id="smaller" type="button" aria-label="Smaller text">A−</button>
@@ -401,12 +447,17 @@
           <button type="button" data-v="settled" aria-pressed="false">Settled</button>
         </div>
       </div>
-      <button id="loose" type="button" class="wide" aria-pressed="false">Loose spacing</button>
+      <button id="loose" type="button" class="wide toggle-row" aria-pressed="false">
+        <span>Loose spacing</span>
+        <span class="toggle-pill" id="looseState" aria-hidden="true">Off</span>
+      </button>
+      <hr class="panel-divider">
       <button type="button" class="wide copy-btn">Copy transcript</button>
       <button type="button" class="wide" id="printBtn">Print or Save PDF</button>
     </div>
   </details>
 </header>
+<div id="panelScrim" class="panel-scrim" hidden aria-hidden="true"></div>
 
 <h1 id="talkTitle" hidden></h1>
 <main id="feed" dir="auto">
@@ -442,7 +493,7 @@
     <button type="button" class="copy-btn">Copy transcript</button>
     <button id="cardPrintBtn" type="button">Print / PDF</button>
   </div>
-  <p class="run-next">Giving a talk soon? <a href="/demo" target="_blank" rel="noopener noreferrer">Open StageType for the next room →</a></p>
+  <p class="run-next">Giving a talk soon? <a href="/demo" target="_blank" rel="noopener noreferrer">Open StageType →</a></p>
 </section>
 
 <section id="closedCard" class="takehome-card" aria-labelledby="closedTitle" hidden>
@@ -459,7 +510,7 @@
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { store, fileStem, download, LINK_RE, linkTarget, extractLinks, prose: sharedProse, isRtlLang } = window.StageTypeShared;
+const { store, fileStem, download, LINK_RE, linkTarget, extractLinks, prose: sharedProse, isRtlLang, splitAccentTail } = window.StageTypeShared;
 const roomId = location.pathname.split("/").pop();
 const feed = $("#feed"), interimEl = $("#interim"), announcer = $("#liveAnnouncer");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -484,6 +535,8 @@ function applyPrefs() {
   $("#bigger").disabled = size >= 56;
   $$(".swatch").forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.t === theme)));
   $("#loose").setAttribute("aria-pressed", String(loose));
+  const looseState = $("#looseState");
+  if (looseState) looseState.textContent = loose ? "On" : "Off";
   document.documentElement.style.setProperty("--face", `var(--face-${face})`);
   document.documentElement.style.setProperty("--weight", weight);
   document.documentElement.dataset.face = face;
@@ -502,11 +555,24 @@ $("#face").onchange = () => { face = $("#face").value; store.set("stl-face", fac
 $$("#weightSeg button").forEach((b) => b.onclick = () => { weight = b.dataset.v; store.set("stl-weight", weight); applyPrefs(); });
 $$("#flowSeg button").forEach((b) => b.onclick = () => { flow = b.dataset.v; store.set("stl-flow", flow); applyPrefs(); });
 
-// Close Aa settings popover on outside click (without accidentally starring a line underneath!).
+// Close Aa settings popover on outside click, backdrop scrim tap, or × button (without starring a line underneath!).
+const panelEl = $("#panel");
+const panelScrim = $("#panelScrim");
+const syncPanelScrim = () => { if (panelScrim) panelScrim.hidden = !panelEl?.open; };
+panelEl?.addEventListener("toggle", syncPanelScrim);
+panelScrim?.addEventListener("click", (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (panelEl) panelEl.open = false;
+  syncPanelScrim();
+});
+$("#panelCloseBtn")?.addEventListener("click", () => {
+  if (panelEl) { panelEl.open = false; panelEl.querySelector("summary")?.focus(); }
+  syncPanelScrim();
+});
 document.addEventListener("click", (e) => {
-  const panel = $("#panel");
-  if (panel?.open && !panel.contains(e.target)) {
-    panel.open = false;
+  if (panelEl?.open && !panelEl.contains(e.target)) {
+    panelEl.open = false;
+    syncPanelScrim();
     e.stopPropagation();
     e.preventDefault();
   }
@@ -528,15 +594,34 @@ document.addEventListener("visibilitychange", () => {
 
 const atBottom = () => innerHeight + scrollY >= document.body.scrollHeight - 80;
 let following = true;
+function syncJumpBtn() {
+  const jump = $("#jump");
+  if (!jump) return;
+  if (talkEnded) {
+    if (!linesArr.length || $("#endCard").hidden) {
+      jump.hidden = true;
+      return;
+    }
+    jump.textContent = "Jump to end";
+    jump.hidden = following;
+  } else {
+    jump.textContent = "Jump to live";
+    jump.hidden = following;
+  }
+}
 addEventListener("scroll", () => {
   following = atBottom();
-  $("#jump").hidden = following;
+  syncJumpBtn();
 }, { passive: true });
 
 $("#jump").onclick = () => {
   following = true;
   $("#jump").hidden = true;
-  scrollTo({ top: document.body.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+  if (talkEnded && !$("#endCard").hidden) {
+    $("#endCard").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  } else {
+    scrollTo({ top: document.body.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+  }
 };
 const follow = () => { if (following) scrollTo({ top: document.body.scrollHeight }); };
 
@@ -785,7 +870,19 @@ function addLine(text, animate = true, speaker = "") {
   }
   lastRenderedSpeaker = speaker || "";
   const span = document.createElement("span");
-  fillCaption(span, text);
+  const { head, tail: accentTail } = splitAccentTail(text, 6);
+  if (head && accentTail) {
+    fillCaption(span, head + " ");
+    const mark = document.createElement("span");
+    mark.className = "fresh-accent";
+    fillCaption(mark, accentTail);
+    span.append(mark);
+  } else {
+    const mark = document.createElement("span");
+    mark.className = "fresh-accent";
+    fillCaption(mark, text);
+    span.append(mark);
+  }
   p.append(span);
   feed.insertBefore(p, interimEl);
   linesArr.push(text);
@@ -987,6 +1084,7 @@ function connectStream() {
     $("#closedCard").hidden = true;
     $("#endCard").hidden = true;
     setState("live", "Live");
+    syncJumpBtn();
   });
 
   es.addEventListener("backlog", (e) => {
@@ -1214,7 +1312,7 @@ function talkOver(label, state = "ended", markEnded = true) {
   interimEl.textContent = "";
   $("#waiting")?.remove();
   setState(state, label);
-  $("#jump").hidden = true;
+  syncJumpBtn();
   if (linesArr.length) {
     $("#closedCard").hidden = true;
     paintStars();
@@ -1241,6 +1339,7 @@ function talkOver(label, state = "ended", markEnded = true) {
     }
 
     $("#endCard").hidden = false;
+    syncJumpBtn();
     if (markEnded) saveTalk(true);
     if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate([30, 80, 30]);
   } else {

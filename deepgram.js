@@ -137,7 +137,10 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
             if (!e.results[i].isFinal) txt += e.results[i][0].transcript + " ";
           }
           const trimmed = txt.trim();
-          if (trimmed) onInterim(trimmed);
+          if (trimmed) {
+            const parts = trimmed.split(/\s+/);
+            onInterim(parts.length > 20 ? parts.slice(-20).join(" ") : trimmed);
+          }
         };
         rec.onerror = () => {};
         rec.onend = () => {
@@ -159,7 +162,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
   // 1. Deepgram Nova-3 Streaming (with 600ms rolling pre-roll + 9s silence socket hibernate)
   async function start({
     roomId, token, source = "mic", lang = "en", keyterms = [], speaker = "", phoneId = "", pass = "",
-    onInterim, onFinal, onError, onReady,
+    onInterim, onFinal, onError, onReady, onLevel,
   }) {
     if (!window.WebSocket) throw new Error("this browser can't stream audio");
     const { node, teardown } = await openMicWorklet();
@@ -219,6 +222,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     node.port.onmessage = (e) => {
       if (stopped) return;
       const { pcm, rms = 0 } = e.data;
+      onLevel?.(rms);
       if (rms >= SPEECH_RMS) {
         hadSpeech = true;
         silentMs = 0;
@@ -276,7 +280,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
   // 2. Cloud Turbo: Dual-Track (0ms live interim + 10-15s VAD-gated Groq Whisper-v3-Turbo WAVs)
   async function startTurbo({
     roomId, token, source = "mic", lang = "en", keyterms = [], speaker = "", phoneId = "", pass = "",
-    onInterim, onFinal, onError, onReady,
+    onInterim, onFinal, onError, onReady, onLevel,
   }) {
     const { node, teardown } = await openMicWorklet();
     const shadow = startInterimShadow(lang, onInterim);
@@ -335,6 +339,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     node.port.onmessage = (e) => {
       if (stopped) return;
       const { pcm, rms = 0 } = e.data;
+      onLevel?.(rms);
       const chunk = new Int16Array(pcm);
 
       if (rms >= SPEECH_RMS) {
@@ -359,8 +364,8 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
         if (speechChunks.length > 0) {
           pauseMs += 100;
           // Hit Groq's 10s billing floor with zero rounding waste on normal flow,
-          // while still settling standalone short remarks after a 2.3s full pause.
-          if ((speechMs >= 10_200 && pauseMs >= 500) || (speechMs >= 1_100 && pauseMs >= 2_300)) {
+          // while still settling standalone short remarks after a 1.4s full pause.
+          if ((speechMs >= 10_200 && pauseMs >= 500) || (speechMs >= 800 && pauseMs >= 1_400)) {
             flushUtterance();
           }
         }
@@ -415,7 +420,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     });
   }
 
-  async function startOnDevice({ lang = "en", onInterim, onFinal, onError, onReady, onStatus }) {
+  async function startOnDevice({ lang = "en", onInterim, onFinal, onError, onReady, onStatus, onLevel }) {
     const { node, teardown } = await openMicWorklet();
     const shadow = startInterimShadow(lang, onInterim);
     let stopped = false;
@@ -477,6 +482,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     node.port.onmessage = (e) => {
       if (stopped) return;
       const { f32, rms = 0 } = e.data;
+      onLevel?.(rms);
       const chunk = new Float32Array(f32);
       if (rms >= SPEECH_RMS) {
         if (speechFloats.length === 0 && preRoll.length) {

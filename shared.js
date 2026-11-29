@@ -162,6 +162,43 @@
 
   const isRtlLang = (lang) => /^(ar|he|fa|ur)\b/i.test(String(lang || ""));
 
+  // Lightweight readability polish for unpunctuated Browser Speech segments.
+  function formatSpeechText(raw, lang = "en", addPeriod = false) {
+    let s = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    // Capitalize first letter if lowercase Latin (don't touch URLs like https:// or stage.talktype.app)
+    if (!/^(?:https?:\/\/|www\.|[a-z0-9-]+\.[a-z]{2,})/i.test(s)) {
+      s = s.replace(/^([a-zà-öø-ÿ])/, (m) => m.toUpperCase());
+    }
+    if (/^en\b/i.test(String(lang || "en"))) {
+      s = s.replace(/\bi(?=(?:'(?:m|ve|ll|d)\b|[\s,.;:!?]|$))/g, "I");
+    }
+    if (addPeriod && s.split(/\s+/).length >= 3 && !/[.!?。！？…,:;]$/.test(s)) {
+      s += ".";
+    }
+    return s;
+  }
+
+  // Split a caption so accent highlights only cover the final ~4-7 words (or final clause).
+  function splitAccentTail(text, maxWords = 6) {
+    const s = String(text || "").trim();
+    if (!s) return { head: "", tail: "" };
+    const tokens = s.split(/\s+/);
+    if (tokens.length <= maxWords) return { head: "", tail: s };
+    // Prefer a natural clause boundary within the last 3..8 words
+    let cutIdx = tokens.length - maxWords;
+    for (let i = Math.max(1, tokens.length - 8); i <= tokens.length - 3; i++) {
+      if (/[,;:.!?—–]$/.test(tokens[i - 1])) {
+        cutIdx = i;
+        break;
+      }
+    }
+    return {
+      head: tokens.slice(0, cutIdx).join(" "),
+      tail: tokens.slice(cutIdx).join(" "),
+    };
+  }
+
   window.StageTypeShared = {
     LANGUAGES,
     LINK_RE,
@@ -177,5 +214,7 @@
     prose,
     fillLanguages,
     isRtlLang,
+    formatSpeechText,
+    splitAccentTail,
   };
 })();
