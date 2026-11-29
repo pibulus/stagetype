@@ -1439,6 +1439,80 @@ Sitemap: ${origin}/sitemap.xml
     });
   }
 
+  if (
+    req.method === "GET" &&
+    !url.pathname.startsWith("/api/") &&
+    (req.headers.get("accept") ?? "").includes("text/html")
+  ) {
+    const html404 = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offstage · StageType</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/ghost.svg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem; background: #fffef7; color: #1e1714;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0.75rem;
+      background: #1e1714; color: #fffef7; padding: 0.55rem 0.95rem;
+      border-radius: 999px; text-decoration: none; font-weight: 700;
+    }
+    .skip-link:focus { left: 0.75rem; outline: 3px solid #c2410c; outline-offset: 2px; }
+    main {
+      width: 100%; max-width: 460px; background: #fbf1e4;
+      border: 2.5px solid #1e1714; border-radius: 24px; padding: 2.25rem 2rem;
+      box-shadow: 6px 6px 0 #1e1714; text-align: center;
+    }
+    .kicker {
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.16em;
+      text-transform: uppercase; color: #9a3412; margin-bottom: 0.65rem;
+    }
+    h1 { font-size: clamp(1.75rem, 5vw, 2.2rem); line-height: 1.15; margin-bottom: 0.85rem; }
+    p { color: #4a3f3a; line-height: 1.55; margin-bottom: 1.65rem; font-size: 0.98rem; }
+    a.btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 46px; padding: 0.7rem 1.45rem; border-radius: 999px;
+      background: #1e1714; color: #fffef7; text-decoration: none;
+      font-weight: 700; font-size: 0.96rem; border: 2px solid #1e1714;
+      transition: transform 0.14s ease;
+    }
+    a.btn:hover { transform: translateY(-2px); }
+    a.btn:focus-visible { outline: 3px solid #c2410c; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { a.btn { transition: none; } a.btn:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <main id="main-content">
+    <p class="kicker">404 · StageType</p>
+    <h1>Empty stage.</h1>
+    <p>No room is running at this address. Open a fresh stage on the main page.</p>
+    <a class="btn" href="/">Back to StageType</a>
+  </main>
+</body>
+</html>`;
+    return new Response(html404, {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-robots-tag": "noindex, nofollow",
+        "referrer-policy": "no-referrer",
+        "content-security-policy":
+          "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+      },
+    });
+  }
+
   return new Response("not here", { status: 404 });
 }
 

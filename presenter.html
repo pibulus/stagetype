@@ -1248,6 +1248,14 @@
       .look-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
+    .skip-link {
+      position: absolute; left: -9999px; top: 0.75rem; z-index: 9999;
+      background: #1e1714; color: #fffef7; padding: 0.55rem 0.95rem;
+      border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.88rem;
+    }
+    .skip-link:focus { left: 0.75rem; outline: 3px solid #c2410c; outline-offset: 2px; }
+    [data-pview] { min-height: 36px; min-width: 40px; }
+    @media (pointer: coarse) { [data-pview] { min-height: 44px; min-width: 44px; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
@@ -1256,6 +1264,7 @@
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to stage</a>
     <!-- Feather-Light Floating Corner Chrome (Zero Full-Width Header Bar at t=0!) -->
     <header class="top-chrome" aria-label="StageType controls">
       <div class="chrome-left">
@@ -1310,7 +1319,7 @@
     </div>
 
     <!-- OPEN SUNLIT VIEWPORT (State 1: Calm Lobby · State 2: Floating Live Canvas · State 3: Wrap) -->
-    <main class="open-stage">
+    <main id="main-content" class="open-stage">
       <span class="sr-only" id="monitorStyleBadge">Ink · Standard</span>
 
       <!-- STATE 1 (Lobby) & STATE 3 (Talk Wrapped): Unboxed Sunlit Pair -->
