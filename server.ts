@@ -177,6 +177,80 @@ const SITEMAP_PAGES = [
   { path: "/join", file: "join.html" },
 ].map((p) => ({ path: p.path, lastmod: fileLastMod(p.file) }));
 
+const EXPLOIT_PROBE_RE =
+  /^\/(?:wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|wp-json|wordpress|phpmyadmin|pma|adminer|cgi-bin|boaform|vendor\/phpunit|actuator|solr|telescope|elfinder|fckeditor|\.(?:env|git|svn|hg|aws|ssh|htaccess|htpasswd|ds_store))|\.(?:php|phtml|asp|aspx|jsp|jspx|cgi|sql|bak|old|orig|swp)$/i;
+
+const GOLD_BOT_RE =
+  /googlebot|google-inspectiontool|storebot-google|bingbot|msnbot|applebot(?!-extended)|duckduckbot|kagi|teclis|marginalia|qwant|mojeek|seznam|naver|yeti|brave|yandexbot|facebookexternalhit|facebot|meta-externalfetcher|twitterbot|discordbot|slackbot|telegrambot|whatsapp|linkedinbot|pinterest|redditbot|bluesky|cardyb|mastodon|pleroma|misskey|signal|embedly|iframely|oembed|skypeuripreview|snapchat|bingpreview|vkshare|oai-searchbot|chatgpt-user|perplexitybot|perplexity-user|claude-searchbot|claude-user|duckassistbot|mistralai-user|indexnow|chrome-lighthouse|pagespeed|playwright|curl|square|stripe/i;
+
+const BAD_BOT_RE =
+  /gptbot|claudebot|anthropic-ai|claude-web|ccbot|bytespider|google-extended|applebot-extended|meta-externalagent|facebookbot|amazonbot|amzn-searchbot|diffbot|omgili|cohere-ai|cohere-training-data-crawler|mistralai-training|youbot|ai2bot|imagesiftbot|webzio|timpibot|kangaroo bot|pangubot|img2dataset|kimibot|awariobot|awariosmartbot|awariorssbot|velenpublicwebcrawler|turnitinbot|magpie-crawler|ahrefsbot|ahrefssiteaudit|semrushbot|mj12bot|dotbot|blexbot|dataforseobot|serpstatbot|barkrowler|seekportbot|zoominfobot|mauibot|megaindex|petalbot|baiduspider|sogou|yisouspider|rogerbot|seobilitybot|httrack|webcopier|sitesnagger|teleport|webzip|webstripper|scrapy|zgrab|masscan|nuclei|nikto|sqlmap|wpscan|dirbuster|gobuster|feroxbuster|ffuf|acunetix|nessus|openvas|nmap|censys|shodan|l9explore|l9tcpid/i;
+
+function isBotGuardExempt(path: string): boolean {
+  return path === "/robots.txt" ||
+    path === "/sitemap.xml" ||
+    path === "/healthz" ||
+    path.startsWith("/.well-known/") ||
+    /^\/api\/(?:webhook(?:\/|$)|[^/]+\/webhook(?:\/|$))/i.test(path);
+}
+
+const ROBOTS_DISALLOW_BOTS = `# AI training & data-harvesting crawlers
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: Amazonbot
+User-agent: amzn-searchbot
+User-agent: Diffbot
+User-agent: Omgili
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: MistralAI-Training
+User-agent: YouBot
+User-agent: AI2Bot
+User-agent: ImagesiftBot
+User-agent: Webzio
+User-agent: Timpibot
+User-agent: Kangaroo Bot
+User-agent: PanguBot
+User-agent: img2dataset
+User-agent: KimiBot
+User-agent: AwarioBot
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+User-agent: VelenPublicWebCrawler
+User-agent: TurnitinBot
+User-agent: magpie-crawler
+Disallow: /
+
+# SEO parasite & aggressive scraper crawlers
+User-agent: AhrefsBot
+User-agent: AhrefsSiteAudit
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: SerpstatBot
+User-agent: Barkrowler
+User-agent: SeekportBot
+User-agent: ZoominfoBot
+User-agent: MauiBot
+User-agent: MegaIndex
+User-agent: PetalBot
+User-agent: Baiduspider
+User-agent: Sogou
+User-agent: YisouSpider
+User-agent: rogerbot
+User-agent: SeobilityBot
+Disallow: /`;
+
 export const rooms: Map<string, Room> = new Map();
 const codes = new Map<string, string>(); // join code -> room id, only while the room is open
 type Lobby = { id: string; code: string; exp: number };
@@ -629,6 +703,39 @@ export async function handler(req: Request, info?: Deno.ServeHandlerInfo): Promi
       headers: {
         location: `https://${url.host}${path}${url.search}`,
         "cache-control": "public, max-age=3600",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  }
+  const edgeSecHeaders: Record<string, string> = {
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    ...(isHttps ? { "strict-transport-security": "max-age=31536000; includeSubDomains" } : {}),
+  };
+  // Exploit / scanner probe paths -> instant 404 before route matching
+  if (EXPLOIT_PROBE_RE.test(path)) {
+    return new Response(head ? null : "Not found", {
+      status: 404,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=86400",
+        "x-robots-tag": "noindex, nofollow",
+        ...edgeSecHeaders,
+      },
+    });
+  }
+  // Gold-Tier allowlist FIRST, hard-block bad bots 403 (never block robots/sitemap/healthz/well-known/webhooks)
+  const ua = req.headers.get("user-agent") ?? "";
+  if (!isBotGuardExempt(path) && ua && !GOLD_BOT_RE.test(ua) && BAD_BOT_RE.test(ua)) {
+    return new Response(head ? null : "Forbidden", {
+      status: 403,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=3600",
+        "x-robots-tag": "noindex, nofollow",
+        ...edgeSecHeaders,
       },
     });
   }
@@ -638,14 +745,31 @@ export async function handler(req: Request, info?: Deno.ServeHandlerInfo): Promi
   const canonicalProto = isHttps || (behindProxy && !isLocalHost) ? "https" : url.protocol.replace(":", "");
   if (get && path === "/robots.txt") {
     const origin = `${canonicalProto}://${url.host}`;
-    const body =
-      `User-agent: *\nAllow: /\nAllow: /demo\nAllow: /join\nDisallow: /live/\nDisallow: /live$\nDisallow: /j/\nDisallow: /mic/\nDisallow: /ticker/\nDisallow: /api/\nDisallow: /healthz\nDisallow: /version.json\nSitemap: ${origin}/sitemap.xml\n`;
+    const body = `# Content Signals (https://contentsignals.org)
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Allow: /demo
+Allow: /join
+Disallow: /live/
+Disallow: /live$
+Disallow: /j/
+Disallow: /mic/
+Disallow: /ticker/
+Disallow: /api/
+Disallow: /healthz
+Disallow: /version.json
+
+${ROBOTS_DISALLOW_BOTS}
+
+Sitemap: ${origin}/sitemap.xml
+`;
     return new Response(head ? null : body, {
       headers: {
         "content-type": "text/plain; charset=utf-8",
         "content-length": String(enc.encode(body).byteLength),
         "cache-control": "public, max-age=3600",
-        "x-content-type-options": "nosniff",
+        ...edgeSecHeaders,
       },
     });
   }
@@ -661,7 +785,7 @@ export async function handler(req: Request, info?: Deno.ServeHandlerInfo): Promi
         "content-type": "application/xml; charset=utf-8",
         "content-length": String(enc.encode(body).byteLength),
         "cache-control": "public, max-age=3600",
-        "x-content-type-options": "nosniff",
+        ...edgeSecHeaders,
       },
     });
   }
@@ -1627,8 +1751,8 @@ async function file(name: string, isHead = false, type = "text/html; charset=utf
       `base-uri 'none'; form-action 'self'; frame-ancestors ${opts.embeddable ? "*" : "'none'"}`;
     if (!opts.embeddable) headers["x-frame-options"] = "DENY";
     headers["permissions-policy"] = opts.allowMic
-      ? "microphone=(self), clipboard-read=(self), camera=(), geolocation=()"
-      : "microphone=(), camera=(), geolocation=()";
+      ? "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), clipboard-read=(self)"
+      : "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
     if (opts.isHttps) headers["strict-transport-security"] = "max-age=31536000; includeSubDomains";
   }
   return new Response(body, { headers });

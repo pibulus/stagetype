@@ -736,7 +736,32 @@ Deno.test("security & ops: headers, healthz, version, HEAD 404, cross-site guard
   assertEquals(verRes.status, 200);
   assertEquals(verRes.headers.get("x-robots-tag"), "noindex, nofollow");
   const robotsTxt = await (await handler(new Request(`${base}/robots.txt`))).text();
-  assert(robotsTxt.includes("Disallow: /j/") && robotsTxt.includes("Disallow: /live$") && robotsTxt.includes("Disallow: /healthz"));
+  assert(
+    robotsTxt.includes("Content-Signal: search=yes, ai-input=yes, ai-train=no") &&
+      robotsTxt.includes("Disallow: /j/") &&
+      robotsTxt.includes("Disallow: /live$") &&
+      robotsTxt.includes("Disallow: /healthz") &&
+      robotsTxt.includes("User-agent: Bytespider") &&
+      robotsTxt.includes("User-agent: AhrefsBot"),
+  );
+  // Exploit probes -> instant 404 with cache + noindex
+  const wpProbe = await handler(new Request(`${base}/wp-login.php`));
+  assertEquals(wpProbe.status, 404);
+  assertEquals(wpProbe.headers.get("cache-control"), "public, max-age=86400");
+  assertEquals(wpProbe.headers.get("x-robots-tag"), "noindex, nofollow");
+  assertEquals((await handler(new Request(`${base}/.env`))).status, 404);
+  // Bad-bot 403 + Gold-Tier allowlist + exempt paths
+  assertEquals((await handler(new Request(`${base}/`, { headers: { "user-agent": "Bytespider" } }))).status, 403);
+  assertEquals((await handler(new Request(`${base}/`, { headers: { "user-agent": "AhrefsBot/7.0" } }))).status, 403);
+  assertEquals((await handler(new Request(`${base}/`, { headers: { "user-agent": "Applebot-Extended" } }))).status, 403);
+  assertEquals((await handler(new Request(`${base}/`, { headers: { "user-agent": "Googlebot/2.1" } }))).status, 200);
+  assertEquals((await handler(new Request(`${base}/`, { headers: { "user-agent": "facebookexternalhit/1.1" } }))).status, 200);
+  assertEquals((await handler(new Request(`${base}/`, { headers: { "user-agent": "Applebot/0.1" } }))).status, 200);
+  assertEquals((await handler(new Request(`${base}/robots.txt`, { headers: { "user-agent": "Bytespider" } }))).status, 200);
+  assertEquals((await handler(new Request(`${base}/sitemap.xml`, { headers: { "user-agent": "AhrefsBot/7.0" } }))).status, 200);
+  assertEquals((await handler(new Request(`${base}/healthz`, { headers: { "user-agent": "Bytespider" } }))).status, 200);
+  const whBadUa = await handler(new Request(`${base}/api/square/webhook`, { method: "POST", headers: { "user-agent": "Bytespider" } }));
+  assert(whBadUa.status !== 403, "webhook must never be blocked by bot guard");
   const sitemapXml = await (await handler(new Request(`${base}/sitemap.xml`))).text();
   assert(sitemapXml.includes("<lastmod>") && sitemapXml.includes("/demo") && sitemapXml.includes("/join"));
   assertEquals((await handler(new Request(`${base}/shared.js`))).status, 200);
