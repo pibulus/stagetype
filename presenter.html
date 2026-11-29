@@ -76,24 +76,22 @@
     <link rel="stylesheet" href="/vendor/fonts.css">
     <style>
     :root {
-      /* Vibe 1 (Default): Peach Sunset — TalkType-Mac / ZipList warmth, warm near-black ink, butter CTA, pink pass */
-      --outer-mat: #fcece0;
-      --outer-glow-a: rgba(255, 198, 178, 0.36);
-      --outer-glow-b: rgba(255, 224, 176, 0.28);
-      --chassis-bg: #fff5ec;
-      --header-bg: #fff9f3;
-      --deck-bg: #fffdf9;
-      --stage-paper: #fdf8f0;
-      --rail-bg: #fae6d7;
-      --well-bg: #fffefa;
-      --pass-bg: #fbf1e4;
+      /* Vibe 1 (Default): Peach Sunset — sunlit TalkType / QRBuddy cream-to-peach air */
+      --bg-top: #fffdf7;
+      --bg-mid: #fff4e8;
+      --bg-bot: #ffe5d0;
+      --glow-a: rgba(255, 190, 168, 0.34);
+      --glow-b: rgba(255, 224, 152, 0.30);
+      --surface: #fffdf8;
+      --surface-soft: #fbf3e8;
+      --pill-bg: rgba(255, 253, 248, 0.86);
       --ink: #1e1714;
       --quiet: #67554d;
-      --seam: rgba(30, 23, 20, 0.13);
-      --seam-strong: rgba(30, 23, 20, 0.24);
-      --specular: rgba(255, 255, 255, 0.78);
-      --key-bg: #fffefa;
-      --key-hover: #fff4e8;
+      --seam: rgba(30, 23, 20, 0.11);
+      --seam-strong: rgba(30, 23, 20, 0.22);
+      --specular: rgba(255, 255, 255, 0.84);
+      --key-bg: #fffdf8;
+      --key-hover: #fff4e6;
       --key-border: #1e1714;
       --key-shadow: #1e1714;
       --cta-bg: #ffc74d;
@@ -102,85 +100,82 @@
       --vibe-accent: #ff6ac2;
       --pink: #ff6ac2;
       --pink-close: #ff5ca8;
+      --hl-bg: rgba(255, 179, 214, 0.52);
       --amber: #ffc74d;
       --teal: #2dd4bf;
       --teal-ink: #0f241f;
       --violet: #a78bfa;
+      --card-glow: 0 22px 52px -14px rgba(38, 25, 18, 0.12), 0 8px 24px -6px rgba(255, 130, 196, 0.14);
       --swiss: "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-      --spring: cubic-bezier(0.22, 0.9, 0.34, 1.15);
+      --spring: cubic-bezier(0.22, 0.9, 0.34, 1.18);
     }
     :root[data-vibe="stage"] {
-      /* Vibe 2: Stage Lights — celadon studio aluminum, pine ink, butter CTA */
-      --outer-mat: #d2ece3;
-      --outer-glow-a: rgba(45, 212, 191, 0.20);
-      --outer-glow-b: rgba(255, 220, 150, 0.18);
-      --chassis-bg: #e7f6f0;
-      --header-bg: #f1fbf7;
-      --deck-bg: #fbfffe;
-      --stage-paper: #f3fbf7;
-      --rail-bg: #d7eee5;
-      --well-bg: #ffffff;
-      --pass-bg: #f6fcf9;
+      /* Vibe 2: Stage Lights — sunlit celadon mint breeze */
+      --bg-top: #f8fffc;
+      --bg-mid: #e9f9f2;
+      --bg-bot: #d5f2e7;
+      --glow-a: rgba(45, 212, 191, 0.22);
+      --glow-b: rgba(255, 224, 152, 0.22);
+      --surface: #fcfffe;
+      --surface-soft: #eef9f4;
+      --pill-bg: rgba(252, 255, 254, 0.86);
       --ink: #132620;
       --quiet: #46645b;
-      --seam: rgba(19, 38, 32, 0.14);
-      --seam-strong: rgba(19, 38, 32, 0.26);
-      --specular: rgba(255, 255, 255, 0.80);
+      --seam: rgba(19, 38, 32, 0.12);
+      --seam-strong: rgba(19, 38, 32, 0.24);
       --key-bg: #fcfffe;
-      --key-hover: #edf9f4;
+      --key-hover: #eaf8f2;
       --key-border: #132620;
       --key-shadow: #132620;
       --vibe-accent: #14b8a6;
+      --hl-bg: rgba(45, 212, 191, 0.32);
+      --card-glow: 0 22px 52px -14px rgba(19, 38, 32, 0.11), 0 8px 24px -6px rgba(45, 212, 191, 0.15);
     }
     :root[data-vibe="paper"] {
-      /* Vibe 3: Warm Paper — Flexoki / Dieter Rams putty sand, walnut ink */
-      --outer-mat: #e6dac8;
-      --outer-glow-a: rgba(255, 214, 165, 0.24);
-      --outer-glow-b: rgba(232, 200, 168, 0.22);
-      --chassis-bg: #f2e7d8;
-      --header-bg: #f8f0e4;
-      --deck-bg: #fdfaf5;
-      --stage-paper: #f8f1e6;
-      --rail-bg: #e8dac6;
-      --well-bg: #fffdf9;
-      --pass-bg: #fbf3e6;
+      /* Vibe 3: Warm Paper — Flexoki / Dieter Rams warm parchment */
+      --bg-top: #fffef7;
+      --bg-mid: #f7efe2;
+      --bg-bot: #ede0cc;
+      --glow-a: rgba(255, 206, 152, 0.24);
+      --glow-b: rgba(214, 180, 146, 0.24);
+      --surface: #fffdf9;
+      --surface-soft: #f5ecde;
+      --pill-bg: rgba(255, 253, 249, 0.86);
       --ink: #231c16;
       --quiet: #635447;
-      --seam: rgba(35, 28, 22, 0.15);
-      --seam-strong: rgba(35, 28, 22, 0.28);
-      --specular: rgba(255, 255, 255, 0.68);
-      --key-bg: #fffdfa;
+      --seam: rgba(35, 28, 22, 0.13);
+      --seam-strong: rgba(35, 28, 22, 0.26);
+      --key-bg: #fffdf9;
       --key-hover: #f5ebdd;
       --key-border: #231c16;
       --key-shadow: #231c16;
       --vibe-accent: #ff7a3d;
+      --hl-bg: rgba(255, 199, 77, 0.44);
+      --card-glow: 0 22px 52px -14px rgba(35, 28, 22, 0.12), 0 6px 20px rgba(255, 160, 96, 0.10);
     }
     :root[data-vibe="night"] {
-      /* Vibe 4: Night Ink — low-glare dark backstage lectern */
-      --outer-mat: #100d0b;
-      --outer-glow-a: rgba(255, 199, 77, 0.08);
-      --outer-glow-b: rgba(255, 106, 194, 0.07);
-      --chassis-bg: #1b1614;
-      --header-bg: #231d1a;
-      --deck-bg: #201a17;
-      --stage-paper: #261f1c;
-      --rail-bg: #171311;
-      --well-bg: #14100e;
-      --pass-bg: #fbf1e4;
+      /* Vibe 4: Night Ink — calm dark backstage lectern, zero face glare */
+      --bg-top: #1d1715;
+      --bg-mid: #171210;
+      --bg-bot: #120e0c;
+      --glow-a: rgba(255, 199, 77, 0.09);
+      --glow-b: rgba(255, 106, 194, 0.08);
+      --surface: #241d1a;
+      --surface-soft: #2c2420;
+      --pill-bg: rgba(38, 30, 26, 0.88);
       --ink: #f6ece0;
       --quiet: #a9998b;
       --seam: rgba(246, 236, 224, 0.12);
       --seam-strong: rgba(246, 236, 224, 0.24);
       --specular: rgba(255, 255, 255, 0.06);
-      --key-bg: #2c2420;
-      --key-hover: #362c28;
-      --key-border: #63534a;
+      --key-bg: #2b231f;
+      --key-hover: #352b27;
+      --key-border: #6a5950;
       --key-shadow: #090706;
-      --cta-bg: #ffc74d;
-      --cta-hover: #ffbc2e;
-      --cta-ink: #1e1714;
       --vibe-accent: #ffc74d;
+      --hl-bg: rgba(255, 199, 77, 0.24);
+      --card-glow: 0 24px 56px -12px rgba(0, 0, 0, 0.48), 0 6px 24px rgba(255, 199, 77, 0.08);
     }
 
     * { box-sizing: border-box; }
@@ -190,146 +185,61 @@
       width: 100vw;
       height: var(--vvh, 100dvh);
       overflow: hidden;
-      padding: clamp(6px, 0.9vmin, 12px);
       color: var(--ink);
-      background-color: var(--outer-mat);
+      background-color: var(--bg-mid);
       background-image:
-        radial-gradient(900px 540px at 78% 12%, var(--outer-glow-a), transparent 70%),
-        radial-gradient(840px 520px at 18% 88%, var(--outer-glow-b), transparent 72%);
+        radial-gradient(880px 520px at 78% 12%, var(--glow-a), transparent 70%),
+        radial-gradient(840px 500px at 18% 86%, var(--glow-b), transparent 72%),
+        linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
       font-family: var(--swiss);
       -webkit-font-smoothing: antialiased;
       display: flex;
       flex-direction: column;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      position: relative;
+      transition: background-color 0.24s ease, color 0.24s ease;
     }
     ::selection { background: #ffb3dc; color: #1e1714; }
 
-    /* ---------- Viewport-Native Hardware Shell ---------- */
-    .chassis {
-      width: 100%;
-      max-width: 1620px;
-      height: 100%;
-      min-height: 0;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      background: var(--chassis-bg);
-      border: 1px solid var(--seam-strong);
-      border-radius: 18px;
-      box-shadow: inset 0 1px 0 var(--specular), 0 18px 44px rgba(30, 23, 20, 0.09);
-      position: relative;
-      transition: background-color 0.22s ease, border-color 0.22s ease;
-    }
-
-    /* ---------- Zone A: Calm Top Header Bar (~50px) ---------- */
-    .transport {
-      flex: 0 0 auto;
-      min-height: 50px;
-      padding: 6px 14px;
-      background: var(--header-bg);
-      border-bottom: 1px solid var(--seam);
-      border-radius: 17px 17px 0 0;
-      box-shadow: inset 0 1px 0 var(--specular);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .transport-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.045em;
-      line-height: 1;
-      white-space: nowrap;
-      flex: 0 0 auto;
-    }
-    h1::after {
-      content: ".";
-      color: var(--pink);
-    }
-    .transport-sep {
-      width: 1px;
-      height: 18px;
-      background: var(--seam);
-      flex: 0 0 auto;
-    }
-    .title-slot {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      flex: 1 1 140px;
-      max-width: 290px;
-    }
-    #title {
-      width: 100%;
-      min-width: 0;
-      text-overflow: ellipsis;
-      font: 600 13.5px var(--swiss);
+    /* ---------- Tactile Controls (Elevation = Pressability) ---------- */
+    button, summary {
+      font: 700 12.5px/1 var(--swiss);
       color: var(--ink);
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 6px 9px;
-      height: 32px;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    #title::placeholder { color: var(--quiet); font-weight: 500; opacity: 0.78; }
-    #title:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--well-bg) 78%, transparent);
-      border-color: var(--seam);
-    }
-    #title:focus {
-      outline: 2px solid var(--pink);
-      outline-offset: 1px;
-      background: var(--well-bg);
-      border-color: var(--key-border);
-    }
-    #title:disabled {
-      background: transparent;
-      border-color: transparent;
-      padding-left: 2px;
-      font-weight: 700;
-      color: var(--ink);
-      opacity: 1;
-      cursor: default;
-    }
-    .words-chip {
-      font: 700 11px var(--mono);
-      color: var(--ink);
-      background: color-mix(in srgb, var(--teal) 24%, var(--key-bg));
-      border: 1px solid var(--key-border);
-      box-shadow: 0 1px 0 var(--key-shadow);
-      border-radius: 6px;
-      padding: 0 8px;
-      height: 26px;
+      background: var(--key-bg);
+      border: 1.5px solid var(--key-border);
+      border-radius: 999px;
+      box-shadow: 0 2px 0 var(--key-shadow);
+      height: 34px;
+      padding: 0 13px;
       cursor: pointer;
-      flex: 0 0 auto;
-    }
-    .transport-right {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      flex: 0 0 auto;
-    }
-    .setup-group {
-      display: flex;
-      align-items: center;
+      justify-content: center;
       gap: 6px;
+      white-space: nowrap;
+      list-style: none;
+      transform: translateY(0);
+      transition: transform 90ms var(--spring), box-shadow 90ms var(--spring), background 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-    body[data-live="1"] .setup-group { display: none; }
-    .field { display: flex; align-items: center; min-width: 0; }
-    .field-lang { width: 158px; }
+    summary::-webkit-details-marker { display: none; }
+    @media (hover: hover) {
+      button:not(:disabled):hover, summary:hover {
+        background: var(--key-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 0 var(--key-shadow);
+      }
+    }
+    button:not(:disabled):active, summary:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--key-shadow);
+    }
+    button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2.5px solid var(--pink);
+      outline-offset: 2px;
+    }
+    button:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; transform: none; }
 
-    /* ---------- Passive Telemetry Pills (999px, Zero Shadow) ---------- */
+    /* Passive telemetry pills (zero offset shadow, non-interactive) */
     .ui-pill, .pill-badge {
       display: inline-flex;
       align-items: center;
@@ -339,471 +249,541 @@
       border-radius: 999px;
       font: 600 12px var(--swiss);
       color: var(--ink);
-      background: color-mix(in srgb, var(--well-bg) 78%, transparent);
-      border: 1px solid var(--seam);
+      background: var(--pill-bg);
+      border: 1px solid var(--seam-strong);
       box-shadow: none !important;
       white-space: nowrap;
       user-select: none;
       pointer-events: none;
     }
-    .pill-sep, #micPill { color: var(--quiet); }
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--ink) 35%, transparent);
-      flex: 0 0 auto;
-    }
-    .pulse-dot.active {
-      background: var(--teal);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 26%, transparent);
-      animation: breatheDot 2s ease-in-out infinite;
-    }
-    body[data-live="1"] #liveBadge {
-      background: color-mix(in srgb, var(--teal) 18%, var(--well-bg));
-      border-color: color-mix(in srgb, var(--teal) 50%, var(--seam));
-    }
-    body[data-live="1"] #liveBadge .pill-sep,
-    body[data-live="1"] #liveBadge #micPill { color: var(--ink); }
-    body[data-paused="1"] #liveBadge {
-      background: color-mix(in srgb, var(--amber) 26%, var(--well-bg));
-      border-color: color-mix(in srgb, var(--amber) 55%, var(--seam));
-    }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 35%, transparent); flex: 0 0 auto; }
+    .pulse-dot.active { background: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 26%, transparent); animation: breatheDot 2s ease-in-out infinite; }
+    body[data-live="1"] #liveBadge { background: color-mix(in srgb, var(--teal) 20%, var(--surface)); border-color: color-mix(in srgb, var(--teal) 52%, var(--seam)); }
+    body[data-paused="1"] #liveBadge { background: color-mix(in srgb, var(--amber) 28%, var(--surface)); border-color: color-mix(in srgb, var(--amber) 58%, var(--seam)); }
     body[data-paused="1"] .pulse-dot.active { background: #d97706; box-shadow: none; animation: none; }
     @keyframes breatheDot { 50% { opacity: 0.45; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes bump { 35% { transform: scale(1.06); } 100% { transform: none; } }
 
-    /* ---------- Tactile Keycap Buttons (Elevation = Pressability) ---------- */
-    button, .keycap-summary {
-      font: 700 12.5px/1 var(--swiss);
-      color: var(--ink);
-      background: var(--key-bg);
-      border: 1.5px solid var(--key-border);
-      border-radius: 9px;
-      box-shadow: 0 2px 0 var(--key-shadow);
-      height: 34px;
-      padding: 0 12px;
-      cursor: pointer;
-      display: inline-flex;
+    /* ---------- Feather-Light Floating Corner Chrome (Zero Full-Width Header Bar!) ---------- */
+    .top-chrome {
+      flex: 0 0 auto;
+      z-index: 30;
+      padding: clamp(12px, 1.8vmin, 20px) clamp(16px, 2.8vmin, 30px) 0;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 52px;
+    }
+    .chrome-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .live-brand {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    body[data-live="1"] .live-brand { display: inline-flex; animation: popIn 0.22s var(--spring); }
+    .mini-wordmark {
+      font: 900 19px/1 var(--swiss);
+      letter-spacing: -0.045em;
+      color: var(--ink);
       white-space: nowrap;
-      transform: translateY(0);
-      transition: transform 80ms var(--spring), box-shadow 80ms var(--spring), background 0.14s ease;
-      -webkit-tap-highlight-color: transparent;
     }
-    @media (hover: hover) {
-      button:not(:disabled):hover, .keycap-summary:hover {
-        background: var(--key-hover);
-        transform: translateY(-1px);
-        box-shadow: 0 3px 0 var(--key-shadow);
-      }
+    .mini-wordmark::after { content: "."; color: var(--pink); }
+    .live-title-readout {
+      font: 700 13.5px/1.1 var(--swiss);
+      color: var(--quiet);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    button:not(:disabled):active, .keycap-summary:active {
-      transform: translateY(2px);
-      box-shadow: 0 0 0 var(--key-shadow);
-    }
-    button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
-      outline: 2.5px solid var(--pink);
-      outline-offset: 2px;
-    }
-    button:disabled {
-      opacity: 0.44;
-      cursor: not-allowed;
-      box-shadow: none;
-      transform: none;
+    .words-chip {
+      height: 26px;
+      padding: 0 10px;
+      font: 700 11px/1 var(--mono);
+      background: color-mix(in srgb, var(--teal) 24%, var(--key-bg));
     }
 
-    .control-row { display: inline-flex; align-items: center; gap: 6px; }
-    /* Chunky Warm Yellow Primary CTA (ZipList / TalkType energy) */
-    #startBtn {
-      background: var(--cta-bg);
-      color: var(--cta-ink);
-      border: 2px solid #1e1714;
-      border-radius: 999px;
-      box-shadow: 0 3px 0 #1e1714;
-      font: 800 15.5px/1 var(--swiss);
-      letter-spacing: -0.015em;
-      padding: 0 26px;
-      height: 46px;
+    .chrome-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
     }
-    @media (hover: hover) {
-      #startBtn:not(:disabled):hover {
-        background: var(--cta-hover);
-        transform: translateY(-2px);
-        box-shadow: 0 5px 0 #1e1714;
-      }
+    .setup-group { display: flex; align-items: center; gap: 8px; }
+    body[data-live="1"] .setup-group { display: none; }
+    .field-lang { width: 160px; }
+
+    /* Live transport pills (hidden at t=0, glide in cleanly when live) */
+    .live-controls {
+      display: none;
+      align-items: center;
+      gap: 7px;
     }
-    #startBtn:not(:disabled):active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #1e1714;
-    }
-    #pauseBtn {
-      background: var(--amber);
+    body[data-live="1"] .live-controls { display: inline-flex; animation: popIn 0.2s var(--spring); }
+    #pauseBtn { background: var(--amber); color: #1e1714; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714; font-weight: 800; padding: 0 15px; }
+    #pauseBtn[data-paused="1"] { background: var(--teal); color: var(--teal-ink); }
+    #stopBtn { padding: 0 14px; }
+    #roomToggleBtn {
+      font: 700 11.5px/1 var(--mono);
+      padding: 0 11px;
+      background: #fffdf8;
       color: #1e1714;
       border-color: #1e1714;
       box-shadow: 0 2px 0 #1e1714;
-      font-weight: 800;
-      padding: 0 14px;
     }
-    #pauseBtn[data-paused="1"] { background: var(--teal); color: var(--teal-ink); }
-    #stopBtn { padding: 0 13px; }
+    #roomToggleBtn b { letter-spacing: 0.1em; font-weight: 800; }
+    #roomToggleBtn .sep { opacity: 0.25; }
+    #roomToggleBtn .sub { font: 600 11px/1 var(--swiss); color: #5a4b42; }
 
+    /* QRBuddy-style corner Vibe pill */
     .vibe-pill {
-      font: 700 11px/1 var(--mono);
+      font: 700 11.5px/1 var(--mono);
       height: 32px;
-      padding: 0 10px;
-      border-radius: 9px;
+      padding: 0 12px;
       letter-spacing: 0.02em;
+      background: var(--pill-bg);
+      backdrop-filter: blur(8px);
     }
     .vibe-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--vibe-accent);
-      border: 1.5px solid var(--key-border);
-      flex: 0 0 auto;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--vibe-accent); border: 1.5px solid var(--key-border); flex: 0 0 auto;
     }
-
-    #compactRoomBtn {
-      display: none;
-      font: 700 12px/1 var(--mono);
-      padding: 0 10px;
-      height: 32px;
-      background: #fffdf8;
-      color: #1e1714;
-    }
-    #compactRoomBtn b { letter-spacing: 0.1em; font-weight: 800; }
-    #compactRoomBtn .compact-sub {
-      font: 600 11px/1 var(--swiss);
-      color: #5a4b42;
-      padding-left: 4px;
-      border-left: 1px solid rgba(30, 23, 20, 0.18);
-    }
-    .mobile-tabs { display: none; }
+    body[data-live="1"] .vibe-pill #vibeLabel { display: none; }
+    body[data-live="1"] .vibe-pill { padding: 0 10px; }
 
     /* ---------- Tactile Custom Select (.stage-select) ---------- */
     .stage-select { position: relative; display: inline-flex; width: 100%; }
     .stage-select > select { position: absolute; inset: 0; opacity: 0; pointer-events: none; width: 100%; height: 100%; }
     .stage-select-btn {
-      width: 100%;
-      height: 32px;
-      padding: 0 9px;
-      justify-content: space-between;
-      font: 600 12px/1 var(--swiss);
-      border-radius: 9px;
+      width: 100%; height: 32px; padding: 0 11px; justify-content: space-between;
+      font: 600 12px/1 var(--swiss); background: var(--pill-bg); backdrop-filter: blur(8px);
     }
     .stage-select-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stage-select-chev { flex: 0 0 auto; width: 11px; height: 11px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.75; transition: transform 0.18s var(--spring); }
+    .stage-select-chev { flex: 0 0 auto; width: 11px; height: 11px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.72; transition: transform 0.18s var(--spring); }
     .stage-select.open .stage-select-chev { transform: rotate(180deg); }
     .stage-select-menu {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      min-width: 100%;
-      max-height: 240px;
-      overflow-y: auto;
-      z-index: 120;
-      background: var(--deck-bg);
-      border: 1.5px solid var(--key-border);
-      box-shadow: 0 10px 26px rgba(20, 14, 12, 0.20);
-      border-radius: 10px;
-      padding: 4px;
-      display: none;
-      flex-direction: column;
-      gap: 2px;
+      position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; max-height: 240px; overflow-y: auto; z-index: 120;
+      background: var(--surface); border: 1.5px solid var(--key-border); box-shadow: 0 14px 32px rgba(20, 14, 12, 0.18);
+      border-radius: 14px; padding: 5px; display: none; flex-direction: column; gap: 2px;
     }
     .stage-select.open .stage-select-menu { display: flex; animation: popIn 0.14s var(--spring); }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
     .stage-select-opt {
-      width: 100%;
-      height: 30px;
-      justify-content: flex-start;
-      font: 600 12.5px var(--swiss);
-      color: var(--ink);
-      background: transparent;
-      border: 0;
-      box-shadow: none !important;
-      border-radius: 6px;
-      padding: 0 9px;
-      text-align: left;
-      transform: none !important;
+      width: 100%; height: 30px; justify-content: flex-start; font: 600 12.5px var(--swiss); color: var(--ink);
+      background: transparent; border: 0; box-shadow: none !important; border-radius: 8px; padding: 0 10px; text-align: left; transform: none !important;
     }
-    .stage-select-opt:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-    .stage-select-opt.active { background: color-mix(in srgb, var(--amber) 34%, var(--deck-bg)); font-weight: 800; }
+    .stage-select-opt:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+    .stage-select-opt.active { background: color-mix(in srgb, var(--amber) 36%, var(--surface)); font-weight: 800; }
 
-    /* ---------- Elastic Middle Workspace (~64% Stage Frame | ~36% Phone Mirror) ---------- */
-    .workspace {
+    /* ---------- Main Open Sunlit Canvas (Zero Box Cages!) ---------- */
+    .open-stage {
       flex: 1 1 auto;
       min-height: 0;
-      container-type: size;
-      container-name: work;
-      padding: clamp(8px, 1.1vmin, 14px);
-      display: flex;
-    }
-    .console {
       width: 100%;
-      height: 100%;
-      min-height: 0;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(8px, 1.8vmin, 22px) clamp(16px, 3vw, 36px) clamp(8px, 1.4vmin, 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.4vmin, 26px);
+      position: relative;
+    }
+    body.drop .open-stage::after {
+      content: "Drop screenshot to beam to every phone";
+      position: absolute; inset: 12px; z-index: 60;
+      display: grid; place-items: center;
+      border-radius: 26px; border: 2.5px dashed var(--pink);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      font: 800 18px var(--swiss); color: var(--ink);
+      pointer-events: none;
+    }
+
+    /* ---------- STATE 1: Calm Cold Open / Lobby (Unboxed TalkType-Mac + QRBuddy Pair) ---------- */
+    .lobby-pair {
+      width: 100%;
+      max-width: 920px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(304px, 31cqw, 368px);
-      gap: clamp(10px, 1.3vmin, 16px);
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1.12fr) minmax(292px, 336px);
+      gap: clamp(24px, 4.5vw, 56px);
+      align-items: center;
+      animation: riseIn 0.3s var(--spring);
     }
-    .panel {
-      background: var(--deck-bg);
-      border: 1px solid var(--seam);
-      border-radius: 15px;
-      box-shadow: inset 0 1px 0 var(--specular);
-      padding: clamp(10px, 1.2vmin, 14px);
+    body[data-live="1"] .lobby-pair { display: contents; }
+    body[data-live="1"] .lobby-copy { display: none; }
+
+    .lobby-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(12px, 1.8vmin, 18px);
       min-width: 0;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
+    }
+    h1.brand-lockup {
+      margin: 0;
+      font: 900 clamp(44px, 5.2vw, 68px)/0.95 var(--swiss);
+      letter-spacing: -0.045em;
+      color: var(--ink);
+    }
+    h1.brand-lockup::after { content: "."; color: var(--pink); }
+    .lobby-lede {
+      margin: 0;
+      font: 600 clamp(17px, 2vw, 22px)/1.38 var(--swiss);
+      letter-spacing: -0.018em;
+      color: var(--quiet);
+      max-width: 24ch;
+    }
+    .hl {
+      background: linear-gradient(180deg, transparent 48%, var(--hl-bg) 48%, var(--hl-bg) 94%, transparent 94%);
+      color: var(--ink);
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 4px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
     }
 
-    /* ---------- LEFT COLUMN: 16:9 Stage Frame (Slide Canvas + Lower-Third Subtitle Strip) ---------- */
-    .stage { gap: clamp(8px, 1vmin, 10px); }
-    .stage-frame {
-      flex: 1 1 auto;
-      min-height: 220px;
-      container-type: size;
-      container-name: stageframe;
-      background: var(--stage-paper);
+    /* Whisper-quiet inline Talk Title pill inside lobby */
+    .lobby-title-wrap {
+      width: 100%;
+      max-width: 360px;
+    }
+    #title {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      font: 600 14px var(--swiss);
+      color: var(--ink);
+      background: var(--pill-bg);
       border: 1.5px solid var(--seam-strong);
-      border-radius: 14px;
-      box-shadow: inset 0 1px 0 var(--specular);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 2px rgba(30, 23, 20, 0.04);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
-    .stage.drop .stage-frame { outline: 2.5px dashed var(--pink); outline-offset: -5px; }
+    #title::placeholder { color: var(--quiet); font-weight: 500; opacity: 0.78; }
+    #title:hover:not(:disabled) { background: var(--surface); border-color: var(--key-border); }
+    #title:focus { outline: none; background: var(--surface); border-color: var(--key-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink) 24%, transparent); }
 
-    /* Top ~66%: Warm Airy Slide & Room Canvas */
-    .stage-canvas {
-      flex: 1 1 auto;
-      min-height: 0;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: clamp(14px, 2.4vmin, 28px) clamp(16px, 3vmin, 32px);
-      background:
-        radial-gradient(640px 280px at 50% 18%, color-mix(in srgb, var(--amber) 14%, transparent), transparent 72%),
-        var(--stage-paper);
-      overflow: hidden;
-    }
-    .canvas-topbar {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+    /* Chunky Warm Yellow Primary CTA (ZipList / TalkType energy) */
+    .lobby-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      z-index: 4;
-      pointer-events: none;
-    }
-    .canvas-topbar > * { pointer-events: auto; }
-    .ghost-chip {
-      font: 700 10px/1 var(--mono);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--quiet);
-      background: color-mix(in srgb, var(--deck-bg) 88%, transparent);
-      border: 1px solid var(--seam);
-      border-radius: 999px;
-      padding: 5px 10px;
-      pointer-events: none;
-    }
-    .canvas-view-seg {
-      margin-left: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      height: 30px;
-      padding: 2px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--ink) 7%, var(--deck-bg));
-      border: 1px solid var(--seam-strong);
-    }
-    .canvas-view-seg button {
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      box-shadow: none !important;
-      font: 700 11px/1 var(--swiss);
-      color: var(--quiet);
-      transform: none !important;
-    }
-    .canvas-view-seg button.active {
-      background: var(--key-bg);
-      color: var(--ink);
-      border-color: var(--seam-strong);
-    }
-
-    /* Idle & Ended Hero inside Slide Canvas */
-    .canvas-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: clamp(8px, 1.3vmin, 14px);
-      max-width: 480px;
-      z-index: 2;
-    }
-    .canvas-hero h2 {
-      margin: 0;
-      font: 900 clamp(24px, 3.4cqmin, 38px)/1.04 var(--swiss);
-      letter-spacing: -0.035em;
-      color: var(--ink);
-    }
-    .canvas-hero p.canvas-sub {
-      margin: 0;
-      font: 500 clamp(13.5px, 1.7cqmin, 16px)/1.42 var(--swiss);
-      color: var(--quiet);
-    }
-    .canvas-cta-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       margin-top: 2px;
     }
-    .canvas-hint {
-      margin: 0;
-      font: 600 11.5px/1.35 var(--mono);
-      color: var(--quiet);
-      opacity: 0.85;
-    }
-    .wrap-exports {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .wrap-exports button { height: 32px; font-size: 12px; padding: 0 11px; }
-
-    /* Live State inside Slide Canvas */
-    .canvas-live {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      position: relative;
-    }
-    .beamed-slide-wrap {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding-top: 24px;
-    }
-    .beamed-slide-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      border-radius: 10px;
-      border: 1.5px solid var(--seam-strong);
-      object-fit: contain;
-      background: var(--well-bg);
-    }
-    .pullback-slide-btn {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      height: 28px;
-      padding: 0 10px;
-      font-size: 11.5px;
-      background: var(--deck-bg);
-    }
-    .live-stage-idle {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      text-align: center;
-      max-width: 420px;
-      color: var(--quiet);
-    }
-    .live-stage-idle p {
-      margin: 0;
-      font: 600 13.5px/1.4 var(--swiss);
-      color: var(--ink);
-    }
-    .live-stage-idle small {
-      font: 500 12px/1.35 var(--swiss);
-      color: var(--quiet);
-    }
-
-    /* Live VU Meter */
-    .vu-meter {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 24px;
-      padding: 4px 12px;
+    #startBtn {
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      border: 2px solid #1e1714;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--ink) 7%, var(--deck-bg));
-      border: 1px solid var(--seam);
+      box-shadow: 0 4px 0 #1e1714, 0 14px 28px -8px rgba(255, 184, 48, 0.55);
+      font: 800 16.5px/1 var(--swiss);
+      letter-spacing: -0.018em;
+      padding: 0 30px;
+      height: 52px;
     }
-    .vu-meter i {
-      display: block;
-      width: 3.5px;
-      height: var(--h, 5px);
-      min-height: 4px;
-      max-height: 14px;
-      border-radius: 2px;
-      background: var(--teal);
-      transition: height 90ms ease;
+    @media (hover: hover) {
+      #startBtn:not(:disabled):hover {
+        background: var(--cta-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #1e1714, 0 18px 32px -8px rgba(255, 184, 48, 0.62);
+      }
     }
-    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(1) { animation: vuPulse 1.1s ease-in-out infinite 0.0s; }
-    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(2) { animation: vuPulse 0.9s ease-in-out infinite 0.18s; }
-    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(3) { animation: vuPulse 1.05s ease-in-out infinite 0.08s; }
-    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(4) { animation: vuPulse 0.85s ease-in-out infinite 0.26s; }
-    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(5) { animation: vuPulse 1.15s ease-in-out infinite 0.14s; }
-    body[data-paused="1"] .vu-meter i { height: 4px !important; background: var(--amber); animation: none !important; }
-    .vu-meter[data-warm="1"] i { background: var(--amber); }
-    @keyframes vuPulse { 0%, 100% { height: 4px; opacity: 0.55; } 50% { height: 13px; opacity: 1; } }
+    #startBtn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #1e1714; }
+    .space-hint {
+      font: 600 12px/1 var(--mono);
+      color: var(--quiet);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-    /* Optional Full Scrolling Transcript View inside upper Stage Canvas */
-    .canvas-transcript {
+    /* Post-Talk Wrap Banner tucked gracefully into the Lobby copy after ending a talk */
+    .wrap-summary {
       width: 100%;
-      height: 100%;
-      overflow-y: auto;
-      padding: 36px 8px 8px;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1.5px solid var(--key-border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: var(--card-glow);
       display: flex;
       flex-direction: column;
       gap: 9px;
-      font: 500 15.5px/1.55 var(--swiss);
-      color: var(--ink);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32px, #000 100%);
-      mask-image: linear-gradient(180deg, transparent 0%, #000 32px, #000 100%);
+      animation: popIn 0.24s var(--spring);
     }
-    .canvas-transcript p { margin: 0; }
-    .canvas-transcript .tx-empty { color: var(--quiet); font-style: italic; text-align: center; margin: auto 0; }
+    .wrap-summary-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .wrap-summary-head strong { font: 900 15px/1.1 var(--swiss); color: var(--ink); }
+    .wrap-summary-head span { font: 600 11.5px var(--mono); color: var(--quiet); }
+    .wrap-summary p { margin: 0; font: 500 12px/1.4 var(--swiss); color: var(--quiet); }
+    .wrap-exports { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wrap-exports button { height: 30px; padding: 0 12px; font-size: 12px; }
+    .wrap-exports button.primary-exp { background: var(--teal); color: var(--teal-ink); border-color: #1e1714; box-shadow: 0 2px 0 #1e1714; }
 
-    /* Bottom ~34%: Authentic Lower-Third Subtitle Strip (#ticker) */
-    .subtitle-dock {
-      flex: 0 0 auto;
-      height: clamp(122px, 31cqh, 210px);
-      min-height: 110px;
+    /* ---------- Sculptural Rim-Badged Room Ticket (QRBuddy DNA — Shared Lobby & Live Collapsible!) ---------- */
+    .room-ticket-host {
       position: relative;
       display: flex;
-      border-top: 1px solid var(--seam-strong);
+      justify-content: center;
+      width: 100%;
+    }
+    /* When LIVE, the Room Ticket smoothly docks top-right as a collapsible floating popover! */
+    body[data-live="1"] .room-ticket-host {
+      position: fixed;
+      top: 76px;
+      right: clamp(14px, 2.5vw, 28px);
+      width: 276px;
+      z-index: 45;
+      transition: opacity 0.2s ease, transform 0.24s var(--spring);
+    }
+    body[data-live="1"][data-room-collapsed="1"] .room-ticket-host {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px) scale(0.96);
+    }
+    @media (min-width: 1180px) {
+      body[data-live="1"]:not([data-room-collapsed="1"]) .open-stage {
+        padding-right: 324px;
+        transition: padding-right 0.24s var(--spring);
+      }
+      body[data-live="1"][data-room-collapsed="1"] .open-stage {
+        transition: padding-right 0.24s var(--spring);
+      }
+    }
+
+    .room-ticket {
+      position: relative;
+      width: 100%;
+      background: #fffdf8;
+      color: #1e1714;
+      border: 2px solid #1e1714;
+      border-radius: 26px;
+      padding: 24px 18px 16px;
+      box-shadow: var(--card-glow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    body[data-live="1"] .room-ticket {
+      padding: 20px 15px 14px;
+      gap: 8px;
+      box-shadow: 0 22px 50px rgba(20, 14, 12, 0.22);
+    }
+
+    /* Playful Rim Pills perched cleanly on the top edge of the Room Ticket (QRBuddy signature!) */
+    .rim-badges {
+      position: absolute;
+      top: -14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .rim-badges > * { pointer-events: auto; }
+    #countBadge {
+      height: 26px;
+      padding: 0 11px;
+      font: 800 11px/1 var(--mono);
+      background: #fffdf8;
+      color: #1e1714;
+      border: 1.5px solid #1e1714;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(30, 23, 20, 0.14);
+    }
+    body[data-live="1"] #countBadge { background: var(--teal); }
+    #countBadge.bump { animation: bump 0.34s var(--spring); }
+
+    .rim-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      height: 26px;
+      border-radius: 999px;
+      background: #fbf1e4;
+      border: 1.5px solid #1e1714;
+    }
+    .rim-switch button {
+      height: 20px;
+      padding: 0 9px;
+      border: 0;
+      box-shadow: none !important;
+      background: transparent;
+      color: #5a4b42;
+      font: 800 10.5px/1 var(--swiss);
+      transform: none !important;
+    }
+    .rim-switch button.active { background: #1e1714; color: #fffdf8; }
+
+    .ticket-collapse-btn {
+      display: none;
+      height: 26px;
+      width: 26px;
+      padding: 0;
+      font-size: 13px;
+      background: #fbf1e4;
+      color: #1e1714;
+      border: 1.5px solid #1e1714;
+      box-shadow: none !important;
+    }
+    body[data-live="1"] .ticket-collapse-btn { display: inline-flex; }
+
+    .qr-talk {
+      margin: 0;
+      font: 800 12.5px/1.2 var(--swiss);
+      color: #1e1714;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #qrGraphic {
+      padding: 9px;
+      background: #ffffff;
+      border: 1.5px solid rgba(30, 23, 20, 0.14);
+      border-radius: 15px;
+      line-height: 0;
+    }
+    #qrGraphic.pop { animation: bump 0.28s var(--spring); }
+    #qrGraphic:empty {
+      width: 148px; height: 148px;
+      background: linear-gradient(135deg, #f6eadb 25%, #fff7ec 50%, #f6eadb 75%);
+      background-size: 200% 200%;
+      animation: qrShimmer 1.4s ease infinite;
+    }
+    @keyframes qrShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+    #qrGraphic svg {
+      width: clamp(124px, 19vh, 164px);
+      height: clamp(124px, 19vh, 164px);
+      display: block;
+    }
+    body[data-live="1"] #qrGraphic svg { width: 122px; height: 122px; }
+    .join-host { margin: 0; font: 600 11px/1.2 var(--mono); color: #67554d; }
+    .join-line {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #fbf1e4; border: 1.5px solid rgba(30, 23, 20, 0.2);
+      border-radius: 10px; padding: 5px 15px;
+    }
+    .join-line b { font: 800 22px/1 var(--mono); letter-spacing: 0.22em; text-indent: 0.22em; color: #1e1714; }
+    .qr-hint { margin: 0; font: 500 11.5px/1.3 var(--swiss); color: #67554d; }
+
+    .ticket-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%; margin-top: 2px;
+    }
+    .ticket-actions button {
+      width: 100%; height: 32px; padding: 0 10px; font-size: 12px;
+      background: #fbf3e8; color: #1e1714; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714;
+    }
+    .lapel-link {
+      width: 100%; height: 31px; font-size: 11.5px; font-weight: 700;
+      background: #fffdf8; color: #1e1714; border-color: rgba(30, 23, 20, 0.35); box-shadow: none !important;
+    }
+    .lapel-link:hover:not(:disabled) { background: #fbf1e4; border-color: #1e1714; }
+
+    /* Phone Peek Face inside Room Ticket (Warm Mobile Reader Mirror) */
+    .ticket-phone-view {
+      width: 100%;
+      background: #fbf1e4;
+      border: 1.5px solid rgba(30, 23, 20, 0.16);
+      border-radius: 16px;
+      padding: 12px;
+      height: 248px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
+      font: 400 14px/1.48 var(--face-atkinson);
+      color: #1e1714;
+    }
+    .ticket-phone-view p { margin: 0; opacity: 0.84; }
+    .ticket-phone-view p.pf-fresh { opacity: 1; font-weight: 700; }
+    .ticket-phone-view .pf-accent {
+      background: rgba(255, 179, 209, 0.56); border-radius: 4px; padding: 0 3px;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    }
+    .ticket-phone-view .pf-interim { background: rgba(255, 179, 209, 0.34); border-radius: 6px; padding: 2px 6px; }
+    .ticket-phone-view .pf-img { width: 100%; border-radius: 9px; border: 1.5px solid #1e1714; max-height: 110px; object-fit: contain; background: #fffdf8; }
+
+    /* ---------- Beamed Slide Card (Live Only, when a ⌘V Screenshot is Active) ---------- */
+    .beamed-slide-card {
+      position: relative;
+      max-width: min(560px, 86vw);
+      max-height: 28vh;
+      background: var(--surface);
+      border: 1.5px solid var(--key-border);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: var(--card-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.22s var(--spring);
+    }
+    .beamed-slide-card img {
+      max-width: 100%; max-height: calc(28vh - 18px); border-radius: 11px; object-fit: contain; display: block;
+    }
+    .pullback-slide-btn {
+      position: absolute; top: -11px; right: 12px; height: 26px; padding: 0 11px;
+      font-size: 11px; background: var(--pink-close); color: #1e1714; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714;
+    }
+
+    /* ---------- Floating Luminous Subtitle Strip / Live Caption Stage (#ticker) ---------- */
+    /* In Idle: compact luminous capsule floating under the Lobby pair (TalkType-for-Mac HUD energy!)
+       In Live: blooms smoothly into an airy, readable floating live caption stage (NO heavy brick cage!) */
+    .ticker-dock {
+      width: 100%;
+      max-width: 740px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: max-width 0.3s var(--spring);
+    }
+    body[data-live="1"] .ticker-dock {
+      max-width: 920px;
+      flex: 1 1 auto;
+      min-height: 0;
+      justify-content: center;
+    }
+    .ticker-frame {
+      width: 100%;
+      height: 82px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid rgba(30, 23, 20, 0.24);
+      box-shadow:
+        0 18px 42px -12px rgba(38, 25, 18, 0.14),
+        0 6px 18px rgba(255, 130, 202, 0.12);
+      display: flex;
+      transition: height 0.28s var(--spring), border-radius 0.28s ease, box-shadow 0.25s ease;
+    }
+    body[data-live="1"] .ticker-frame {
+      height: clamp(220px, 44vh, 380px);
+      border-radius: 26px;
+      border-color: rgba(30, 23, 20, 0.18);
+      box-shadow:
+        0 26px 64px -16px rgba(38, 25, 18, 0.16),
+        0 8px 28px rgba(45, 212, 191, 0.14);
     }
     #ticker {
       --ring: var(--teal);
@@ -812,26 +792,32 @@
       height: 100%;
       min-height: 0;
       flex: 1 1 auto;
-      padding: clamp(14px, 2vmin, 22px) clamp(16px, 2.6vmin, 26px) clamp(12px, 1.8vmin, 18px);
-      background: #191412;
+      padding: 14px 22px 12px;
+      background: #211a17;
       color: #fffdf5;
       border-top: 3px solid var(--ring);
       font-family: var(--ticker-face, var(--face-atkinson));
       font-weight: var(--ticker-weight, 700);
-      font-size: clamp(1.2rem, 3.6cqmin, 2.25rem);
-      line-height: 1.24;
+      font-size: clamp(1.05rem, 1.8vw, 1.38rem);
+      line-height: 1.28;
       letter-spacing: -0.02em;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       overflow: hidden;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, padding 0.25s ease;
     }
-    #ticker[data-size="28px"] { font-size: clamp(1.05rem, 2.8cqmin, 1.65rem); }
-    #ticker[data-size="38px"] { font-size: clamp(1.2rem, 3.6cqmin, 2.25rem); }
-    #ticker[data-size="50px"] { font-size: clamp(1.38rem, 4.4cqmin, 2.75rem); }
+    body[data-live="1"] #ticker {
+      padding: clamp(24px, 3.2vmin, 36px) clamp(24px, 3.6vmin, 40px) clamp(20px, 2.8vmin, 30px);
+      font-size: clamp(1.35rem, 2.9vw, 2.35rem);
+    }
+    body[data-live="1"] #ticker[data-size="28px"] { font-size: clamp(1.15rem, 2.2vw, 1.75rem); }
+    body[data-live="1"] #ticker[data-size="38px"] { font-size: clamp(1.35rem, 2.9vw, 2.35rem); }
+    body[data-live="1"] #ticker[data-size="50px"] { font-size: clamp(1.6rem, 3.8vw, 2.95rem); }
+
     #ticker > div { width: 100%; }
-    #ticker .prev { opacity: 0.58; font-weight: max(300, calc(var(--ticker-weight, 700) - 300)); }
+    #ticker .prev { opacity: 0.56; font-weight: max(300, calc(var(--ticker-weight, 700) - 300)); }
+    body:not([data-live="1"]) #ticker .prev { display: none; }
     #ticker[data-style="paper"] .prev,
     #ticker[data-style="brut"] .prev,
     #ticker[data-style="hemingway"] .prev { opacity: 0.72; }
@@ -843,15 +829,12 @@
     }
     #ticker .ghost-fresh,
     #ticker .fresh-accent {
-      background: color-mix(in srgb, var(--ring) 26%, transparent);
-      color: inherit;
-      border-radius: 5px;
-      padding: 0 4px;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
+      background: color-mix(in srgb, var(--ring) 28%, transparent);
+      color: inherit; border-radius: 6px; padding: 0 5px;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone;
       transition: background 0.35s ease;
     }
-    #ticker .ticker-line { margin: 0 0 0.3em; }
+    #ticker .ticker-line { margin: 0 0 0.34em; }
     #ticker .ticker-line:last-child { margin-bottom: 0; }
     #ticker .interim { color: #ff85cf; }
     #ticker .interim::after {
@@ -860,16 +843,12 @@
     }
     @keyframes caret { to { opacity: 0; } }
     #ticker .ticker-text {
-      width: 100%;
-      max-height: 100%;
-      padding-top: 0.7em;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+      width: 100%; max-height: 100%; padding-top: 0.5em; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
       -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 28%, #000 100%);
       mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 28%, #000 100%);
     }
+    body[data-live="1"] #ticker .ticker-text { padding-top: 1.1em; }
     #ticker .ticker-text:empty { min-height: 1.2em; }
 
     #ticker[data-ring="ink"] { --ring: #1e1714; }
@@ -880,714 +859,238 @@
     #ticker[data-ring="lilac"] { --ring: var(--violet); }
     #ticker[data-ring="butter"] { --ring: var(--amber); }
     #ticker[data-flow="settled"] .interim { display: none; }
-    #ticker[data-style="paper"] { background: #fbf3e6; color: #1e1714; }
+    #ticker[data-style="paper"] { background: #fffdf7; color: #1e1714; }
     #ticker[data-style="paper"] .fresh-lead { color: #1e1714; }
     #ticker[data-style="paper"] .interim { color: #1e1714; background: rgba(255, 106, 194, 0.24); border-radius: 0.14em; padding: 0 0.12em; }
     #ticker[data-style="brut"] { background: #f6c445; color: #1e1714; }
     #ticker[data-style="brut"] .fresh-lead { color: #1e1714; }
     #ticker[data-style="brut"] .interim { color: #1e1714; background: rgba(30, 23, 20, 0.14); border-radius: 0.14em; padding: 0 0.12em; }
-    #ticker[data-style="hemingway"] { background: #f5ead8; color: #2b211c; }
+    #ticker[data-style="hemingway"] { background: #f7eedf; color: #2b211c; }
     #ticker[data-style="hemingway"] .fresh-lead { color: #2b211c; }
     #ticker[data-style="hemingway"] .interim { color: #724c27; background: rgba(114, 76, 39, 0.12); border-radius: 0.14em; padding: 0 0.12em; }
 
-    /* ---------- Compact Action Strip under Stage Frame ---------- */
-    .stage-bar { display: flex; flex-direction: column; gap: clamp(7px, 0.9vmin, 9px); flex: 0 0 auto; }
-    .typed-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 4px 6px 4px 12px;
-      background: var(--well-bg);
+    /* Floating Preview Tag + Live Empty/Warmup Overlay (siblings of #ticker so #ticker.textContent stays pure!) */
+    .ghost-chip {
+      position: absolute; top: 9px; right: 12px; z-index: 3; pointer-events: none;
+      font: 700 9.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255, 253, 245, 0.72); background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 8px;
+    }
+    .ticker-frame[data-light="1"] .ghost-chip { color: #5a4b42; background: rgba(30, 23, 20, 0.06); border-color: rgba(30, 23, 20, 0.14); }
+
+    .monitor-empty {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+      padding: 20px; text-align: center; color: rgba(255, 253, 245, 0.78);
+    }
+    .ticker-frame[data-light="1"] .monitor-empty { color: rgba(30, 23, 20, 0.70); }
+    .vu-meter {
+      display: inline-flex; align-items: flex-end; gap: 4px; height: 24px; padding: 4px 12px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .ticker-frame[data-light="1"] .vu-meter { background: rgba(30, 23, 20, 0.06); border-color: rgba(30, 23, 20, 0.14); }
+    .vu-meter i { display: block; width: 3.5px; height: var(--h, 5px); min-height: 4px; max-height: 14px; border-radius: 2px; background: var(--teal); transition: height 90ms ease; }
+    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(1) { animation: vuPulse 1.1s ease-in-out infinite 0.0s; }
+    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(2) { animation: vuPulse 0.9s ease-in-out infinite 0.18s; }
+    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(3) { animation: vuPulse 1.05s ease-in-out infinite 0.08s; }
+    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(4) { animation: vuPulse 0.85s ease-in-out infinite 0.26s; }
+    body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(5) { animation: vuPulse 1.15s ease-in-out infinite 0.14s; }
+    body[data-paused="1"] .vu-meter i { height: 4px !important; background: var(--amber); animation: none !important; }
+    .vu-meter[data-warm="1"] i { background: var(--amber); }
+    @keyframes vuPulse { 0%, 100% { height: 4px; opacity: 0.55; } 50% { height: 13px; opacity: 1; } }
+    #monitorPrompt { margin: 0; font: 600 14.5px/1.35 var(--swiss); letter-spacing: -0.01em; }
+
+    /* ---------- STATE 2: Calm Centered Floating Live Dock (Hidden at t=0!) ---------- */
+    .live-dock {
+      display: none;
+      width: 100%;
+      max-width: 920px;
+      flex: 0 0 auto;
+      background: var(--pill-bg);
+      backdrop-filter: blur(14px);
       border: 1.5px solid var(--seam-strong);
-      border-radius: 10px;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-      transition: border-color 0.15s;
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: 0 14px 34px -10px rgba(38, 25, 18, 0.10);
+      flex-direction: column;
+      gap: 8px;
+      animation: riseIn 0.24s var(--spring);
     }
-    .typed-bar:focus-within {
-      border-color: var(--key-border);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 0 2px color-mix(in srgb, var(--pink) 28%, transparent);
+    body[data-live="1"] .live-dock { display: flex; }
+
+    .typed-bar {
+      display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 6px 4px 14px;
+      background: var(--surface); border: 1.5px solid var(--seam-strong); border-radius: 999px;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+    .typed-bar:focus-within { border-color: var(--key-border); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--pink) 24%, transparent); }
+    .dock-vu { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; flex: 0 0 auto; }
+    .dock-vu i { display: block; width: 2.5px; height: var(--h, 4px); min-height: 3px; max-height: 13px; border-radius: 2px; background: var(--teal); transition: height 80ms ease; }
+    body[data-paused="1"] .dock-vu i { background: var(--amber); height: 3px !important; }
     .typed-bar #typed {
-      flex: 1 1 auto;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      padding: 5px 0;
-      font: 500 14px var(--swiss);
-      color: var(--ink);
-      outline: none;
+      flex: 1 1 auto; min-width: 0; border: 0; background: transparent;
+      padding: 5px 0; font: 500 14px var(--swiss); color: var(--ink); outline: none;
     }
-    .typed-bar #typed::placeholder { color: var(--quiet); opacity: 0.8; }
-    .typed-bar #typed:disabled { cursor: not-allowed; opacity: 0.6; }
+    .typed-bar #typed::placeholder { color: var(--quiet); opacity: 0.78; }
     .asset-tray { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
-    #shareImageBtn { height: 28px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; box-shadow: 0 1.5px 0 var(--key-shadow); }
+    #shareImageBtn { height: 28px; padding: 0 11px; font-size: 11.5px; }
     .asset-tray .tray-thumb {
-      width: 28px; height: 28px; padding: 0; border-radius: 6px;
+      width: 28px; height: 28px; padding: 0; border-radius: 8px;
       border: 1.5px solid var(--key-border); box-shadow: none; overflow: hidden; background: none;
     }
     .asset-tray .tray-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .clip-chip {
-      height: 28px; padding: 0 9px 0 4px; border-radius: 7px; font-size: 11.5px;
+      height: 28px; padding: 0 10px 0 4px; font-size: 11.5px;
       background: color-mix(in srgb, var(--pink) 22%, var(--key-bg));
-      box-shadow: 0 1.5px 0 var(--key-shadow);
     }
-    .clip-chip img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; }
-    .typed-kbd {
-      font: 700 11px/1 var(--mono); padding: 5px 6px; border-radius: 5px;
-      border: 1px solid var(--seam); background: color-mix(in srgb, var(--ink) 6%, transparent);
-      color: var(--quiet); pointer-events: none;
-    }
+    .clip-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
 
-    /* Calm Single-Row Stage Controls: 4 Look Pills + Options + Float + Output */
     .stage-controls {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: nowrap;
-      min-height: 34px;
+      display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; min-height: 34px;
     }
     .controls-spacer { flex: 1 1 auto; height: 34px; pointer-events: none; }
     .segmented-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      height: 34px;
-      padding: 3px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--ink) 7%, var(--deck-bg));
-      border: 1px solid var(--seam-strong);
-      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 3px;
+      border-radius: 999px; background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+      border: 1px solid var(--seam-strong); flex: 0 0 auto;
     }
     .seg-btn {
-      height: 26px;
-      padding: 0 9px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      background: transparent;
-      box-shadow: none !important;
-      font: 700 12px/1 var(--swiss);
-      color: var(--quiet);
-      transform: none !important;
+      height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid transparent;
+      background: transparent; box-shadow: none !important; font: 700 12px/1 var(--swiss);
+      color: var(--quiet); transform: none !important;
     }
-    @media (hover: hover) {
-      .seg-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
-    }
-    .seg-btn.active {
-      background: var(--key-bg);
-      border-color: var(--key-border);
-      color: var(--ink);
-      font-weight: 800;
-      box-shadow: 0 1px 0 var(--key-shadow) !important;
-    }
-    .segmented-control.swatches .seg-btn { gap: 5px; padding: 0 9px; }
-    .swatch-chip {
-      width: 11px; height: 11px; border-radius: 3px;
-      border: 1px solid rgba(30, 23, 20, 0.45); flex: 0 0 auto;
-    }
+    @media (hover: hover) { .seg-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+    .seg-btn.active { background: var(--key-bg); border-color: var(--key-border); color: var(--ink); font-weight: 800; box-shadow: 0 1px 0 var(--key-shadow) !important; }
+    .segmented-control.swatches .seg-btn { gap: 5px; padding: 0 10px; }
+    .swatch-chip { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(30, 23, 20, 0.45); flex: 0 0 auto; }
     .swatch-chip.ink { background: #191412; border-color: #2dd4bf; }
-    .swatch-chip.paper { background: #fbf3e6; }
+    .swatch-chip.paper { background: #fffdf7; }
     .swatch-chip.brut { background: #f6c445; }
     .swatch-chip.hemingway { background: #e8d5b8; }
 
-    #floatBtn:not(:disabled) {
-      background: color-mix(in srgb, var(--amber) 34%, var(--key-bg));
-      font-weight: 800;
-    }
+    #floatBtn:not(:disabled) { background: color-mix(in srgb, var(--amber) 38%, var(--key-bg)); font-weight: 800; }
     .menu { position: relative; flex: 0 0 auto; }
-    .menu > summary {
-      list-style: none;
-      height: 34px;
-      padding: 0 11px;
-      font: 700 12px/1 var(--swiss);
-      color: var(--ink);
-      background: var(--key-bg);
-      border: 1.5px solid var(--key-border);
-      border-radius: 9px;
-      box-shadow: 0 2px 0 var(--key-shadow);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      user-select: none;
-      transition: transform 80ms var(--spring), box-shadow 80ms var(--spring), background 0.14s;
-    }
-    .menu > summary::-webkit-details-marker { display: none; }
-    .menu[open] > summary, .menu > summary:active { transform: translateY(2px); box-shadow: 0 0 0 var(--key-shadow); }
-    .menu > summary::after { content: "▴"; font-size: 9px; opacity: 0.72; }
+    .menu > summary { height: 34px; padding: 0 12px; font-size: 12px; }
+    .menu > summary::after { content: "▴"; font-size: 9px; opacity: 0.7; }
     .menu[open] > summary::after { content: "▾"; }
     .menu-body {
-      position: absolute;
-      right: 0;
-      bottom: calc(100% + 8px);
-      z-index: 65;
-      min-width: 196px;
-      background: var(--deck-bg);
-      border: 1.5px solid var(--key-border);
-      box-shadow: 0 12px 28px rgba(20, 14, 12, 0.20);
-      border-radius: 12px;
-      padding: 5px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      animation: popIn 0.14s var(--spring);
+      position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 65; min-width: 196px;
+      background: var(--surface); border: 1.5px solid var(--key-border);
+      box-shadow: 0 14px 32px rgba(20, 14, 12, 0.20); border-radius: 14px; padding: 5px;
+      display: flex; flex-direction: column; gap: 2px; animation: popIn 0.14s var(--spring);
     }
     .menu-body button {
       height: 33px; justify-content: flex-start; border: 0; box-shadow: none !important;
-      background: transparent; border-radius: 7px; padding: 0 10px;
-      font-size: 12.5px; font-weight: 600; transform: none !important;
+      background: transparent; border-radius: 9px; padding: 0 10px; font-size: 12.5px; font-weight: 600; transform: none !important;
     }
-    .menu-body button:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-    body:not([data-live="1"]) #displayMenu > summary { opacity: 0.65; }
+    .menu-body button:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 
-    /* ---------- RIGHT COLUMN: Live Audience Phone Mirror + Telemetry ---------- */
-    .room {
-      background: var(--rail-bg);
-      gap: clamp(8px, 1vmin, 10px);
-      padding: clamp(9px, 1.1vmin, 12px);
-    }
-    .phone-shell {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
-      background: #fbf1e4;
-      color: #1e1714;
-      border: 2px solid var(--key-border);
-      border-radius: 22px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    .phone-bar {
-      flex: 0 0 auto;
-      padding: 9px 10px;
-      background: #f5e8d6;
-      border-bottom: 1px solid rgba(30, 23, 20, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .phone-state-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 24px;
-      padding: 0 9px;
-      border-radius: 999px;
-      font: 800 10px/1 var(--mono);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: #fffdf8;
-      color: #1e1714;
-      border: 1.5px solid #1e1714;
-    }
-    .phone-state-pill .pdot {
-      width: 6px; height: 6px; border-radius: 50%; background: #7a695f;
-    }
-    body[data-live="1"] .phone-state-pill { background: var(--teal); }
-    body[data-live="1"] .phone-state-pill .pdot { background: #1e1714; animation: breatheDot 1.8s ease-in-out infinite; }
-    body[data-paused="1"] .phone-state-pill { background: var(--amber); }
-    .phone-mode-seg {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 2px;
-      border-radius: 999px;
-      background: rgba(30, 23, 20, 0.08);
-      border: 1px solid rgba(30, 23, 20, 0.16);
-    }
-    .phone-mode-seg button {
-      height: 23px;
-      padding: 0 9px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      box-shadow: none !important;
-      color: #5b4c43;
-      font: 700 11px/1 var(--swiss);
-      transform: none !important;
-    }
-    .phone-mode-seg button.active {
-      background: #fffdf8;
-      color: #1e1714;
-      border-color: rgba(30, 23, 20, 0.25);
-    }
-
-    /* Phone View A: QR & Lapel Mic (fills phone cleanly with ZERO void) */
-    .phone-qr-view {
-      flex: 1 1 auto;
-      min-height: 0;
-      padding: clamp(10px, 1.4vmin, 14px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: clamp(8px, 1vmin, 11px);
-      text-align: center;
-      overflow-y: auto;
-    }
-    .qr-hero-block {
-      width: 100%;
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(6px, 0.9vmin, 9px);
-    }
-    .qr-talk {
-      margin: 0;
-      font: 800 12.5px/1.2 var(--swiss);
-      color: #1e1714;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    #qrGraphic {
-      padding: clamp(7px, 1vmin, 10px);
-      background: #ffffff;
-      border: 1.5px solid rgba(30, 23, 20, 0.18);
-      border-radius: 12px;
-      line-height: 0;
-    }
-    #qrGraphic.pop { animation: bump 0.28s var(--spring); }
-    #qrGraphic:empty {
-      width: 138px; height: 138px;
-      background: linear-gradient(135deg, #f3e6d6 25%, #fbf3e8 50%, #f3e6d6 75%);
-      background-size: 200% 200%;
-      animation: qrShimmer 1.4s ease infinite;
-    }
-    @keyframes qrShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
-    #qrGraphic svg {
-      width: clamp(114px, min(18cqw, 25cqh), 166px);
-      height: clamp(114px, min(18cqw, 25cqh), 166px);
-      display: block;
-    }
-    .join-host { margin: 0; font: 600 11px/1.2 var(--mono); color: #635349; }
-    .join-line {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #fffdf8;
-      border: 1.5px solid rgba(30, 23, 20, 0.24);
-      border-radius: 9px;
-      padding: 5px 14px;
-    }
-    .join-line b {
-      font: 800 clamp(20px, 2.5vmin, 26px)/1 var(--mono);
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
-      color: #1e1714;
-    }
-    .qr-hint { margin: 0; font: 500 11.5px/1.3 var(--swiss); color: #635349; }
-    .room-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      width: 100%;
-    }
-    .room-actions button {
-      width: 100%;
-      height: 32px;
-      padding: 0 8px;
-      font-size: 12px;
-      background: #fffdf8;
-      color: #1e1714;
-      border-color: #1e1714;
-      box-shadow: 0 2px 0 #1e1714;
-    }
-    .lapel-card {
-      width: 100%;
-      background: #fffdf8;
-      border: 1px solid rgba(30, 23, 20, 0.16);
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      text-align: left;
-    }
-    .lapel-card-copy {
-      font: 500 11px/1.3 var(--swiss);
-      color: #5a4b42;
-      margin: 0;
-    }
-    .lapel-btn {
-      width: 100%;
-      height: 31px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #1e1714;
-      background: #fbf1e4;
-      border: 1.5px solid #1e1714;
-      box-shadow: 0 2px 0 #1e1714;
-    }
-
-    /* Phone View B: Live Audience Reader Mirror */
-    .phone-feed-view {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .phone-feed {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 14px 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font: 400 15px/1.5 var(--face-atkinson);
-      color: #1e1714;
-      text-align: left;
-    }
-    .phone-feed-title {
-      margin: 0;
-      font: 900 11px/1.2 var(--swiss);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #6b5a50;
-    }
-    .phone-feed p { margin: 0; opacity: 0.84; }
-    .phone-feed p.pf-fresh { opacity: 1; font-weight: 700; }
-    .phone-feed p.pf-fresh .pf-accent {
-      background: rgba(255, 179, 209, 0.56);
-      border-radius: 4px;
-      padding: 0 3px;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-    }
-    .phone-feed .pf-interim {
-      background: rgba(255, 179, 209, 0.34);
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-weight: 500;
-    }
-    .phone-feed .pf-interim::after {
-      content: ""; display: inline-block; width: 2px; height: 0.9em; margin-left: 3px;
-      vertical-align: -0.1em; background: #1e1714; animation: caret 1s steps(2) infinite;
-    }
-    .phone-feed .pf-img {
-      width: 100%; border-radius: 10px; border: 1.5px solid #1e1714; display: block; max-height: 140px; object-fit: contain; background: #fffdf8;
-    }
-    .phone-feed .pf-end-card {
-      background: #fffdf8;
-      border: 1.5px solid #1e1714;
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .phone-feed .pf-end-card strong { font: 900 15px/1.15 var(--swiss); }
-    .phone-feed .pf-end-card span { font: 500 11.5px/1.35 var(--swiss); color: #5a4b42; }
-    .phone-qr-dock {
-      flex: 0 0 auto;
-      padding: 7px 10px;
-      background: #f5e8d6;
-      border-top: 1px solid rgba(30, 23, 20, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font: 700 11px/1 var(--mono);
-      color: #1e1714;
-    }
-    .phone-qr-dock .dock-btns { display: inline-flex; gap: 4px; }
-    .phone-qr-dock button {
-      height: 24px; padding: 0 8px; font-size: 11px; border-radius: 6px;
-      background: #fffdf8; color: #1e1714; border-color: #1e1714; box-shadow: 0 1.5px 0 #1e1714;
-    }
-
-    /* Compact Telemetry + Quick-Fix tucked directly beneath Phone Frame */
-    .rail-telemetry {
-      flex: 0 0 auto;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      text-align: left;
-    }
-    .tel-card {
-      background: var(--deck-bg);
-      border: 1px solid var(--seam);
-      border-radius: 11px;
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .tel-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .tel-stat-top { display: inline-flex; align-items: center; gap: 6px; }
-    #countBadge {
-      height: auto;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      font: 800 12.5px/1.1 var(--swiss);
-      color: var(--ink);
-    }
-    #countBadge.bump { animation: bump 0.35s var(--spring); }
-    @keyframes bump { 35% { transform: scale(1.07); } 100% { transform: none; } }
-    .tel-stat span.tel-sub {
-      font: 600 10.5px/1.2 var(--mono);
-      color: var(--quiet);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .rail-vu { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; flex: 0 0 auto; }
-    .rail-vu i {
-      display: block; width: 3px; height: var(--h, 4px); min-height: 3px; max-height: 14px;
-      border-radius: 2px; background: var(--teal); opacity: 0.45; transition: height 80ms ease;
-    }
-    body[data-live="1"]:not([data-paused="1"]) .rail-vu i { opacity: 1; }
-    body[data-paused="1"] .rail-vu i { background: var(--amber); height: 3px !important; opacity: 0.7; }
-    .quick-fix {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      width: 100%;
-      padding: 3px 4px 3px 9px;
-      background: var(--well-bg);
-      border: 1.5px solid var(--seam-strong);
-      border-radius: 10px;
-    }
-    .quick-fix:focus-within { border-color: var(--key-border); }
-    .quick-fix input {
-      flex: 1 1 auto; min-width: 0; border: 0; background: transparent;
-      color: var(--ink); font: 500 12px var(--swiss); outline: none; height: 26px;
-    }
-    .quick-fix input::placeholder { color: var(--quiet); opacity: 0.8; }
-    .quick-fix button { height: 25px; padding: 0 9px; font: 700 11px/1 var(--swiss); border-radius: 6px; box-shadow: 0 1.5px 0 var(--key-shadow); }
-
-    /* ---------- Signature Family Footer Bar (TalkType / ZipList DNA) ---------- */
+    /* ---------- Whisper-Quiet Family Footer (Zero Border Fence, Zero Duplicates!) ---------- */
     .deck-footer {
       flex: 0 0 auto;
-      min-height: 38px;
-      padding: 5px 14px;
-      background: var(--header-bg);
-      border-top: 1px solid var(--seam);
-      border-radius: 0 0 17px 17px;
+      padding: 6px clamp(16px, 2.8vmin, 30px) max(10px, env(safe-area-inset-bottom));
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
+      gap: 12px;
+      font-size: 12.5px;
       color: var(--quiet);
     }
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .footer-brand a {
-      color: var(--ink);
-      font-weight: 800;
-      text-decoration: none;
-      letter-spacing: -0.02em;
-    }
+    .footer-brand { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+    .footer-brand a { color: var(--ink); font-weight: 800; text-decoration: none; letter-spacing: -0.02em; }
     .footer-brand a:hover { color: var(--pink); }
     .footer-brand .dot-pink { color: var(--pink); font-weight: 900; }
     .footer-charm {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      box-shadow: none !important;
-      font-size: 13px;
-      line-height: 1;
-      cursor: pointer;
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; padding: 0; border: 0; background: transparent;
+      box-shadow: none !important; font-size: 13px; line-height: 1; cursor: pointer;
     }
-    .footer-charm .charm-beat {
-      display: inline-block;
-      animation: charmBeat 2s ease-in-out infinite;
-    }
+    .footer-charm .charm-beat { display: inline-block; animation: charmBeat 2s ease-in-out infinite; }
     @keyframes charmBeat { 0%, 34%, 100% { transform: scale(1); } 10% { transform: scale(1.22); } 22% { transform: scale(1.14); } }
-    .charm-pop {
-      position: absolute;
-      pointer-events: none;
-      font-size: 12px;
-      animation: charmRise 0.8s ease-out forwards;
-    }
-    @keyframes charmRise {
-      0% { opacity: 1; transform: translate(0, 0) scale(0.9); }
-      100% { opacity: 0; transform: translate(var(--dx, 0px), -26px) scale(1.15); }
-    }
-    .footer-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 0 0 auto;
-    }
-    #transcriptStat {
-      font: 600 11.5px var(--mono);
-      color: var(--quiet);
-      padding-right: 6px;
-      border-right: 1px solid var(--seam);
-    }
-    .footer-nav {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .footer-link-btn, .footer-nav a {
-      height: 28px;
-      padding: 0 8px;
-      border: 0;
-      background: transparent;
-      box-shadow: none !important;
-      border-radius: 7px;
-      font: 600 12px/1 var(--swiss);
-      color: var(--quiet);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      transform: none !important;
-    }
-    .footer-link-btn:hover, .footer-nav a:hover {
-      color: var(--ink);
-      background: color-mix(in srgb, var(--ink) 7%, transparent);
-    }
-    /* Signature Bright Pink Event Pass Pill (ZipList / TalkType) */
-    .pass-pill-btn {
-      height: 28px;
-      padding: 0 12px;
-      border-radius: 999px;
-      background: var(--pink);
-      color: #1e1714;
-      border: 1.5px solid #1e1714;
-      box-shadow: 0 2px 0 #1e1714;
-      font: 800 11.5px/1 var(--swiss);
-    }
-    @media (hover: hover) {
-      .pass-pill-btn:not(:disabled):hover {
-        background: #ff7ecd;
-        transform: translateY(-1px);
-        box-shadow: 0 3px 0 #1e1714;
-      }
-    }
+    .charm-pop { position: absolute; pointer-events: none; font-size: 12px; animation: charmRise 0.8s ease-out forwards; }
+    @keyframes charmRise { 0% { opacity: 1; transform: translate(0, 0) scale(0.9); } 100% { opacity: 0; transform: translate(var(--dx, 0px), -26px) scale(1.15); } }
 
-    /* Earlier talks popover */
+    .footer-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    #transcriptStat { font: 600 11.5px var(--mono); color: var(--quiet); padding-right: 6px; }
+    .footer-capsule {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+      background: var(--pill-bg); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--key-border); border-radius: 999px;
+      box-shadow: 0 2px 0 var(--key-shadow);
+    }
+    .footer-link-btn, .footer-capsule a {
+      height: 30px; padding: 0 10px; border: 0; background: transparent; box-shadow: none !important;
+      border-radius: 999px; font: 700 12px/1 var(--swiss); color: var(--ink); text-decoration: none;
+      display: inline-flex; align-items: center; transform: none !important;
+    }
+    .footer-link-btn:hover, .footer-capsule a:hover { background: color-mix(in srgb, var(--amber) 34%, transparent); }
+    .pass-pill-btn {
+      height: 30px; padding: 0 13px; border-radius: 999px;
+      background: var(--pink); color: #1e1714; border: 1.5px solid #1e1714; box-shadow: none !important;
+      font: 800 12px/1 var(--swiss); transform: none !important;
+    }
+    .pass-pill-btn:hover { background: #ff7ecd !important; }
+
     .past { position: relative; }
     .past summary {
-      cursor: pointer; list-style: none; height: 28px; padding: 0 8px;
-      display: inline-flex; align-items: center; border-radius: 7px;
-      font: 700 12px var(--swiss); color: var(--ink);
+      height: 30px; padding: 0 10px; border: 0; background: transparent; box-shadow: none !important;
+      border-radius: 999px; font: 700 12px var(--swiss); color: var(--ink); transform: none !important;
     }
-    .past summary:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-    .past summary::-webkit-details-marker { display: none; }
-    .past summary::after { content: " ▴"; font-size: 9px; margin-left: 3px; }
+    .past summary:hover { background: color-mix(in srgb, var(--amber) 34%, transparent); }
+    .past summary::after { content: " ▴"; font-size: 9px; margin-left: 2px; }
     #pastList {
-      position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 70;
-      width: min(330px, 90vw); max-height: 240px; overflow-y: auto;
-      list-style: none; margin: 0; padding: 6px;
-      background: var(--deck-bg); border: 1.5px solid var(--key-border);
-      box-shadow: 0 12px 28px rgba(20, 14, 12, 0.22); border-radius: 12px;
-      display: flex; flex-direction: column; gap: 5px;
+      position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 70;
+      width: min(330px, 90vw); max-height: 240px; overflow-y: auto; list-style: none; margin: 0; padding: 6px;
+      background: var(--surface); border: 1.5px solid var(--key-border); box-shadow: 0 14px 32px rgba(20, 14, 12, 0.22);
+      border-radius: 14px; display: flex; flex-direction: column; gap: 5px;
     }
     #pastList li {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 600; color: var(--ink);
-      background: var(--well-bg); border: 1px solid var(--seam); border-radius: 8px; padding: 7px 9px;
+      font-size: 12px; font-weight: 600; color: var(--ink); background: var(--surface-soft);
+      border: 1px solid var(--seam); border-radius: 10px; padding: 7px 10px;
     }
     #pastList small { display: block; color: var(--quiet); font-weight: 400; font-size: 10.5px; }
-    #pastList button { height: 26px; padding: 0 9px; font-size: 11px; }
+    #pastList button { height: 26px; padding: 0 10px; font-size: 11px; }
 
-    /* ---------- Floating Auto-Dismissing Toasts ---------- */
+    /* ---------- Toasts ---------- */
     .toast-stack {
-      position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 85;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      max-width: min(560px, 92vw); pointer-events: none;
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 85;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: min(540px, 92vw); pointer-events: none;
     }
     .notice, .hint-toast {
       pointer-events: auto; margin: 0; display: inline-flex; align-items: center; gap: 10px;
       font: 600 12.5px/1.35 var(--swiss); color: #1e1714; background: #ffd166;
-      border: 1.5px solid #1e1714; box-shadow: 0 8px 22px rgba(20, 14, 12, 0.20);
-      border-radius: 10px; padding: 8px 12px; animation: popIn 0.18s var(--spring);
+      border: 1.5px solid #1e1714; box-shadow: 0 10px 26px rgba(20, 14, 12, 0.20);
+      border-radius: 14px; padding: 8px 13px; animation: popIn 0.18s var(--spring);
     }
     .toast-x {
-      height: 22px; width: 22px; padding: 0; border-radius: 5px;
-      border: 1px solid rgba(30, 23, 20, 0.3); background: rgba(255, 255, 255, 0.45);
+      height: 22px; width: 22px; padding: 0; border-radius: 999px;
+      border: 1px solid rgba(30, 23, 20, 0.3); background: rgba(255, 255, 255, 0.48);
       color: #1e1714; box-shadow: none !important; font-size: 11px; flex: 0 0 auto;
     }
 
-    /* ---------- Shared House-Style Modals + Signature Fluro-Pink Circular × ---------- */
+    /* ---------- House-Style Modals (QRBuddy CardModal + TalkType Fluro-Pink Circular ×) ---------- */
     .st-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 105;
-      background: rgba(24, 17, 14, 0.56);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      position: fixed; inset: 0; z-index: 105;
+      background: rgba(24, 17, 14, 0.52); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .st-modal.open { display: flex; }
-    .st-modal.open .modal-card { animation: popIn 0.2s var(--spring); }
+    .st-modal.open .modal-card { animation: popIn 0.22s var(--spring); }
     .modal-card {
-      position: relative;
-      background: #fffdf9;
-      color: #1e1714;
-      border: 2px solid #1e1714;
-      box-shadow: 0 22px 54px rgba(20, 14, 12, 0.28);
-      border-radius: 22px;
-      padding: 22px 24px;
-      max-width: 520px;
-      width: 94vw;
-      max-height: 90dvh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      text-align: left;
+      position: relative; background: #fbf1e4; color: #1e1714;
+      border: 2.5px solid #1e1714; box-shadow: 0 26px 60px rgba(20, 14, 12, 0.30);
+      border-radius: 26px; padding: 24px 26px; max-width: 500px; width: 94vw; max-height: 90dvh;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 14px; text-align: left;
     }
     .modal-card.centered { text-align: center; align-items: center; }
-    .modal-kicker {
-      margin: 0 0 2px;
-      font: 800 10.5px/1 var(--mono);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: #6b5a50;
-    }
-    .modal-title {
-      margin: 0;
-      padding-right: 40px;
-      font: 900 1.38rem/1.1 var(--swiss);
-      letter-spacing: -0.03em;
-      color: #1e1714;
-    }
-    /* Squishy Fluro-Pink Circular Close Button (TalkType / ZipList Canonical) */
+    .modal-kicker { margin: 0 0 3px; font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: #6b5a50; }
+    .modal-title { margin: 0; padding-right: 42px; font: 900 1.48rem/1.08 var(--swiss); letter-spacing: -0.032em; color: #1e1714; }
+
     .modal-x {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      padding: 0;
-      border-radius: 999px;
-      background: var(--pink-close);
-      color: #1e1714;
-      border: 1.5px solid #1e1714;
-      box-shadow: 0 2px 0 #1e1714;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; min-width: 36px; padding: 0;
+      border-radius: 999px; background: var(--pink-close); color: #1e1714; border: 1.5px solid #1e1714;
+      box-shadow: 0 2px 0 #1e1714; display: inline-flex; align-items: center; justify-content: center;
       transition: transform 0.22s var(--spring), background 0.15s, box-shadow 0.15s;
     }
     .modal-x svg { width: 15px; height: 15px; display: block; transition: transform 0.22s var(--spring); }
@@ -1597,41 +1100,34 @@
     }
     .modal-x:active { transform: translateY(2px) scale(0.95); box-shadow: 0 0 0 #1e1714; }
 
-    /* Options Modal Layout */
+    /* Options Modal */
     .opt-section { display: flex; flex-direction: column; gap: 7px; }
     .opt-label { font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.09em; color: #635349; }
     .opt-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .opt-input {
-      width: 100%; height: 34px; padding: 0 10px;
-      font: 500 13px var(--swiss); color: #1e1714; background: #fbf5ec;
-      border: 1.5px solid rgba(30, 23, 20, 0.26); border-radius: 9px;
+      width: 100%; height: 36px; padding: 0 12px; font: 500 13px var(--swiss); color: #1e1714;
+      background: #fffdf8; border: 1.5px solid rgba(30, 23, 20, 0.26); border-radius: 11px;
     }
-    .opt-input:focus { outline: 2px solid var(--pink); outline-offset: 1px; background: #fffdf9; border-color: #1e1714; }
-    .look-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .opt-input:focus { outline: 2px solid var(--pink); outline-offset: 1px; border-color: #1e1714; }
+    .look-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .look-card {
       height: auto; padding: 9px 6px; flex-direction: column; gap: 6px;
-      border-radius: 11px; background: #fbf5ec; color: #1e1714; border: 1.5px solid rgba(30, 23, 20, 0.24);
-      box-shadow: 0 2px 0 rgba(30, 23, 20, 0.2); font-size: 11.5px;
+      border-radius: 14px; background: #fffdf8; color: #1e1714; border: 1.5px solid rgba(30, 23, 20, 0.24);
+      box-shadow: 0 2px 0 rgba(30, 23, 20, 0.18); font-size: 11.5px;
     }
-    .look-card.active { background: #fffdf9; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714; outline: 2px solid var(--amber); outline-offset: 1px; }
-    .look-preview { width: 100%; height: 26px; border-radius: 6px; border: 1.5px solid #1e1714; display: flex; align-items: center; justify-content: center; font: 800 11px/1 var(--swiss); }
-    .look-preview.ink { background: #191412; color: #fffdf5; border-top: 3px solid #2dd4bf; }
-    .look-preview.paper { background: #fbf3e6; color: #1e1714; border-top: 3px solid #8c6d53; }
+    .look-card.active { border-color: #1e1714; box-shadow: 0 2px 0 #1e1714; outline: 2.5px solid var(--amber); outline-offset: 1px; }
+    .look-preview { width: 100%; height: 26px; border-radius: 8px; border: 1.5px solid #1e1714; display: flex; align-items: center; justify-content: center; font: 800 11px/1 var(--swiss); }
+    .look-preview.ink { background: #211a17; color: #fffdf5; border-top: 3px solid #2dd4bf; }
+    .look-preview.paper { background: #fffdf7; color: #1e1714; border-top: 3px solid #8c6d53; }
     .look-preview.brut { background: #f6c445; color: #1e1714; border-top: 3px solid #1e1714; }
     .look-preview.hemingway { background: #f5ead8; color: #2b211c; font-family: var(--face-fraunces); border-top: 3px solid #b07a4e; }
     .ring-row { display: inline-flex; gap: 8px; align-items: center; }
-    .ring {
-      width: 28px; height: 28px; padding: 0; border-radius: 50%; background: transparent;
-      border: 0; box-shadow: none !important; transform: none !important; display: inline-grid; place-items: center;
-    }
+    .ring { width: 28px; height: 28px; padding: 0; border-radius: 50%; background: transparent; border: 0; box-shadow: none !important; transform: none !important; display: inline-grid; place-items: center; }
     .ring::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 1.5px solid #1e1714; display: block; }
     .ring[aria-checked="true"]::before { outline: 2.5px solid #1e1714; outline-offset: 2px; }
-    .opt-modal-foot {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-top: 10px; border-top: 1px solid rgba(30, 23, 20, 0.14);
-    }
+    .opt-modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(30, 23, 20, 0.14); }
     .opt-modal-foot span { font: 500 12px var(--swiss); color: #635349; }
-    #optionsModal .segmented-control { align-self: flex-start; background: #f2e8da; border-color: rgba(30, 23, 20, 0.2); }
+    #optionsModal .segmented-control { align-self: flex-start; background: #f0e4d3; border-color: rgba(30, 23, 20, 0.2); }
     #optionsModal .seg-btn { color: #5a4b42; }
     #optionsModal .seg-btn.active { background: #fffdf9; color: #1e1714; border-color: #1e1714; box-shadow: 0 1px 0 #1e1714 !important; }
     #optionsModal .stage-select-btn { background: #fffdf9; color: #1e1714; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714; }
@@ -1640,155 +1136,116 @@
 
     /* Tricks Modal */
     .tricks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .trick-tile {
-      background: #fbf3e6; border: 1px solid rgba(30, 23, 20, 0.16); border-radius: 12px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-    }
+    .trick-tile { background: #fffdf8; border: 1.5px solid rgba(30, 23, 20, 0.14); border-radius: 14px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
     .trick-tile strong { font: 800 12.5px/1.2 var(--swiss); color: #1e1714; }
     .trick-tile span { font: 500 11.5px/1.38 var(--swiss); color: #5a4b42; }
     .kbd-strip { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(30, 23, 20, 0.14); font-size: 11.5px; color: #5a4b42; }
-    kbd {
-      display: inline-block; background: #fffdf9; border: 1px solid rgba(30, 23, 20, 0.3);
-      box-shadow: 0 1px 0 rgba(30, 23, 20, 0.25); border-radius: 5px;
-      padding: 1.5px 5.5px; font: 700 10.5px/1.1 var(--mono); color: #1e1714;
-    }
+    kbd { display: inline-block; background: #fffdf9; border: 1px solid rgba(30, 23, 20, 0.3); box-shadow: 0 1px 0 rgba(30, 23, 20, 0.24); border-radius: 5px; padding: 1.5px 6px; font: 700 10.5px/1.1 var(--mono); color: #1e1714; }
 
     /* Fullscreen QR & Lapel Mic Modal */
-    #fsQr { background: #ffffff; padding: 14px; border: 1.5px solid rgba(30, 23, 20, 0.22); border-radius: 14px; line-height: 0; }
+    #fsQr { background: #ffffff; padding: 14px; border: 1.5px solid rgba(30, 23, 20, 0.2); border-radius: 16px; line-height: 0; }
     #fsQr[data-mode="mic"] { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
     #fsQr svg { width: min(56vw, 270px); height: min(56vw, 270px); display: block; }
-    .fs-host { margin: 0; font: 700 clamp(14px, 2.3vw, 18px)/1.2 var(--mono); color: #1e1714; background: #f5ede2; border: 1px solid rgba(30, 23, 20, 0.2); border-radius: 8px; padding: 6px 14px; }
+    .fs-host { margin: 0; font: 700 clamp(14px, 2.3vw, 18px)/1.2 var(--mono); color: #1e1714; background: #fffdf8; border: 1px solid rgba(30, 23, 20, 0.2); border-radius: 10px; padding: 6px 14px; }
     .fs-code { display: flex; align-items: baseline; gap: 10px; }
     .fs-code span { font: 800 11px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: #635349; }
     .fs-code b { font: 800 clamp(34px, 7vw, 52px)/1 var(--mono); letter-spacing: 0.2em; text-indent: 0.2em; color: #1e1714; }
     #fsNote { margin: 0; color: #5a4b42; font-weight: 500; font-size: 13px; max-width: 30em; }
 
-    /* Event Pass Modal (ZipList Passport Card aesthetic) */
+    /* Event Pass Modal — Tactile Tappable Stage Pass Card (QRBuddy / ZipList Passport DNA) */
     .pass-hero-card {
-      background: linear-gradient(135deg, #ffe27a 0%, #ffb3d9 56%, #9ef0df 100%);
-      border: 2px solid #1e1714;
-      border-radius: 15px;
-      padding: 13px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: #1e1714;
+      width: 100%; height: auto; padding: 15px 17px; border-radius: 18px;
+      border: 2px solid #1e1714; box-shadow: 0 3px 0 #1e1714;
+      background: linear-gradient(135deg, #ffe27a 0%, #ffb3d9 52%, #9ef0df 100%);
+      color: #1e1714; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+      transition: transform 0.18s var(--spring), background 0.25s ease;
     }
-    .pass-hero-card strong { display: block; font: 900 15px/1.15 var(--swiss); letter-spacing: -0.02em; }
-    .pass-hero-card span { display: block; font: 600 11.5px/1.3 var(--mono); opacity: 0.85; margin-top: 2px; }
+    .pass-hero-card[data-skin="sunset"] { background: linear-gradient(135deg, #ff9a8b 0%, #ffb87a 52%, #ffe382 100%); }
+    .pass-hero-card[data-skin="mint"] { background: linear-gradient(135deg, #9ef0df 0%, #c8f7c5 52%, #ffe58f 100%); }
+    .pass-hero-card[data-skin="night"] { background: linear-gradient(135deg, #2b2129 0%, #412d3d 55%, #1e1714 100%); color: #fffdf8; }
+    .pass-hero-card strong { display: block; font: 900 15.5px/1.15 var(--swiss); letter-spacing: -0.02em; }
+    .pass-hero-card span.sub { display: block; font: 600 11px/1.35 var(--mono); opacity: 0.84; margin-top: 3px; }
     .pass-hero-stamp {
-      font: 800 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
-      background: #fffdf9; border: 1.5px solid #1e1714; border-radius: 999px; padding: 5px 10px;
-      white-space: nowrap; flex: 0 0 auto;
+      font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+      background: #fffdf9; color: #1e1714; border: 1.5px solid #1e1714; border-radius: 999px;
+      padding: 5px 10px; white-space: nowrap; flex: 0 0 auto;
+    }
+    .pass-perks {
+      list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
+      font: 600 12.5px/1.35 var(--swiss); color: #362c27;
+    }
+    .pass-perks li { display: flex; align-items: center; gap: 8px; }
+    .pass-perks li::before {
+      content: "✓"; width: 18px; height: 18px; border-radius: 999px; flex: 0 0 auto;
+      background: var(--pink); color: #1e1714; border: 1.5px solid #1e1714;
+      font: 900 10px/1 var(--swiss); display: inline-grid; place-items: center;
     }
     #speechPass {
-      flex: 1 1 auto; min-width: 0; height: 34px; padding: 5px 10px;
-      font: 600 12.5px var(--mono); color: #1e1714; background: #fbf5ec;
-      border: 1.5px solid rgba(30, 23, 20, 0.28); border-radius: 9px;
+      flex: 1 1 auto; min-width: 0; height: 36px; padding: 5px 12px;
+      font: 600 12.5px var(--mono); color: #1e1714; background: #fffdf8;
+      border: 1.5px solid rgba(30, 23, 20, 0.28); border-radius: 11px;
     }
     .pass-tiers { display: flex; flex-direction: column; gap: 8px; }
     .tier-btn {
-      width: 100%; height: auto; min-height: 54px; padding: 10px 14px;
-      justify-content: space-between; text-align: left;
-      background: #fbf1e4; color: #1e1714; border: 1.5px solid #1e1714;
-      box-shadow: 0 2px 0 #1e1714; border-radius: 11px; white-space: normal;
+      width: 100%; height: auto; min-height: 54px; padding: 10px 15px; justify-content: space-between; text-align: left;
+      background: #fffdf8; color: #1e1714; border: 1.5px solid #1e1714; box-shadow: 0 2px 0 #1e1714;
+      border-radius: 14px; white-space: normal;
     }
-    .tier-btn:hover:not(:disabled) { background: #ffeec7; }
+    .tier-btn:hover:not(:disabled) { background: #ffefc7; }
     .tier-meta { display: flex; flex-direction: column; gap: 2px; }
     .tier-meta strong { font: 800 14px/1.2 var(--swiss); color: #1e1714; }
     .tier-meta span { font: 500 12px/1.3 var(--swiss); color: #5a4b42; }
     .tier-price { font: 800 15px/1 var(--mono); color: #1e1714; padding-left: 10px; flex: 0 0 auto; }
     .pass-readout {
-      background: #f5ede2; border: 1.5px solid rgba(30, 23, 20, 0.25); border-radius: 10px;
+      background: #fffdf8; border: 1.5px solid rgba(30, 23, 20, 0.25); border-radius: 12px;
       padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .pass-readout code { font: 800 clamp(17px, 3.6vw, 22px)/1.1 var(--mono); letter-spacing: 0.06em; color: #1e1714; }
     .pass-foot { margin: 0; font: 500 12px/1.45 var(--swiss); color: #5a4b42; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
 
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-      white-space: nowrap; border: 0; padding: 0; margin: -1px;
-    }
-
-    /* ---------- Short Projector (1280x640) & Split-Screen (780x860) Adaptations ---------- */
+    /* ---------- Responsive Geometries (1280x640 Projector · 780x860 Split · 390x844 Mobile) ---------- */
     @media (max-height: 700px) and (min-width: 641px) {
-      body { padding: 5px; }
-      .transport { min-height: 44px; padding: 4px 10px; }
-      .workspace { padding: 7px; }
-      .panel { padding: 8px; }
-      .deck-footer { min-height: 32px; padding: 3px 12px; font-size: 11px; }
-      .subtitle-dock { height: clamp(104px, 30cqh, 156px); }
-      .canvas-hero h2 { font-size: 22px; }
-      .canvas-hint, .qr-hint, .lapel-card-copy { display: none; }
-      #qrGraphic svg { width: clamp(92px, 19cqh, 126px); height: clamp(92px, 19cqh, 126px); }
-      .tel-card { padding: 5px 8px; }
+      .top-chrome { padding-top: 8px; min-height: 44px; }
+      .open-stage { gap: 10px; padding-top: 4px; padding-bottom: 4px; }
+      h1.brand-lockup { font-size: 40px; }
+      .lobby-lede { font-size: 16px; }
+      #startBtn { height: 44px; font-size: 15px; }
+      .room-ticket { padding: 18px 14px 12px; gap: 6px; }
+      #qrGraphic svg { width: 114px; height: 114px; }
+      .qr-hint { display: none; }
+      .ticker-frame { height: 68px; }
+      body[data-live="1"] .ticker-frame { height: clamp(180px, 42vh, 260px); }
+      .deck-footer { padding-top: 4px; padding-bottom: 6px; }
     }
-    @container work (max-width: 919px) {
-      .console { grid-template-columns: minmax(0, 1fr); }
-      .console > .room { display: none; }
-    }
-    @media (max-width: 1080px) and (min-width: 641px) {
-      .vibe-pill #vibeLabel { display: none; }
-      .vibe-pill { padding: 0 9px; }
-      .field-lang { width: 146px; }
-    }
-    @media (max-width: 948px) and (min-width: 641px) {
-      .transport { gap: 6px; padding: 6px 10px; }
-      #compactRoomBtn { display: inline-flex; }
-      body:not([data-live="1"]) #liveBadge { display: none; }
-      body:not([data-live="1"]) .title-slot { max-width: 120px; }
-      body[data-live="1"] #liveBadge .pill-sep,
-      body[data-live="1"] #liveBadge #micPill { display: none; }
+    @media (max-width: 860px) and (min-width: 641px) {
+      .lobby-pair { grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
+      h1.brand-lockup { font-size: 42px; }
       .footer-place { display: none; }
     }
-
-    /* ---------- Mobile Portrait (< 640px) Handheld Transceiver ---------- */
     @media (max-width: 640px) {
-      body { padding: 0; }
-      .chassis { border: 0; border-radius: 0; box-shadow: none; }
-      .transport {
-        border-radius: 0;
-        padding: calc(env(safe-area-inset-top) + 7px) 10px 7px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-      }
-      .transport-sep, .title-slot { display: none; }
-      .transport-left { width: 100%; justify-content: space-between; }
-      h1 { font-size: 19px; }
-      .transport-right { width: 100%; justify-content: space-between; gap: 5px; }
-      body:not([data-live="1"]) #liveBadge { display: none; }
-      body[data-live="1"] #liveBadge { flex: 1 1 auto; justify-content: flex-start; min-width: 0; }
-      .setup-group { flex: 1 1 auto; min-width: 0; }
-      .field-lang { flex: 1 1 auto; width: 100%; }
+      body { height: auto; min-height: 100dvh; overflow-y: auto; }
+      .top-chrome { padding: calc(env(safe-area-inset-top) + 10px) 12px 4px; gap: 6px; }
+      .field-lang { width: 146px; }
       .vibe-pill #vibeLabel { display: none; }
-      .vibe-pill { padding: 0 8px; }
-      #compactRoomBtn { display: none !important; }
-      .mobile-tabs {
-        display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 2px;
-        border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, var(--header-bg));
-        border: 1px solid var(--seam-strong);
-      }
-      .mob-tab {
-        height: 24px; padding: 0 9px; border-radius: 6px; border: 1px solid transparent;
-        background: transparent; box-shadow: none !important; font: 700 11.5px/1 var(--swiss);
-        color: var(--quiet); transform: none !important;
-      }
-      .mob-tab.active { background: var(--key-bg); border-color: var(--key-border); color: var(--ink); box-shadow: 0 1px 0 var(--key-shadow) !important; }
-      .workspace { padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); }
-      .console { grid-template-columns: minmax(0, 1fr); }
-      body:not([data-mob-view="qr"]) .console > .room { display: none !important; }
-      body[data-mob-view="qr"] .console > .stage { display: none !important; }
-      body[data-mob-view="qr"] .console > .room { display: flex !important; }
-      #qrGraphic svg { width: min(50vw, 190px); height: min(50vw, 190px); }
-      .stage-controls { gap: 4px; overflow-x: auto; scrollbar-width: none; }
-      .stage-controls::-webkit-scrollbar { display: none; }
+      .vibe-pill { padding: 0 10px; }
+      .live-title-readout, #liveBadge .pill-sep, #liveBadge #micPill, .space-hint, .ghost-chip { display: none; }
+      .open-stage { flex: 1 0 auto; justify-content: flex-start; padding: 12px 14px 16px; gap: 18px; }
+      .lobby-pair { grid-template-columns: 1fr; gap: 26px; }
+      .lobby-copy { align-items: center; text-align: center; }
+      .lobby-actions { justify-content: center; }
+      .lobby-title-wrap { max-width: 100%; }
+      .room-ticket { max-width: 340px; }
+      body[data-live="1"] .room-ticket-host { right: 12px; left: 12px; width: auto; top: 68px; }
+      .ticker-frame { height: 76px; }
+      body[data-live="1"] .ticker-frame { height: 42vh; }
       .segmented-control.swatches .seg-label { display: none; }
       #floatBtn, #displayMenu { display: none; }
+      .deck-footer { flex-direction: column; gap: 8px; padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
+      .footer-brand { font-size: 11.5px; }
+      #transcriptStat { display: none; }
       .tricks-list, .opt-row-2 { grid-template-columns: 1fr; }
       .look-grid { grid-template-columns: repeat(2, 1fr); }
-      .deck-footer { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1799,292 +1256,242 @@
     </style>
   </head>
   <body>
-    <main class="chassis">
-      <!-- ZONE A: Calm Top Header Bar -->
-      <header class="transport" aria-label="Console transport">
-        <div class="transport-left">
-          <h1>StageType</h1>
-          <span class="transport-sep" aria-hidden="true"></span>
-          <div class="title-slot">
-            <input id="title" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Talk title…" aria-label="Talk title">
-            <button type="button" class="words-chip" id="wordsChip" hidden></button>
-          </div>
-          <div class="mobile-tabs" id="mobileTabs" role="tablist" aria-label="Mobile console view">
-            <button type="button" class="mob-tab active" data-mob="stage" role="tab" aria-selected="true">Stage</button>
-            <button type="button" class="mob-tab" data-mob="qr" role="tab" aria-selected="false" id="mobQrTab">Phone &amp; QR</button>
+    <!-- Feather-Light Floating Corner Chrome (Zero Full-Width Header Bar at t=0!) -->
+    <header class="top-chrome" aria-label="StageType controls">
+      <div class="chrome-left">
+        <div class="live-brand">
+          <span class="mini-wordmark">StageType</span>
+          <span class="live-title-readout" id="liveTitleReadout" hidden></span>
+          <button type="button" class="words-chip" id="wordsChip" hidden></button>
+        </div>
+      </div>
+
+      <div class="chrome-right">
+        <div class="setup-group" aria-label="Language">
+          <div class="field field-lang">
+            <span class="sr-only" id="langLabel">Language</span>
+            <select id="lang" aria-labelledby="langLabel">
+              <option value="en-AU">English (Australia)</option>
+            </select>
           </div>
         </div>
 
-        <div class="transport-right">
-          <div class="setup-group" aria-label="Speech setup">
-            <div class="field field-lang">
-              <span class="sr-only" id="langLabel">Language</span>
-              <select id="lang" aria-labelledby="langLabel">
-                <option value="en-AU">English (Australia)</option>
-              </select>
-            </div>
-          </div>
-
+        <div class="live-controls">
           <span class="pill-badge" id="liveBadge" role="status">
             <span class="pulse-dot" id="liveDot" aria-hidden="true"></span>
             <span id="liveText">Ready</span>
             <span class="pill-sep" aria-hidden="true">·</span>
             <span id="micPill"><span id="micSource">Laptop mic</span></span>
           </span>
-
-          <button type="button" id="compactRoomBtn" title="Show Audience QR Pass (Opt + Q)">
+          <button id="pauseBtn" type="button" hidden><span class="btn-label">Pause</span></button>
+          <button id="stopBtn" type="button" hidden>End</button>
+          <button type="button" id="roomToggleBtn" title="Toggle Audience QR Pass">
             <span aria-hidden="true">▦</span>
             <b id="compactCode">····</b>
-            <span class="compact-sub" id="compactCount">Lobby</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span class="sub" id="compactCount">Lobby</span>
           </button>
+        </div>
 
-          <div class="control-row">
-            <button id="pauseBtn" type="button" hidden><span class="btn-label">Pause</span></button>
-            <button id="stopBtn" type="button" hidden>End</button>
+        <button type="button" class="vibe-pill" id="vibePill" title="Switch vibe">
+          <span class="vibe-dot" aria-hidden="true"></span>
+          <span id="vibeLabel">Peach Sunset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Auto-Dismissing Toasts -->
+    <div class="toast-stack">
+      <p id="engineHint" class="hint-toast" hidden></p>
+      <div id="notice" class="notice" role="alert" hidden>
+        <span id="noticeMsg"></span>
+        <button type="button" class="toast-x" id="noticeClose" aria-label="Dismiss alert">✕</button>
+      </div>
+    </div>
+
+    <!-- OPEN SUNLIT VIEWPORT (State 1: Calm Lobby · State 2: Floating Live Canvas · State 3: Wrap) -->
+    <main class="open-stage">
+      <span class="sr-only" id="monitorStyleBadge">Ink · Standard</span>
+
+      <!-- STATE 1 (Lobby) & STATE 3 (Talk Wrapped): Unboxed Sunlit Pair -->
+      <section class="lobby-pair" aria-label="Start a live room">
+        <div class="lobby-copy">
+          <h1 class="brand-lockup">StageType</h1>
+          <p class="lobby-lede">
+            Open a tab and speak. The back row gets a <mark class="hl">front-row seat.</mark>
+          </p>
+
+          <!-- State 3 Wrap Summary (only appears after ending a talk with words) -->
+          <div class="wrap-summary" id="wrapSummary" hidden>
+            <div class="wrap-summary-head">
+              <strong>Talk wrapped.</strong>
+              <span id="wrapStats">0 words saved</span>
+            </div>
+            <p>Saved on this machine. Every phone that scanned in keeps its own offline Showbag.</p>
+            <div class="wrap-exports">
+              <button type="button" class="primary-exp" id="wrapMdBtn">Save .md</button>
+              <button type="button" id="wrapCopyBtn">Copy</button>
+              <button type="button" id="wrapTxtBtn">Save .txt</button>
+            </div>
           </div>
 
-          <button type="button" class="vibe-pill" id="vibePill" title="Switch console vibe">
-            <span class="vibe-dot" aria-hidden="true"></span>
-            <span id="vibeLabel">Peach Sunset</span>
-          </button>
+          <div class="lobby-title-wrap">
+            <input id="title" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Name this talk (optional)…" aria-label="Talk title">
+          </div>
+
+          <div class="lobby-actions">
+            <button id="startBtn" type="button">Start captions</button>
+            <span class="space-hint"><kbd>Space</kbd> to start</span>
+          </div>
         </div>
-      </header>
 
-      <!-- Floating Auto-Dismissing Toasts -->
-      <div class="toast-stack">
-        <p id="engineHint" class="hint-toast" hidden></p>
-        <div id="notice" class="notice" role="alert" hidden>
-          <span id="noticeMsg"></span>
-          <button type="button" class="toast-x" id="noticeClose" aria-label="Dismiss alert">✕</button>
-        </div>
-      </div>
-
-      <!-- ELASTIC MIDDLE WORKSPACE: Slide Strip Stage (Left) + Audience Phone Mirror (Right) -->
-      <div class="workspace">
-        <div class="console">
-          <!-- LEFT COLUMN: The Presentation Stage Frame -->
-          <section class="panel stage" aria-labelledby="stageHeading">
-            <h2 class="sr-only" id="stageHeading">Stage Monitor</h2>
-            <span class="sr-only" id="monitorStyleBadge">Ink · Standard</span>
-
-            <div class="stage-frame" id="monitorWell">
-              <!-- Upper ~66%: Slide & Room Canvas -->
-              <div class="stage-canvas" id="stageCanvas">
-                <div class="canvas-topbar">
-                  <span class="ghost-chip" id="ghostChip" aria-hidden="true">Preview</span>
-                  <div class="canvas-view-seg" id="stageViewSeg" role="tablist" aria-label="Stage view" hidden>
-                    <button type="button" class="active" data-sview="slide" role="tab" aria-selected="true">Slide strip</button>
-                    <button type="button" data-sview="transcript" role="tab" aria-selected="false">Transcript</button>
-                  </div>
-                </div>
-
-                <!-- Phase 1 (Idle) & Phase 3 (Talk Wrapped): Clean Center-of-Gravity Hero -->
-                <div class="canvas-hero" id="canvasHero">
-                  <h2 id="heroHeadline">Open a tab and speak.</h2>
-                  <p class="canvas-sub" id="heroSub">The back row gets a front-row seat.</p>
-                  <div class="canvas-cta-row">
-                    <button id="startBtn" type="button">Start captions</button>
-                    <div class="wrap-exports" id="wrapExports" hidden>
-                      <button type="button" id="wrapCopyBtn">Copy</button>
-                      <button type="button" id="wrapMdBtn">Save .md</button>
-                      <button type="button" id="wrapTxtBtn">Save .txt</button>
-                    </div>
-                  </div>
-                  <p class="canvas-hint" id="heroHint">Space to start · ⌘V slides · Floats over Keynote &amp; OBS</p>
-                </div>
-
-                <!-- Phase 2 (Live): Slide Canvas / Warm-up VU / Dropzone -->
-                <div class="canvas-live" id="canvasLive" hidden>
-                  <div class="beamed-slide-wrap" id="beamedSlideWrap" hidden>
-                    <img id="beamedSlideImg" alt="Latest slide shared to audience phones">
-                    <button type="button" class="pullback-slide-btn" id="pullbackSlideBtn">Pull back image</button>
-                  </div>
-                  <div class="live-stage-idle" id="monitorEmpty">
-                    <div class="vu-meter" id="vuMeter" data-sim="1">
-                      <i></i><i></i><i></i><i></i><i></i>
-                    </div>
-                    <p id="monitorPrompt">Listening on Laptop mic — speak or type below</p>
-                    <small id="liveDropHint">Paste or drop a screenshot (⌘V) to beam a slide straight into every phone.</small>
-                  </div>
-                </div>
-
-                <!-- Optional Scrolling Transcript Flip View -->
-                <div class="canvas-transcript" id="canvasTranscript" hidden></div>
-              </div>
-
-              <!-- Bottom ~34%: Authentic Lower-Third Subtitle Strip -->
-              <div class="subtitle-dock">
-                <div id="ticker" role="region" aria-label="Live caption preview" dir="auto">
-                  <div class="ticker-text"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Compact Action Strip beneath Stage Frame -->
-            <div class="stage-bar">
-              <div class="typed-bar">
-                <input id="typed" type="text" autocomplete="off" spellcheck="true" disabled placeholder="Type a caption line or paste a screenshot…" aria-label="Type a caption">
-                <div class="asset-tray" id="assetTray">
-                  <button type="button" class="clip-chip" id="clipChip" hidden>
-                    <img alt="" id="clipThumb">
-                    <span>Share screenshot</span>
-                  </button>
-                  <button type="button" id="shareImageBtn" disabled title="Share an image with the room">Image</button>
-                  <input id="imageFile" type="file" accept="image/*" hidden>
-                  <span class="sr-only" id="pasteHint">Paste a screenshot to share it with the room.</span>
-                </div>
-                <kbd class="typed-kbd" aria-hidden="true">↵</kbd>
-              </div>
-
-              <div class="stage-controls">
-                <div class="segmented-control swatches" data-pref="style" role="group" aria-label="Stage look">
-                  <button type="button" class="seg-btn" data-v="ink" title="Ink + Mint" aria-label="Ink style" aria-pressed="false">
-                    <span class="swatch-chip ink" aria-hidden="true"></span><span class="seg-label">Ink</span>
-                  </button>
-                  <button type="button" class="seg-btn" data-v="paper" title="Warm Paper" aria-label="Paper style" aria-pressed="false">
-                    <span class="swatch-chip paper" aria-hidden="true"></span><span class="seg-label">Paper</span>
-                  </button>
-                  <button type="button" class="seg-btn" data-v="brut" title="Yellow Brut" aria-label="Yellow Brut style" aria-pressed="false">
-                    <span class="swatch-chip brut" aria-hidden="true"></span><span class="seg-label">Brut</span>
-                  </button>
-                  <button type="button" class="seg-btn" data-v="hemingway" title="Hemingway Serif" aria-label="Hemingway style" aria-pressed="false">
-                    <span class="swatch-chip hemingway" aria-hidden="true"></span><span class="seg-label">Serif</span>
-                  </button>
-                </div>
-
-                <span class="controls-spacer" aria-hidden="true"></span>
-
-                <button type="button" id="openOptionsBtn" title="Caption size, typeface, names &amp; links">Options</button>
-
-                <div class="transcript-actions" id="transcriptActions" hidden>
-                  <details class="menu" id="exportMenu">
-                    <summary aria-label="Export the transcript">Export</summary>
-                    <div class="menu-body">
-                      <button type="button" id="copyTx" disabled><span class="btn-label">Copy transcript</span></button>
-                      <button type="button" id="saveTxTxt" disabled>Text file (.txt)</button>
-                      <button type="button" id="saveTxMd" disabled>Substack / Zine (.md)</button>
-                    </div>
-                  </details>
-                </div>
-
-                <button type="button" id="floatBtn" disabled title="Float subtitle strip over slides (Opt + F)">Float over slides</button>
-
-                <details class="menu" id="displayMenu">
-                  <summary>Stage Output</summary>
-                  <div class="menu-body">
-                    <button type="button" id="screenBtn" disabled>Second screen / projector</button>
-                    <button type="button" id="copyObsBtn" disabled><span class="btn-label">Copy OBS URL</span></button>
-                  </div>
-                </details>
-              </div>
-            </div>
-          </section>
-
-          <!-- RIGHT COLUMN: Live Audience Phone Mirror + Compact Telemetry -->
-          <section class="panel room" aria-labelledby="joinHeading">
-            <h2 class="sr-only" id="joinHeading">Audience Phone Mirror &amp; QR Pass</h2>
-
-            <div class="phone-shell" id="phoneShell">
-              <div class="phone-bar">
-                <span class="phone-state-pill" id="phoneStatePill">
-                  <span class="pdot" aria-hidden="true"></span>
-                  <span id="phoneStateText">Preview</span>
-                </span>
-                <div class="phone-mode-seg" id="phoneModeSeg" role="tablist" aria-label="Phone panel view">
-                  <button type="button" class="active" data-pview="qr" role="tab" aria-selected="true">QR &amp; Mic</button>
+        <!-- Sculptural Rim-Badged Room Ticket (floats in Lobby, docks top-right & collapses when Live!) -->
+        <div class="room-ticket-host" id="roomTicketHost">
+          <div class="room-ticket" id="roomTicket">
+            <div class="rim-badges">
+              <span class="pill-badge" id="countBadge">Lobby open</span>
+              <div style="display:inline-flex;align-items:center;gap:4px">
+                <div class="rim-switch" id="phoneModeSeg" role="tablist" aria-label="Room ticket view">
+                  <button type="button" class="active" data-pview="qr" role="tab" aria-selected="true">QR</button>
                   <button type="button" data-pview="feed" role="tab" aria-selected="false">Phone</button>
                 </div>
-              </div>
-
-              <!-- View A: QR Join Pass + Phone Lapel Mic (Zero dead whitespace) -->
-              <div class="phone-qr-view" id="phoneQrView">
-                <div class="qr-hero-block">
-                  <p class="qr-talk" id="qrTalk" hidden></p>
-                  <div id="qrGraphic" role="img" aria-label="Audience QR code"></div>
-                  <p class="join-host" id="joinHost"></p>
-                  <div class="join-line" id="joinLine"><b id="joinCode">····</b></div>
-                  <p class="qr-hint" id="qrHint">Scan on any phone to read along.</p>
-                  <span class="sr-only" id="urlDisplay">Standby</span>
-                </div>
-
-                <div class="room-actions">
-                  <button type="button" id="copyUrlBtn" disabled><span class="btn-label">Copy link</span></button>
-                  <button type="button" id="fsQrBtn" disabled>Project QR</button>
-                </div>
-
-                <div class="lapel-card">
-                  <p class="lapel-card-copy">Pocket wireless mic for walking the stage.</p>
-                  <button type="button" id="micBtn" class="lapel-btn" disabled title="Pair a phone as a wireless lapel mic">
-                    Pair phone as lapel mic
-                  </button>
-                </div>
-              </div>
-
-              <!-- View B: Live Audience Phone Feed Mirror -->
-              <div class="phone-feed-view" id="phoneFeedView" hidden>
-                <div class="phone-feed" id="phoneFeed" dir="auto"></div>
-                <div class="phone-qr-dock">
-                  <span>CODE <strong id="dockCode">····</strong></span>
-                  <div class="dock-btns">
-                    <button type="button" id="dockCopyBtn">Copy</button>
-                    <button type="button" id="dockProjectBtn">Project</button>
-                  </div>
-                </div>
+                <button type="button" class="ticket-collapse-btn" id="collapseRoomBtn" title="Hide QR card" aria-label="Hide QR card">–</button>
               </div>
             </div>
 
-            <!-- Compact Live Telemetry & Retroactive Quick-Fix -->
-            <div class="rail-telemetry" aria-label="Room telemetry and quick word fix">
-              <div class="tel-card">
-                <div class="tel-stat">
-                  <div class="tel-stat-top">
-                    <span class="pill-badge" id="countBadge">Lobby open</span>
-                  </div>
-                  <span class="tel-sub" id="railMicStat">Mic standby</span>
-                </div>
-                <div class="rail-vu" id="railVu" aria-hidden="true">
-                  <i></i><i></i><i></i><i></i><i></i>
-                </div>
+            <!-- Ticket Face A: Scannable QR + Join Code + Lapel Mic -->
+            <div id="phoneQrView" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+              <p class="qr-talk" id="qrTalk" hidden></p>
+              <div id="qrGraphic" role="img" aria-label="Audience QR code"></div>
+              <p class="join-host" id="joinHost"></p>
+              <div class="join-line" id="joinLine"><b id="joinCode">····</b></div>
+              <p class="qr-hint" id="qrHint">Scan on any phone to read along.</p>
+              <span class="sr-only" id="urlDisplay">Standby</span>
+              <div class="ticket-actions">
+                <button type="button" id="copyUrlBtn" disabled><span class="btn-label">Copy link</span></button>
+                <button type="button" id="fsQrBtn" disabled>Project QR</button>
               </div>
-              <div class="quick-fix">
-                <input id="quickFixInput" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="wrong -> right, or prime a name…" aria-label="Quick-fix misheard word">
-                <button type="button" id="quickFixBtn" title="Replace in recent captions and prime speech">Fix</button>
-              </div>
+              <button type="button" id="micBtn" class="lapel-link" disabled title="Pair a phone as a wireless lapel mic">
+                Pair phone as lapel mic
+              </button>
             </div>
-          </section>
+
+            <!-- Ticket Face B: Cozy Audience Phone Preview -->
+            <div id="phoneFeedView" style="width:100%" hidden>
+              <div class="ticket-phone-view" id="phoneFeed" dir="auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Beamed Slide Screenshot Card (Live Only, appears when a ⌘V slide is shared) -->
+      <div class="beamed-slide-card" id="beamedSlideWrap" hidden>
+        <img id="beamedSlideImg" alt="Latest slide shared to audience phones">
+        <button type="button" class="pullback-slide-btn" id="pullbackSlideBtn">Pull back</button>
+      </div>
+
+      <!-- Floating Luminous Caption Strip (Compact Preview Capsule at t=0 -> Spacious Live Stage when Live!) -->
+      <div class="ticker-dock">
+        <div class="ticker-frame" id="monitorWell">
+          <div id="ticker" role="region" aria-label="Live caption preview" dir="auto">
+            <div class="ticker-text"></div>
+          </div>
+          <span class="ghost-chip" id="ghostChip" aria-hidden="true">Live strip preview</span>
+          <div class="monitor-empty" id="monitorEmpty" aria-hidden="true" hidden>
+            <div class="vu-meter" id="vuMeter" data-sim="1">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p id="monitorPrompt">Listening on Laptop mic — speak or type below</p>
+          </div>
         </div>
       </div>
 
-      <!-- Signature Family Footer Bar (TalkType / ZipList DNA) -->
-      <footer class="deck-footer">
-        <div class="footer-brand">
-          <span>© 2026 StageType</span>
-          <span aria-hidden="true">·</span>
-          <a href="https://madebypablo.app" target="_blank" rel="noopener">made by pablo<span class="dot-pink">.</span></a>
-          <button type="button" class="footer-charm" id="footerCharm" aria-label="love">
-            <span class="charm-beat" aria-hidden="true">❤️</span>
-          </button>
-          <span class="footer-place">in Melbourne</span>
+      <!-- STATE 2: Calm Centered Floating Live Dock (Hidden cleanly at t=0!) -->
+      <div class="live-dock" id="liveDock">
+        <div class="typed-bar">
+          <div class="dock-vu" id="railVu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <input id="typed" type="text" autocomplete="off" spellcheck="true" disabled placeholder="Type a line, wrong -> right, or ⌘V screenshot…" aria-label="Type a caption or fix a word">
+          <div class="asset-tray" id="assetTray">
+            <button type="button" class="clip-chip" id="clipChip" hidden>
+              <img alt="" id="clipThumb">
+              <span>Share screenshot</span>
+            </button>
+            <button type="button" id="shareImageBtn" disabled title="Share an image with the room">Image</button>
+            <input id="imageFile" type="file" accept="image/*" hidden>
+            <span class="sr-only" id="pasteHint">Paste a screenshot to share it with the room.</span>
+          </div>
         </div>
 
-        <div class="footer-right">
-          <span id="transcriptStat">Ready for the first line.</span>
-          <details id="pastTalks" class="past" hidden>
-            <summary>Earlier talks</summary>
-            <ul id="pastList"></ul>
+        <div class="stage-controls">
+          <div class="segmented-control swatches" data-pref="style" role="group" aria-label="Stage look">
+            <button type="button" class="seg-btn" data-v="ink" title="Ink + Mint" aria-label="Ink style" aria-pressed="false">
+              <span class="swatch-chip ink" aria-hidden="true"></span><span class="seg-label">Ink</span>
+            </button>
+            <button type="button" class="seg-btn" data-v="paper" title="Warm Paper" aria-label="Paper style" aria-pressed="false">
+              <span class="swatch-chip paper" aria-hidden="true"></span><span class="seg-label">Paper</span>
+            </button>
+            <button type="button" class="seg-btn" data-v="brut" title="Yellow Brut" aria-label="Yellow Brut style" aria-pressed="false">
+              <span class="swatch-chip brut" aria-hidden="true"></span><span class="seg-label">Brut</span>
+            </button>
+            <button type="button" class="seg-btn" data-v="hemingway" title="Hemingway Serif" aria-label="Hemingway style" aria-pressed="false">
+              <span class="swatch-chip hemingway" aria-hidden="true"></span><span class="seg-label">Serif</span>
+            </button>
+          </div>
+
+          <span class="controls-spacer" aria-hidden="true"></span>
+
+          <div class="transcript-actions" id="transcriptActions" hidden>
+            <details class="menu" id="exportMenu">
+              <summary aria-label="Export the transcript">Export</summary>
+              <div class="menu-body">
+                <button type="button" id="copyTx" disabled><span class="btn-label">Copy transcript</span></button>
+                <button type="button" id="saveTxTxt" disabled>Text file (.txt)</button>
+                <button type="button" id="saveTxMd" disabled>Substack / Zine (.md)</button>
+              </div>
+            </details>
+          </div>
+
+          <button type="button" id="floatBtn" disabled title="Float subtitle strip over slides (Opt + F)">Float over slides</button>
+
+          <details class="menu" id="displayMenu">
+            <summary>Stage Output</summary>
+            <div class="menu-body">
+              <button type="button" id="screenBtn" disabled>Second screen / projector</button>
+              <button type="button" id="copyObsBtn" disabled><span class="btn-label">Copy OBS URL</span></button>
+            </div>
           </details>
-          <nav class="footer-nav" aria-label="StageType navigation">
-            <button type="button" class="footer-link-btn" id="openTricksBtn">Tricks</button>
-            <button type="button" class="footer-link-btn" id="footerOptionsBtn">Options</button>
-            <a href="/demo">Demo</a>
-            <a href="/join">Join</a>
-            <button type="button" id="buyPassBtn" class="pass-pill-btn" hidden title="Unlock Studio speech with an Event Pass">Event Pass</button>
-          </nav>
         </div>
-      </footer>
+      </div>
     </main>
 
-    <!-- MODAL 1: Options (Replaces overlapping More popover!) -->
+    <!-- Whisper-Quiet Family Footer (QRBuddy Capsule + TalkType Attribution, ZERO Duplicates!) -->
+    <footer class="deck-footer">
+      <div class="footer-brand">
+        <span>© 2026 StageType</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://madebypablo.app" target="_blank" rel="noopener">made by pablo<span class="dot-pink">.</span></a>
+        <button type="button" class="footer-charm" id="footerCharm" aria-label="love">
+          <span class="charm-beat" aria-hidden="true">❤️</span>
+        </button>
+        <span class="footer-place">in Melbourne</span>
+      </div>
+
+      <div class="footer-right">
+        <span id="transcriptStat">Ready for the first line.</span>
+        <nav class="footer-capsule" aria-label="StageType navigation">
+          <details id="pastTalks" class="past" hidden>
+            <summary>Earlier</summary>
+            <ul id="pastList"></ul>
+          </details>
+          <button type="button" class="footer-link-btn" id="openTricksBtn">Tricks</button>
+          <button type="button" class="footer-link-btn" id="openOptionsBtn">Options</button>
+          <a href="/demo">Demo</a>
+          <button type="button" id="buyPassBtn" class="pass-pill-btn" hidden title="Unlock Studio speech with an Event Pass">Event Pass</button>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- MODAL 1: Options -->
     <div id="optionsModal" class="st-modal" role="dialog" aria-modal="true" aria-labelledby="optionsModalTitle">
       <div class="modal-card">
         <button type="button" class="modal-x" id="closeOptionsBtn" aria-label="Close options">
@@ -2176,7 +1583,7 @@
       </div>
     </div>
 
-    <!-- MODAL 2: Stage Tricks (Echoing TalkType's "Ghost tricks.") -->
+    <!-- MODAL 2: Stage Tricks -->
     <div id="tricksModal" class="st-modal" role="dialog" aria-modal="true" aria-labelledby="tricksModalTitle">
       <div class="modal-card">
         <button type="button" class="modal-x" id="closeTricksBtn" aria-label="Close tricks">
@@ -2184,33 +1591,33 @@
         </button>
         <div>
           <p class="modal-kicker">Backstage Handbook</p>
-          <h2 id="tricksModalTitle" class="modal-title">Stage tricks.</h2>
+          <h2 id="tricksModalTitle" class="modal-title">Stage <mark class="hl">tricks.</mark></h2>
         </div>
 
         <div class="tricks-list">
           <div class="trick-tile">
             <strong>Float over slides</strong>
-            <span>Press ⌥F (or Float over slides) to pin a borderless subtitle bar over Keynote, PowerPoint, or VS Code.</span>
+            <span>Press ⌥F (Chrome, Edge &amp; Firefox 151+) to pin a borderless subtitle strip right over Keynote, VS Code, or slides.</span>
           </div>
           <div class="trick-tile">
             <strong>Pocket lapel mic</strong>
-            <span>Pair a phone via the QR &amp; Mic tab. Laptop speech pauses automatically while the pocket mic is live.</span>
+            <span>Pair a phone via the Room Ticket. Laptop speech pauses automatically while the pocket mic is live.</span>
           </div>
           <div class="trick-tile">
             <strong>Beam a slide (⌘V)</strong>
-            <span>Paste or drop any screenshot to land it inline on every phone in the room. Tap its thumbnail to pull it back.</span>
+            <span>Paste or drop any screenshot to land it inline on every phone in the room. Pull back in one tap.</span>
           </div>
           <div class="trick-tile">
             <strong>Fix words on the fly</strong>
-            <span>Type <code>wrong -&gt; right</code> in Quick-fix to clean recent captions and prime future speech recognition.</span>
+            <span>Type <code>wrong -&gt; right</code> in the live caption box to clean recent lines and prime future speech.</span>
           </div>
           <div class="trick-tile">
             <strong>OBS &amp; second screen</strong>
-            <span>Open Stage Output to pop a clean full-bleed ticker URL straight into OBS Browser Source or a projector.</span>
+            <span>Open Stage Output for a full-bleed ticker URL ready for OBS Browser Source or a second projector.</span>
           </div>
           <div class="trick-tile">
-            <strong>Take-home Showbag</strong>
-            <span>Audience phones save captions offline, tap lines to keep, generate Quote Cards, and grab pinned links.</span>
+            <strong>Offline Showbag</strong>
+            <span>Audience phones save the talk offline, tap lines to keep, export Quote Cards, and grab pinned links.</span>
           </div>
         </div>
 
@@ -2241,39 +1648,41 @@
       </div>
     </div>
 
-    <!-- MODAL 4: Event Passes (ZipList Passport Card Aesthetic) -->
+    <!-- MODAL 4: Event Passes (QRBuddy / ZipList Passport Craft) -->
     <div id="passModal" class="st-modal" role="dialog" aria-modal="true" aria-labelledby="passModalTitle">
       <div class="modal-card">
         <button type="button" class="modal-x" id="closePassBtn" aria-label="Close Event Passes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11"/></svg>
         </button>
         <div>
-          <p class="modal-kicker">Studio Room Pass</p>
-          <h2 id="passModalTitle" class="modal-title">Event Passes</h2>
+          <p class="modal-kicker">StageType Event Pass</p>
+          <h2 id="passModalTitle" class="modal-title">Studio sound for the <mark class="hl">whole room.</mark></h2>
         </div>
 
-        <div class="pass-hero-card">
+        <button type="button" class="pass-hero-card" id="stagePassCard" data-skin="holo" title="Tap to shuffle card skin">
           <div>
             <strong>Stage Pass · Studio Speech</strong>
-            <span>Multilingual accuracy · Console + Phone lapel mics</span>
+            <span class="sub">Tap to shuffle skin · 3h / 24h / 72h</span>
           </div>
           <span class="pass-hero-stamp">One-time</span>
-        </div>
+        </button>
 
-        <p id="passModalLead" class="pass-foot" style="font-size:13px;color:#1e1714">
-          StageType captions free right out of the box, online or offline. Event Passes unlock studio-grade multilingual recognition across the room console and paired phone lapel mics. The hour clock starts on the first live caption.
-        </p>
+        <ul class="pass-perks">
+          <li>Studio-grade multilingual accuracy across console &amp; phone lapel mics.</li>
+          <li>Zero setup: active automatically across all paired devices.</li>
+          <li>Hour clock starts only on the first live Studio caption.</li>
+        </ul>
 
-        <div class="field" style="width:100%;gap:6px">
+        <div class="field" style="width:100%;display:flex;gap:7px;align-items:center">
           <label class="sr-only" for="speechPass">Event pass code</label>
           <input id="speechPass" type="text" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Have a pass? Enter ST-····-····">
-          <button type="button" id="applyPassBtn" style="height:34px;padding:0 13px;font-size:12px;flex:0 0 auto;background:#ffc74d;color:#1e1714;border-color:#1e1714;box-shadow:0 2px 0 #1e1714">Apply</button>
+          <button type="button" id="applyPassBtn" style="height:36px;padding:0 15px;font-size:12.5px;flex:0 0 auto;background:#ffc74d;color:#1e1714;border-color:#1e1714;box-shadow:0 2px 0 #1e1714">Apply</button>
         </div>
 
         <div id="passPaidBox" hidden style="display:flex;flex-direction:column;gap:10px">
           <div class="pass-readout">
             <code id="mintedPassCode">ST-····-····</code>
-            <button type="button" id="copyPassBtn" style="height:30px;padding:0 10px;font-size:12px;background:#fffdf9;color:#1e1714;border-color:#1e1714;box-shadow:0 2px 0 #1e1714">Copy pass</button>
+            <button type="button" id="copyPassBtn" style="height:30px;padding:0 11px;font-size:12px;background:#fffdf9;color:#1e1714;border-color:#1e1714;box-shadow:0 2px 0 #1e1714">Copy pass</button>
           </div>
           <p id="passPaidNote" class="pass-foot">Pass active. Close this sheet and hit Start captions whenever the room is ready.</p>
         </div>
@@ -2338,18 +1747,21 @@
       syncVvh();
     }
 
-    // Mobile Stage | QR Pass view switcher
-    $$("#mobileTabs .mob-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.mob;
-        if (mode === "qr") document.body.dataset.mobView = "qr";
-        else delete document.body.dataset.mobView;
-        $$("#mobileTabs .mob-tab").forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
-      });
+    // Collapsible Room Pass popover while live + tappable Stage Pass card skins
+    function setRoomCollapsed(on) {
+      if (on) document.body.dataset.roomCollapsed = "1";
+      else delete document.body.dataset.roomCollapsed;
+    }
+    $("#roomToggleBtn").addEventListener("click", () => {
+      setRoomCollapsed(document.body.dataset.roomCollapsed !== "1");
+    });
+    $("#collapseRoomBtn").addEventListener("click", () => setRoomCollapsed(true));
+
+    const PASS_SKINS = ["holo", "sunset", "mint", "night"];
+    $("#stagePassCard").addEventListener("click", () => {
+      const card = $("#stagePassCard");
+      const next = PASS_SKINS[(PASS_SKINS.indexOf(card.dataset.skin) + 1) % PASS_SKINS.length];
+      card.dataset.skin = next;
     });
 
     $("#lang").innerHTML = "";
@@ -2587,22 +1999,10 @@
       syncMonitorOverlay();
     }
 
-    // Stage Canvas mode ("slide" | "transcript") & Phone Mirror mode ("qr" | "feed")
-    let stageView = "slide";
+    // Room Ticket mode ("qr" | "feed") + Beamed Slide tracking
     let phoneView = "qr";
     let phoneViewPinned = false;
     let sharedSlides = []; // [{ id, thumb }]
-
-    function setStageView(mode) {
-      stageView = mode === "transcript" ? "transcript" : "slide";
-      $$("#stageViewSeg button").forEach((b) => {
-        const on = b.dataset.sview === stageView;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", String(on));
-      });
-      syncStageCanvas();
-    }
-    $$("#stageViewSeg button").forEach((b) => b.addEventListener("click", () => setStageView(b.dataset.sview)));
 
     function setPhoneView(mode, manual = false) {
       phoneView = mode === "feed" ? "feed" : "qr";
@@ -2618,52 +2018,16 @@
     }
     $$("#phoneModeSeg button").forEach((b) => b.addEventListener("click", () => setPhoneView(b.dataset.pview, true)));
 
-    function renderStageTranscript() {
-      const box = $("#canvasTranscript");
-      if (!box) return;
-      if (!transcript.length && !interim) {
-        box.innerHTML = `<p class="tx-empty">Spoken captions will scroll here as they land.</p>`;
-        return;
-      }
-      const frag = document.createDocumentFragment();
-      let lastSpk = "";
-      for (let i = 0; i < transcript.length; i++) {
-        const p = document.createElement("p");
-        const spk = transcriptSpeakers[i] || "";
-        if (spk && spk !== lastSpk) {
-          const b = document.createElement("b");
-          b.className = "speaker-tag";
-          b.textContent = spk;
-          p.append(b, " ");
-        }
-        lastSpk = spk;
-        p.append(transcript[i]);
-        frag.append(p);
-      }
-      if (interim) {
-        const p = document.createElement("p");
-        p.style.opacity = "0.75";
-        p.textContent = interim;
-        frag.append(p);
-      }
-      box.replaceChildren(frag);
-      box.scrollTop = box.scrollHeight;
-    }
-
     function renderPhoneMirror() {
       const feed = $("#phoneFeed");
-      const pill = $("#phoneStateText");
       if (!feed) return;
       const isLive = Boolean(room);
       const isEnded = !room && Boolean(exportRoom && transcript.length);
-      if (pill) {
-        pill.textContent = isLive ? (paused ? "Paused" : "Live") : isEnded ? "Ended" : "Preview";
-      }
       const frag = document.createDocumentFragment();
       const t = (room ? room.title : $("#title").value.trim()) || "";
       if (t) {
         const h = document.createElement("p");
-        h.className = "phone-feed-title";
+        h.style.cssText = "font:900 10.5px/1.2 var(--swiss);letter-spacing:.06em;text-transform:uppercase;color:#6b5a50";
         h.textContent = t;
         frag.append(h);
       }
@@ -2721,13 +2085,7 @@
           ip.textContent = interim;
           frag.append(ip);
         }
-        if (isEnded) {
-          const card = document.createElement("div");
-          card.className = "pf-end-card";
-          const w = words(transcript);
-          card.innerHTML = `<strong>${esc(t || "Talk ended")}</strong><span>${w} word${w === 1 ? "" : "s"} · Saved offline on every phone that scanned in.</span>`;
-          frag.append(card);
-        } else if (!tailLines.length && !interim && !sharedSlides.length) {
+        if (!tailLines.length && !interim && !sharedSlides.length) {
           const wait = document.createElement("p");
           wait.style.opacity = "0.65";
           wait.textContent = "Listening for the first words…";
@@ -2741,76 +2099,42 @@
     function syncStageCanvas() {
       const isLive = Boolean(room) || warmingUp;
       const isEnded = !isLive && Boolean(exportRoom && transcript.length);
-      const hasTx = transcript.length > 0;
-      const seg = $("#stageViewSeg");
-      if (seg) seg.hidden = !(isLive || hasTx);
-
-      const showTranscript = (isLive || hasTx) && stageView === "transcript";
-      $("#canvasTranscript").hidden = !showTranscript;
-      $("#canvasHero").hidden = isLive || showTranscript;
-      $("#canvasLive").hidden = !isLive || showTranscript;
-
-      const chip = $("#ghostChip");
-      if (chip) {
-        if (!isLive && !isEnded) {
-          chip.textContent = "Preview";
-          chip.hidden = false;
-        } else if (isLive && sharedSlides.length) {
-          chip.textContent = "Slide beamed";
-          chip.hidden = false;
-        } else {
-          chip.hidden = true;
-        }
-      }
-
-      if (!isLive && !showTranscript) {
+      const wrap = $("#wrapSummary");
+      if (wrap) {
+        wrap.hidden = !isEnded;
         if (isEnded) {
           const w = words(transcript);
-          $("#heroHeadline").textContent = "Talk wrapped.";
-          $("#heroSub").textContent = `${w} word${w === 1 ? "" : "s"} captioned · saved on this machine.`;
-          $("#startBtn").textContent = "Start new talk";
-          $("#wrapExports").hidden = false;
-          $("#heroHint").hidden = true;
+          $("#wrapStats").textContent = `${w} word${w === 1 ? "" : "s"} saved`;
+          $("#startBtn").textContent = "Start another talk";
         } else {
-          $("#heroHeadline").textContent = "Open a tab and speak.";
-          $("#heroSub").textContent = "The back row gets a front-row seat.";
           $("#startBtn").textContent = "Start captions";
-          $("#wrapExports").hidden = true;
-          $("#heroHint").hidden = false;
         }
       }
-
-      if (isLive && !showTranscript) {
-        const latestSlide = sharedSlides[sharedSlides.length - 1] || null;
-        $("#beamedSlideWrap").hidden = !latestSlide;
-        $("#monitorEmpty").hidden = Boolean(latestSlide);
-        if (latestSlide) {
-          $("#beamedSlideImg").src = latestSlide.thumb;
-          $("#pullbackSlideBtn").dataset.asset = latestSlide.id;
-        }
+      const latestSlide = isLive ? (sharedSlides[sharedSlides.length - 1] || null) : null;
+      $("#beamedSlideWrap").hidden = !latestSlide;
+      if (latestSlide) {
+        $("#beamedSlideImg").src = latestSlide.thumb;
+        $("#pullbackSlideBtn").dataset.asset = latestSlide.id;
       }
-      if (showTranscript) renderStageTranscript();
+      const chip = $("#ghostChip");
+      if (chip) chip.hidden = isLive || isEnded;
     }
 
     function syncMonitorOverlay() {
-      const railMic = $("#railMicStat");
+      const isLive = Boolean(room) || warmingUp;
+      const isEmpty = finals.length === 0 && !interim;
       syncStageCanvas();
       renderPhoneMirror();
+      $("#monitorEmpty").hidden = !(isLive && isEmpty);
       if (warmingUp) {
         $("#monitorPrompt").textContent = "Warming up mic…";
-        if (railMic) railMic.textContent = "Warming up mic…";
         return;
       }
-      if (!room) {
-        if (railMic) railMic.textContent = "Mic standby";
-        return;
-      }
+      if (!room) return;
       if (phoneLive) {
         $("#monitorPrompt").textContent = "Phone lapel mic live — speak into the phone or type below";
-        if (railMic) railMic.textContent = "Phone lapel mic live";
       } else if (paused) {
         $("#monitorPrompt").textContent = "Mic paused — press Space or Resume to continue";
-        if (railMic) railMic.textContent = "Mic paused";
       } else {
         const mode = localLive ? activeSpeechMode : resolveAutoEngine();
         const src = (mode === "turbo" || mode === "deepgram")
@@ -2818,10 +2142,7 @@
           : mode === "ondevice"
           ? "Laptop mic · Offline"
           : "Laptop mic";
-        $("#monitorPrompt").textContent = finals.length || interim
-          ? `Live on ${src}`
-          : `Listening on ${src} — speak or type below`;
-        if (railMic) railMic.textContent = `Live · ${src}`;
+        $("#monitorPrompt").textContent = `Listening on ${src} — speak or type below`;
       }
     }
 
@@ -2850,9 +2171,6 @@
       for (const el of tickerEls) {
         const holder = el.querySelector?.(".ticker-text") || el;
         holder.innerHTML = html ? `<div>${html}</div>` : "";
-      }
-      if (room && !phoneViewPinned && (finals.length > 0 || interim)) {
-        setPhoneView("feed", false);
       }
       updateTranscriptStat();
       syncMonitorOverlay();
@@ -3021,7 +2339,6 @@
       optionsOpener = null;
     }
     $("#openOptionsBtn").onclick = () => openOptionsModal();
-    $("#footerOptionsBtn").onclick = () => openOptionsModal();
     $("#closeOptionsBtn").onclick = closeOptionsModal;
     $("#optionsModal").onclick = (e) => { if (e.target === $("#optionsModal")) closeOptionsModal(); };
 
@@ -3070,8 +2387,6 @@
       const aid = $("#pullbackSlideBtn").dataset.asset;
       if (aid) pullBack(aid);
     };
-    $("#dockCopyBtn").onclick = () => $("#copyUrlBtn").click();
-    $("#dockProjectBtn").onclick = () => openFullscreenQR(false);
 
     $("#wordsChip").addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -3340,21 +2655,22 @@
     addEventListener("focus", peekClipboard);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") peekClipboard(); });
 
-    const stageCard = $(".stage");
-    stageCard.addEventListener("dragover", (e) => { if (!room) return; e.preventDefault(); stageCard.classList.add("drop"); });
-    stageCard.addEventListener("dragleave", () => stageCard.classList.remove("drop"));
-    stageCard.addEventListener("drop", (e) => {
-      stageCard.classList.remove("drop");
+    document.body.addEventListener("dragover", (e) => { if (!room) return; e.preventDefault(); document.body.classList.add("drop"); });
+    document.body.addEventListener("dragleave", (e) => { if (e.target === document.body) document.body.classList.remove("drop"); });
+    document.body.addEventListener("drop", (e) => {
+      document.body.classList.remove("drop");
       if (!room) return;
       e.preventDefault();
       const file = [...(e.dataTransfer?.files ?? [])].find((f) => f.type.startsWith("image/"));
       if (file) shareImage(file);
     });
 
-    // Typed captions
+    // Typed captions + inline "wrong -> right" quick-fix right from the floating live dock
     let typedTimer = null;
     $("#typed").addEventListener("input", () => {
       if (!room) return;
+      const val = $("#typed").value.trim();
+      if (/->|→/.test(val)) return; // Don't broadcast raw "wrong -> right" syntax as interim
       clearTimeout(typedTimer);
       typedTimer = setTimeout(() => push({ text: $("#typed").value.trim(), final: false, source: "typed" }), 250);
     });
@@ -3364,8 +2680,13 @@
       clearTimeout(typedTimer);
       const text = $("#typed").value.trim();
       $("#typed").value = "";
-      if (text) push({ text, final: true, source: "typed" });
-      else push({ text: "", final: false, source: "typed" });
+      if (text && /->|→/.test(text)) {
+        applyQuickFixText(text);
+      } else if (text) {
+        push({ text, final: true, source: "typed" });
+      } else {
+        push({ text: "", final: false, source: "typed" });
+      }
     });
 
     // Live title updates on QR Pass even while typing pre-live
@@ -3428,6 +2749,8 @@
       $("#qrTalk").hidden = !t;
       $("#fsTalk").textContent = t;
       $("#fsTalk").hidden = !t;
+      const lt = $("#liveTitleReadout");
+      if (lt) { lt.textContent = t; lt.hidden = !t; }
       document.title = t ? `${t} · StageType` : "StageType · Live Captions Console for Slides, OBS & Phones";
       const dir = isRtlLang($("#lang").value) ? "rtl" : "auto";
       for (const el of tickerEls) el.dir = dir;
@@ -3504,12 +2827,9 @@
       $("#compactCount").textContent = compactSub || label;
     }
 
-    // Quick-fix typo (retroactive replace on recent lines + prime future speech)
-    function applyQuickFix() {
-      const input = $("#quickFixInput");
-      const raw = input.value.trim();
+    // Quick-fix typo (retroactive replace on recent lines + prime future speech via "wrong -> right")
+    function applyQuickFixText(raw) {
       if (!raw) return;
-      input.value = "";
       const arrow = raw.split(/\s*(?:->|→)\s*/);
       const wrong = arrow.length === 2 ? arrow[0].trim() : "";
       const term = (arrow.length === 2 ? arrow[1] : raw).trim().slice(0, 40);
@@ -3548,10 +2868,6 @@
         notice(`Primed "${term}" for speech recognition.`, 3200);
       }
     }
-    $("#quickFixBtn").addEventListener("click", applyQuickFix);
-    $("#quickFixInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); applyQuickFix(); }
-    });
 
     function updateQR(animate = true) {
       const p = activePass();
@@ -3570,9 +2886,6 @@
       $("#joinCode").textContent = p.code || "";
       $("#joinCode").setAttribute("aria-label", `Room code ${(p.code || "").split("").join(" ")}`);
       $("#compactCode").textContent = p.code || "····";
-      const dockCode = $("#dockCode");
-      if (dockCode) dockCode.textContent = p.code || "····";
-      $("#mobQrTab").textContent = p.code ? `QR · ${p.code}` : "Phone & QR";
       $("#copyUrlBtn").disabled = false;
       $("#fsQrBtn").disabled = false;
       $("#micBtn").disabled = false;
@@ -4258,8 +3571,8 @@
       closeOptionsModal();
       closeTricksModal();
       phoneViewPinned = false;
-      setStageView("slide");
       setPhoneView("qr", false);
+      setRoomCollapsed(innerWidth <= 860);
       finals = [];
       interim = "";
       paused = false;
@@ -4369,9 +3682,8 @@
       $("#screenBtn").disabled = true;
       $("#copyObsBtn").disabled = true;
       interim = "";
-      setStageView("slide");
-      if (transcript.length) setPhoneView("feed", false);
-      else setPhoneView("qr", false);
+      setRoomCollapsed(false);
+      setPhoneView("qr", false);
       renderTicker();
       applyRoomStyle();
       // Mint a fresh pre-live lobby pass so the console is immediately ready for the next talk
@@ -4410,7 +3722,6 @@
       fsOpener = null;
     };
     $("#fsQrBtn").onclick = () => openFullscreenQR(false);
-    $("#compactRoomBtn").onclick = () => openFullscreenQR(false);
     $("#micBtn").onclick = () => openFullscreenQR(true);
     $("#closeFsBtn").onclick = closeFullscreenQR;
     $("#fsModal").onclick = (e) => { if (e.target === $("#fsModal")) closeFullscreenQR(); };

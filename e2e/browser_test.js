@@ -247,12 +247,12 @@ await p.click("#closeOptionsBtn");
 await p.click("#vibePill");
 ok((await p.evaluate(() => document.documentElement.dataset.vibe)) === "stage", "vibe pill cycles page atmosphere");
 await p.click("#vibePill"); await p.click("#vibePill"); await p.click("#vibePill");
-// elastic viewport-filling stage frame + lower-third #ticker geometry check across lines (zero vertical layout shift!)
-const geomBefore = await p.evaluate(() => ({ frameH: document.querySelector(".stage-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
+// elastic floating live #ticker geometry check across lines (zero vertical layout shift!)
+const geomBefore = await p.evaluate(() => ({ frameH: document.querySelector(".ticker-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
 await push2({ text: "Long jumbo line one that wraps inside the fixed monitor box without shifting controls below.", final: true });
 await push2({ text: "Long jumbo line two that also wraps inside the fixed monitor box.", final: true });
-const geomAfter = await p.evaluate(() => ({ frameH: document.querySelector(".stage-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
-ok(geomBefore.frameH >= 300 && Math.abs(geomBefore.h - geomAfter.h) < 0.5 && Math.abs(geomBefore.barTop - geomAfter.barTop) < 0.5, "elastic stage frame & lower-third #ticker cause zero vertical layout shift");
+const geomAfter = await p.evaluate(() => ({ frameH: document.querySelector(".ticker-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
+ok(geomBefore.frameH >= 200 && Math.abs(geomBefore.h - geomAfter.h) < 0.5 && Math.abs(geomBefore.barTop - geomAfter.barTop) < 0.5, "floating live #ticker causes zero vertical layout shift");
 // Duplicate inline QR tabs removed (safer Mic modal only); pinned Take-Home links reach reader!
 ok((await p.$("#qrTabMic")) === null, "inline Phone mic tab removed to prevent accidental write-key screenshare");
 // Title auto-primer only extracts real acronyms/compounds (never ransom-notes "The" or "Week")
@@ -462,9 +462,8 @@ ok(md.startsWith("# Persist 101") && md.includes("Sentence number 60.") && md.in
 // end the talk; the reader page and a fresh visit both keep it
 await p.click("#stopBtn");
 await ap.waitForFunction(() => !document.querySelector("#endCard").hidden);
-ok((await p.textContent("#transcriptStat")).includes("saved on this machine") && !(await p.$eval("#saveTxTxt", (b) => b.disabled)), "console export still works after End talk");
-await p.evaluate(() => { document.querySelector("#exportMenu").open = true; });
-const [dl2] = await Promise.all([p.waitForEvent("download"), p.click("#saveTxTxt")]);
+ok((await p.textContent("#transcriptStat")).includes("saved on this machine") && !(await p.$eval("#saveTxTxt", (b) => b.disabled)) && await p.isVisible("#wrapSummary"), "console wrap card & export work after End talk");
+const [dl2] = await Promise.all([p.waitForEvent("download"), p.click("#wrapTxtBtn")]);
 ok(dl2.suggestedFilename().endsWith(".txt"), "txt export after end: " + dl2.suggestedFilename());
 await new Promise((r) => setTimeout(r, 300));
 const ap2 = await ctx.newPage(); track(ap2, "audience-restored");
