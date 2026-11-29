@@ -181,24 +181,26 @@ ok(await p.$eval("#title", (i) => i.disabled), "title locked while live");
 const url2 = await p.textContent("#urlDisplay"); const room2 = url2.split("/").pop();
 const tok2 = (await p.evaluate(() => micUrl())).split("#")[1];
 // ticker prefs: a style is a whole look (frame, face, weight), size carries the lines
-await p.click('[data-pref="size"] [data-v="50px"]');
-await p.click('[data-pref="style"] [data-v="hemingway"]');
-await p.evaluate(() => { document.querySelector("#moreTicker").open = true; });
-await p.click('[data-pref="flow"] [data-v="settled"]');
+await p.click("#openOptionsBtn");
+await p.waitForSelector("#optionsModal.open");
+await p.click('#optionsModal [data-pref="size"] [data-v="50px"]');
+await p.click('#optionsModal [data-pref="style"] [data-v="hemingway"]');
+await p.click('#optionsModal [data-pref="flow"] [data-v="settled"]');
 const tk = await p.$eval("#ticker", (t) => ({ face: t.dataset.face, flow: t.dataset.flow, ring: t.dataset.ring, style: t.dataset.style, ff: getComputedStyle(t).fontFamily, fw: getComputedStyle(t).fontWeight, depth: t.style.getPropertyValue("--ticker-depth") }));
 ok(tk.style === "hemingway" && tk.face === "fraunces" && tk.ff.includes("Fraunces") && tk.fw === "400" && tk.depth === "3" && tk.flow === "settled" && tk.ring === "clay", "style preset carries face, weight and frame: " + JSON.stringify(tk));
-// Verify More popover Flow segmented control never overflows its container!
+// Verify Options modal Flow segmented control never overflows its container!
 const moreClean = await p.evaluate(() => {
-  const seg = document.querySelector("#moreTicker .opt-flow");
+  const seg = document.querySelector("#optionsModal .opt-flow");
   const btns = [...seg.querySelectorAll("button")];
   const sr = seg.getBoundingClientRect();
   return btns.every((b) => b.getBoundingClientRect().right <= sr.right + 1);
 });
-ok(moreClean, "More popover Flow segmented control fits cleanly inside its border");
-await p.click('[data-pref="style"] [data-v="brut"]');
+ok(moreClean, "Options modal Flow segmented control fits cleanly inside its border");
+await p.click('#optionsModal [data-pref="style"] [data-v="brut"]');
 ok((await p.$eval("#ticker", (t) => t.dataset.ring)) === "ink", "each style carries its own frame");
-await p.click('[data-pref="style"] [data-v="ink"]');
+await p.click('#optionsModal [data-pref="style"] [data-v="ink"]');
 ok((await p.evaluate(() => localStorage.getItem("st-style"))) === "ink", "ticker prefs persisted");
+await p.click("#closeOptionsBtn");
 const fontsLoaded = await p.evaluate(async () => { await document.fonts.load("700 20px Fraunces"); return document.fonts.check("700 20px Fraunces"); });
 ok(fontsLoaded, "Fraunces webfont actually loads from /vendor/fonts");
 const a2 = await ctx.newPage(); track(a2, "audience-title");
@@ -229,13 +231,11 @@ ok((await p.$eval("#ticker .interim", (e) => getComputedStyle(e).display)) === "
 await a2.setViewportSize({ width: 430, height: 880 });
 await new Promise((r) => setTimeout(r, 450));
 await a2.screenshot({ path: `${SHOTS}/audience-prefs.png` });
-await p.evaluate(() => { document.querySelector("#moreTicker").open = true; });
+await p.click("#openOptionsBtn");
+await p.waitForSelector("#optionsModal.open");
 await p.screenshot({ path: `${SHOTS}/presenter-prefs.png` });
-await p.click("#vibePill");
-ok((await p.evaluate(() => document.documentElement.dataset.vibe)) === "stage", "vibe pill cycles page atmosphere");
-await p.click("#vibePill"); await p.click("#vibePill"); await p.click("#vibePill");
+// keyboard navigation on .stage-select inside Options modal: ArrowDown opens and selects next option, Escape closes and restores focus
 ok((await p.$$eval(".stage-select", (n) => n.length)) === 2, "custom Neo-Toybrut .stage-select popovers wrap selects (#lang and #faceSelect)");
-// keyboard navigation on .stage-select: ArrowDown opens and selects next option, Escape closes and restores focus
 await p.focus(".face-wrap .stage-select-btn");
 const faceBefore = await p.inputValue("#faceSelect");
 await p.keyboard.press("ArrowDown");
@@ -243,18 +243,23 @@ const faceAfter = await p.inputValue("#faceSelect");
 ok(faceAfter !== faceBefore && (await p.getAttribute(".face-wrap .stage-select-btn", "aria-expanded")) === "true", ".stage-select ArrowDown opens menu and advances selection");
 await p.keyboard.press("Escape");
 ok((await p.getAttribute(".face-wrap .stage-select-btn", "aria-expanded")) === "false" && await p.evaluate(() => document.activeElement?.classList.contains("stage-select-btn")), ".stage-select Escape closes menu and restores focus");
-// elastic viewport-filling #ticker geometry check across lines (stretches to window, zero layout shift!)
-const geomBefore = await p.evaluate(() => ({ h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
+await p.click("#closeOptionsBtn");
+await p.click("#vibePill");
+ok((await p.evaluate(() => document.documentElement.dataset.vibe)) === "stage", "vibe pill cycles page atmosphere");
+await p.click("#vibePill"); await p.click("#vibePill"); await p.click("#vibePill");
+// elastic viewport-filling stage frame + lower-third #ticker geometry check across lines (zero vertical layout shift!)
+const geomBefore = await p.evaluate(() => ({ frameH: document.querySelector(".stage-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
 await push2({ text: "Long jumbo line one that wraps inside the fixed monitor box without shifting controls below.", final: true });
 await push2({ text: "Long jumbo line two that also wraps inside the fixed monitor box.", final: true });
-const geomAfter = await p.evaluate(() => ({ h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
-ok(geomBefore.h >= 300 && Math.abs(geomBefore.h - geomAfter.h) < 0.5 && Math.abs(geomBefore.barTop - geomAfter.barTop) < 0.5, "elastic #ticker fills workspace height and causes zero vertical layout shift");
+const geomAfter = await p.evaluate(() => ({ frameH: document.querySelector(".stage-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
+ok(geomBefore.frameH >= 300 && Math.abs(geomBefore.h - geomAfter.h) < 0.5 && Math.abs(geomBefore.barTop - geomAfter.barTop) < 0.5, "elastic stage frame & lower-third #ticker cause zero vertical layout shift");
 // Duplicate inline QR tabs removed (safer Mic modal only); pinned Take-Home links reach reader!
 ok((await p.$("#qrTabMic")) === null, "inline Phone mic tab removed to prevent accidental write-key screenshare");
 // Title auto-primer only extracts real acronyms/compounds (never ransom-notes "The" or "Week")
 ok((await p.evaluate(() => termsFrom("The Future of StageType and How Web Apps Work"))) === "StageType", "termsFrom extracts compounds/acronyms without ransom-noting plain Title Case words");
 ok((await p.inputValue("#keyterms")) === "COMP1010", "COMP1010 Week 3 auto-primes only COMP1010");
-await p.evaluate(() => { document.querySelector("#moreTicker").open = true; });
+await p.click("#openOptionsBtn");
+await p.waitForSelector("#optionsModal.open");
 await p.fill("#roomLinks", "Slides: https://maps.google.com/@-37.767,144.963,15z, https://madebypablo.app/slides");
 await a2.waitForFunction(() => [...document.querySelectorAll("#linksList a")].some((a) => a.href.includes("madebypablo.app/slides")));
 const readerHrefs = await a2.$$eval("#linksList a", (as) => as.map((a) => a.href));
@@ -275,10 +280,11 @@ ok(
   await a2.evaluate(() => !window.StageTypeShared.fileStem("日本語のトーク", "abc123").startsWith("-") && window.StageTypeShared.extractLinks(["email pablo@stagetype.app"]).length === 0),
   "shared.js handles non-Latin filenames and skips email addresses in LINK_RE",
 );
-await p.evaluate(() => { document.querySelector("#moreTicker").open = false; });
+await p.click("#closeOptionsBtn");
 ok((await p.evaluate(() => applyRoomWords("welcome to stage type and soft stack", ["StageType", "SoftStack"]))) === "welcome to StageType and SoftStack", "client-side Room Words primer fixes proper nouns and CamelCase compounds");
 await push2({ text: "Panel question.", final: true, speaker: "Host" });
 await a2.waitForFunction(() => document.querySelector("#feed .speaker-tag")?.textContent === "Host");
+await p.waitForFunction(() => transcript.includes("Panel question."));
 ok(true, "speaker transition renders .speaker-tag badge on reader");
 // prose() parity between presenter and audience across speaker turns
 const [pProse, aProse] = await Promise.all([p.evaluate(() => prose(transcript, transcriptTimes, transcriptSpeakers, true)), a2.evaluate(() => prose(true))]);
@@ -349,9 +355,9 @@ await tki.goto(`${base}/ticker/${roomJ}?face=fraunces&depth=2`);
 await tki.waitForFunction(() => document.querySelector("#ticker").textContent.includes("half a"));
 await tki.screenshot({ path: `${SHOTS}/ticker-ink.png` });
 await p.screenshot({ path: `${SHOTS}/presenter-join.png` });
-await p.click('[data-pref="style"] [data-v="paper"]');
+await p.click('.stage-controls [data-pref="style"] [data-v="paper"]');
 ok((await p.$eval("#ticker", (t) => t.dataset.style)) === "paper", "console ticker switches to paper");
-await p.click('[data-pref="style"] [data-v="ink"]');
+await p.click('.stage-controls [data-pref="style"] [data-v="ink"]');
 await p.click("#stopBtn");
 await tkp.waitForFunction(() => document.querySelector("#ticker").classList.contains("over"));
 ok(true, "standalone ticker notices the end");
