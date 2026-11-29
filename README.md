@@ -6,6 +6,8 @@ Live browser captions over slides and OBS, a wireless phone lapel mic, and an in
 
 **Live:** [stage.talktype.app](https://stage.talktype.app) · [Live demo](https://stage.talktype.app/demo) · Part of the **TalkType** family.
 
+![StageType live presentation captions console with audience QR join code](screenshots/hero.png)
+
 ---
 
 ```
