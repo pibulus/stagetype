@@ -86,7 +86,7 @@
       --surface-soft: #fbf3e8;
       --pill-bg: rgba(255, 253, 248, 0.86);
       --ink: #1e1714;
-      --quiet: #67554d;
+      --quiet: #5b524c;
       --seam: rgba(30, 23, 20, 0.11);
       --seam-strong: rgba(30, 23, 20, 0.22);
       --specular: rgba(255, 255, 255, 0.84);
@@ -94,6 +94,11 @@
       --key-hover: #fff4e6;
       --key-border: #1e1714;
       --key-shadow: #1e1714;
+      --qr-plate: #fffdf8;
+      --qr-ink: #1e1714;
+      --scroll-thumb: rgba(30, 23, 20, 0.24);
+      --scroll-thumb-hover: rgba(30, 23, 20, 0.42);
+      --scroll-track: rgba(30, 23, 20, 0.05);
       --cta-bg: #ffc74d;
       --cta-hover: #ffbc2e;
       --cta-ink: #1e1714;
@@ -155,28 +160,45 @@
       --card-glow: 0 22px 52px -14px rgba(35, 28, 22, 0.12), 0 6px 20px rgba(255, 160, 96, 0.10);
     }
     :root[data-vibe="night"] {
-      /* Vibe 4: Night Ink — calm dark backstage lectern, zero face glare */
-      --bg-top: #1d1715;
-      --bg-mid: #171210;
-      --bg-bot: #120e0c;
-      --glow-a: rgba(255, 199, 77, 0.09);
-      --glow-b: rgba(255, 106, 194, 0.08);
-      --surface: #241d1a;
-      --surface-soft: #2c2420;
-      --pill-bg: rgba(38, 30, 26, 0.88);
-      --ink: #f6ece0;
-      --quiet: #a9998b;
-      --seam: rgba(246, 236, 224, 0.12);
-      --seam-strong: rgba(246, 236, 224, 0.24);
-      --specular: rgba(255, 255, 255, 0.06);
-      --key-bg: #2b231f;
-      --key-hover: #352b27;
-      --key-border: #6a5950;
-      --key-shadow: #090706;
+      /* Vibe 4: Night Ink — airy twilight backstage lectern, calm contrast without heaviness */
+      --bg-top: #262228;
+      --bg-mid: #1f1c21;
+      --bg-bot: #19161b;
+      --glow-a: rgba(255, 199, 77, 0.11);
+      --glow-b: rgba(255, 106, 194, 0.10);
+      --surface: #2c2730;
+      --surface-soft: #352f3a;
+      --pill-bg: rgba(46, 41, 50, 0.86);
+      --ink: #faf3ea;
+      --quiet: #beb3be;
+      --seam: rgba(250, 243, 234, 0.13);
+      --seam-strong: rgba(250, 243, 234, 0.24);
+      --specular: rgba(255, 255, 255, 0.08);
+      --key-bg: #322d37;
+      --key-hover: #3e3844;
+      --key-border: rgba(250, 243, 234, 0.28);
+      --key-shadow: rgba(10, 8, 14, 0.56);
+      --qr-plate: #f3eadc;
+      --qr-ink: #1e1714;
+      --scroll-thumb: rgba(250, 243, 234, 0.24);
+      --scroll-thumb-hover: rgba(250, 243, 234, 0.42);
+      --scroll-track: rgba(250, 243, 234, 0.06);
       --vibe-accent: #ffc74d;
-      --hl-bg: rgba(255, 199, 77, 0.24);
-      --card-glow: 0 24px 56px -12px rgba(0, 0, 0, 0.48), 0 6px 24px rgba(255, 199, 77, 0.08);
+      --hl-bg: rgba(255, 106, 194, 0.30);
+      --card-glow: 0 20px 46px -14px rgba(8, 6, 14, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.05);
     }
+
+    /* Soft Neo Toybrut Custom Scrollbars */
+    * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 999px; }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    *::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: padding-box; }
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -336,14 +358,14 @@
     #roomToggleBtn {
       font: 700 11.5px/1 var(--mono);
       padding: 0 11px;
-      background: #fffdf8;
-      color: #1e1714;
-      border-color: #1e1714;
-      box-shadow: 0 2px 0 #1e1714;
+      background: var(--key-bg);
+      color: var(--ink);
+      border-color: var(--key-border);
+      box-shadow: 0 2px 0 var(--key-shadow);
     }
     #roomToggleBtn b { letter-spacing: 0.1em; font-weight: 800; }
-    #roomToggleBtn .sep { opacity: 0.25; }
-    #roomToggleBtn .sub { font: 600 11px/1 var(--swiss); color: #5a4b42; }
+    #roomToggleBtn .sep { opacity: 0.28; }
+    #roomToggleBtn .sub { font: 600 11px/1 var(--swiss); color: var(--quiet); }
 
     /* QRBuddy-style corner Vibe pill */
     .vibe-pill {
@@ -414,7 +436,7 @@
       width: 100%;
       max-width: 920px;
       display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(292px, 336px);
+      grid-template-columns: minmax(0, 1.15fr) minmax(276px, 310px);
       gap: clamp(24px, 4.5vw, 56px);
       align-items: center;
       animation: riseIn 0.3s var(--spring);
@@ -501,6 +523,16 @@
       }
     }
     #startBtn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #1e1714; }
+    :root[data-vibe="night"] #startBtn {
+      border-color: rgba(255, 232, 168, 0.55);
+      box-shadow: 0 4px 0 #110e14, 0 14px 30px -10px rgba(255, 199, 77, 0.34);
+    }
+    @media (hover: hover) {
+      :root[data-vibe="night"] #startBtn:not(:disabled):hover {
+        box-shadow: 0 6px 0 #110e14, 0 18px 34px -10px rgba(255, 199, 77, 0.44);
+      }
+    }
+    :root[data-vibe="night"] #startBtn:not(:disabled):active { box-shadow: 0 1px 0 #110e14; }
     .space-hint {
       font: 600 12px/1 var(--mono);
       color: var(--quiet);
@@ -533,11 +565,11 @@
     .wrap-exports button { height: 30px; padding: 0 12px; font-size: 12px; }
     .wrap-exports button.primary-exp { background: var(--teal); color: var(--teal-ink); border-color: #1e1714; box-shadow: 0 2px 0 #1e1714; }
 
-    /* ---------- Sculptural Rim-Badged Room Ticket (QRBuddy DNA — Shared Lobby & Live Collapsible!) ---------- */
+    /* ---------- Sculptural Rim-Badged Room Ticket (QRBuddy DNA — Compressed 1-QR Front + 3D Flip Tools Back!) ---------- */
     .room-ticket-host {
       position: relative;
       display: flex;
-      justify-content: center;
+      justify-content: flex-end;
       width: 100%;
     }
     /* When LIVE, the Room Ticket smoothly docks top-right as a collapsible floating popover! */
@@ -545,7 +577,7 @@
       position: fixed;
       top: 76px;
       right: clamp(14px, 2.5vw, 28px);
-      width: 276px;
+      width: 278px;
       z-index: 45;
       transition: opacity 0.2s ease, transform 0.24s var(--spring);
     }
@@ -567,28 +599,67 @@
     .room-ticket {
       position: relative;
       width: 100%;
-      background: #fffdf8;
-      color: #1e1714;
-      border: 2px solid #1e1714;
+      perspective: 1100px;
+    }
+    .room-ticket-inner {
+      position: relative;
+      width: 100%;
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 0.44s cubic-bezier(0.22, 0.9, 0.32, 1.04);
+    }
+    .room-ticket[data-flipped="1"] .room-ticket-inner {
+      transform: rotateY(180deg);
+    }
+
+    .ticket-face {
+      grid-area: 1 / 1;
+      position: relative;
+      width: 100%;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--key-border);
       border-radius: 26px;
       padding: 24px 18px 16px;
       box-shadow: var(--card-glow);
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 10px;
       text-align: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease;
     }
-    body[data-live="1"] .room-ticket {
+    .ticket-face-back {
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      padding: 22px 17px 16px;
+      gap: 10px;
+    }
+    .room-ticket:not([data-flipped="1"]) .ticket-face-back { pointer-events: none; }
+    .room-ticket[data-flipped="1"] .ticket-face-front { pointer-events: none; }
+    .room-ticket[data-flipped="1"] .ticket-face-back { pointer-events: auto; }
+    @media (prefers-reduced-motion: reduce) {
+      .room-ticket-inner { transition: none; transform: none !important; }
+      .ticket-face-back { transform: none; }
+      .room-ticket:not([data-flipped="1"]) .ticket-face-back { visibility: hidden; opacity: 0; }
+      .room-ticket[data-flipped="1"] .ticket-face-front { visibility: hidden; opacity: 0; }
+    }
+    body[data-live="1"] .ticket-face {
       padding: 20px 15px 14px;
       gap: 8px;
       box-shadow: 0 22px 50px rgba(20, 14, 12, 0.22);
     }
+    :root[data-vibe="night"] .ticket-face {
+      border-width: 1.5px;
+    }
 
-    /* Playful Rim Pills perched cleanly on the top edge of the Room Ticket (QRBuddy signature!) */
+    /* Playful Rim Pills perched cleanly on the top edge of the Room Ticket */
     .rim-badges {
       position: absolute;
-      top: -14px;
+      top: -13px;
       left: 16px;
       right: 16px;
       display: flex;
@@ -602,36 +673,18 @@
       height: 26px;
       padding: 0 11px;
       font: 800 11px/1 var(--mono);
-      background: #fffdf8;
-      color: #1e1714;
-      border: 1.5px solid #1e1714;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--key-border);
       border-radius: 999px;
       box-shadow: 0 2px 0 rgba(30, 23, 20, 0.14);
     }
-    body[data-live="1"] #countBadge { background: var(--teal); }
+    body[data-live="1"] #countBadge {
+      background: var(--teal);
+      color: var(--teal-ink);
+      border-color: #1e1714;
+    }
     #countBadge.bump { animation: bump 0.34s var(--spring); }
-
-    .rim-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 2px;
-      height: 26px;
-      border-radius: 999px;
-      background: #fbf1e4;
-      border: 1.5px solid #1e1714;
-    }
-    .rim-switch button {
-      height: 20px;
-      padding: 0 9px;
-      border: 0;
-      box-shadow: none !important;
-      background: transparent;
-      color: #5a4b42;
-      font: 800 10.5px/1 var(--swiss);
-      transform: none !important;
-    }
-    .rim-switch button.active { background: #1e1714; color: #fffdf8; }
 
     .ticket-collapse-btn {
       display: none;
@@ -639,9 +692,9 @@
       width: 26px;
       padding: 0;
       font-size: 13px;
-      background: #fbf1e4;
-      color: #1e1714;
-      border: 1.5px solid #1e1714;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1.5px solid var(--key-border);
       box-shadow: none !important;
     }
     body[data-live="1"] .ticket-collapse-btn { display: inline-flex; }
@@ -649,79 +702,179 @@
     .qr-talk {
       margin: 0;
       font: 800 12.5px/1.2 var(--swiss);
-      color: #1e1714;
+      color: var(--ink);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     #qrGraphic {
-      padding: 9px;
-      background: #ffffff;
-      border: 1.5px solid rgba(30, 23, 20, 0.14);
-      border-radius: 15px;
+      padding: 12px;
+      background: var(--qr-plate);
+      border: 1.5px solid var(--seam);
+      border-radius: 17px;
       line-height: 0;
+      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    :root[data-vibe="night"] #qrGraphic {
+      padding: 13px;
+      border-color: rgba(250, 243, 234, 0.30);
+      box-shadow: 0 8px 22px rgba(8, 6, 14, 0.32);
     }
     #qrGraphic.pop { animation: bump 0.28s var(--spring); }
     #qrGraphic:empty {
-      width: 148px; height: 148px;
-      background: linear-gradient(135deg, #f6eadb 25%, #fff7ec 50%, #f6eadb 75%);
+      width: 184px; height: 184px;
+      background: linear-gradient(135deg, var(--surface-soft) 25%, var(--surface) 50%, var(--surface-soft) 75%);
       background-size: 200% 200%;
       animation: qrShimmer 1.4s ease infinite;
     }
     @keyframes qrShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
     #qrGraphic svg {
-      width: clamp(124px, 19vh, 164px);
-      height: clamp(124px, 19vh, 164px);
+      width: clamp(166px, 22vh, 198px);
+      height: clamp(166px, 22vh, 198px);
       display: block;
     }
-    body[data-live="1"] #qrGraphic svg { width: 122px; height: 122px; }
-    .join-host { margin: 0; font: 600 11px/1.2 var(--mono); color: #67554d; }
+    #qrGraphic svg rect, #fsQr svg rect { fill: var(--qr-plate); }
+    #qrGraphic svg path, #fsQr svg path { fill: var(--qr-ink); }
+    body[data-live="1"] #qrGraphic svg { width: 146px; height: 146px; }
+
+    .qr-hint {
+      margin: 0;
+      font: 600 12px/1.3 var(--swiss);
+      color: var(--quiet);
+    }
+
+    /* Subtle flip toggle tucked cleanly at the base of the front QR face */
+    .ticket-flip-btn {
+      height: 30px;
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--quiet);
+      border: 1px solid var(--seam-strong);
+      box-shadow: none !important;
+      font: 700 11.5px/1 var(--swiss);
+      gap: 6px;
+      transform: none !important;
+    }
+    @media (hover: hover) {
+      .ticket-flip-btn:hover {
+        color: var(--ink);
+        background: var(--key-hover);
+        border-color: var(--key-border);
+      }
+    }
+    .ticket-flip-btn svg { flex: 0 0 auto; opacity: 0.78; transition: transform 0.22s var(--spring); }
+    @media (hover: hover) { .ticket-flip-btn:hover svg { transform: rotate(90deg); opacity: 1; } }
+
+    /* Back face header & compact tools layout */
+    .ticket-back-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .back-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--seam-strong);
+    }
+    .back-seg button {
+      height: 24px;
+      min-height: 24px;
+      padding: 0 10px;
+      border: 0;
+      box-shadow: none !important;
+      background: transparent;
+      color: var(--quiet);
+      font: 700 11px/1 var(--swiss);
+      transform: none !important;
+    }
+    .back-seg button.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .ticket-flip-back {
+      height: 30px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--seam-strong);
+      box-shadow: none !important;
+      font: 700 11px/1 var(--swiss);
+      gap: 4px;
+      transform: none !important;
+    }
+    @media (hover: hover) {
+      .ticket-flip-back:hover {
+        background: var(--surface-soft);
+        border-color: var(--key-border);
+      }
+    }
+
+    .ticket-tools-body {
+      width: 100%;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+    .join-host { margin: 0; font: 600 11px/1.2 var(--mono); color: var(--quiet); }
     .join-line {
       display: inline-flex; align-items: center; justify-content: center;
-      background: #fbf1e4; border: 1.5px solid rgba(30, 23, 20, 0.2);
-      border-radius: 10px; padding: 5px 15px;
+      background: var(--surface-soft); border: 1.5px solid var(--seam-strong);
+      border-radius: 12px; padding: 7px 18px;
     }
-    .join-line b { font: 800 22px/1 var(--mono); letter-spacing: 0.22em; text-indent: 0.22em; color: #1e1714; }
-    .qr-hint { margin: 0; font: 500 11.5px/1.3 var(--swiss); color: #67554d; }
+    .join-line b { font: 800 22px/1 var(--mono); letter-spacing: 0.22em; text-indent: 0.22em; color: var(--ink); }
 
     .ticket-actions {
       display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%; margin-top: 2px;
     }
     .ticket-actions button {
-      width: 100%; height: 32px; padding: 0 10px; font-size: 12px;
-      background: #fbf3e8; color: #1e1714; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714;
+      width: 100%; height: 34px; padding: 0 10px; font-size: 12px;
+      background: var(--surface-soft); color: var(--ink); border-color: var(--key-border); box-shadow: 0 2px 0 var(--key-shadow);
     }
     .lapel-link {
-      width: 100%; height: 31px; font-size: 11.5px; font-weight: 700;
-      background: #fffdf8; color: #1e1714; border-color: rgba(30, 23, 20, 0.35); box-shadow: none !important;
+      width: 100%; height: 33px; font-size: 11.5px; font-weight: 700;
+      background: var(--key-bg); color: var(--ink); border-color: var(--seam-strong); box-shadow: none !important;
     }
-    .lapel-link:hover:not(:disabled) { background: #fbf1e4; border-color: #1e1714; }
+    .lapel-link:hover:not(:disabled) { background: var(--key-hover); border-color: var(--key-border); }
 
-    /* Phone Peek Face inside Room Ticket (Warm Mobile Reader Mirror) */
+    /* Phone Peek Face inside Room Ticket Back Face */
     .ticket-phone-view {
       width: 100%;
-      background: #fbf1e4;
-      border: 1.5px solid rgba(30, 23, 20, 0.16);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--seam);
       border-radius: 16px;
       padding: 12px;
-      height: 248px;
+      height: 212px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 9px;
       text-align: left;
-      font: 400 14px/1.48 var(--face-atkinson);
-      color: #1e1714;
+      font: 400 13.5px/1.46 var(--face-atkinson);
+      color: var(--ink);
     }
     .ticket-phone-view p { margin: 0; opacity: 0.84; }
     .ticket-phone-view p.pf-fresh { opacity: 1; font-weight: 700; }
     .ticket-phone-view .pf-accent {
-      background: rgba(255, 179, 209, 0.56); border-radius: 4px; padding: 0 3px;
+      background: var(--hl-bg); border-radius: 4px; padding: 0 3px;
       box-decoration-break: clone; -webkit-box-decoration-break: clone;
     }
-    .ticket-phone-view .pf-interim { background: rgba(255, 179, 209, 0.34); border-radius: 6px; padding: 2px 6px; }
-    .ticket-phone-view .pf-img { width: 100%; border-radius: 9px; border: 1.5px solid #1e1714; max-height: 110px; object-fit: contain; background: #fffdf8; }
+    .ticket-phone-view .pf-interim { background: color-mix(in srgb, var(--pink) 24%, transparent); border-radius: 6px; padding: 2px 6px; }
+    .ticket-phone-view .pf-img { width: 100%; border-radius: 9px; border: 1.5px solid var(--key-border); max-height: 98px; object-fit: contain; background: var(--surface); }
 
     /* ---------- Beamed Slide Card (Live Only, when a ⌘V Screenshot is Active) ---------- */
     .beamed-slide-card {
@@ -746,12 +899,12 @@
       font-size: 11px; background: var(--pink-close); color: #1e1714; border-color: #1e1714; box-shadow: 0 2px 0 #1e1714;
     }
 
-    /* ---------- Floating Luminous Subtitle Strip / Live Caption Stage (#ticker) ---------- */
-    /* In Idle: compact luminous capsule floating under the Lobby pair (TalkType-for-Mac HUD energy!)
-       In Live: blooms smoothly into an airy, readable floating live caption stage (NO heavy brick cage!) */
+    /* ---------- Floating TV Subtitle Strip / Live Caption Stage (#ticker) ---------- */
+    /* In Idle: crisp broadcast TV-subtitle bar matched pixel-for-pixel to the 920px two-column pair above!
+       In Live: blooms smoothly into an airy, readable floating live caption stage */
     .ticker-dock {
       width: 100%;
-      max-width: 740px;
+      max-width: 920px;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -766,16 +919,22 @@
     }
     .ticker-frame {
       width: 100%;
-      height: 82px;
-      border-radius: 20px;
+      height: 60px;
+      border-radius: 15px;
       position: relative;
       overflow: hidden;
-      border: 1.5px solid rgba(30, 23, 20, 0.24);
+      border: 1.5px solid rgba(30, 23, 20, 0.28);
       box-shadow:
-        0 18px 42px -12px rgba(38, 25, 18, 0.14),
-        0 6px 18px rgba(255, 130, 202, 0.12);
+        0 14px 32px -12px rgba(24, 18, 16, 0.24),
+        0 4px 14px -2px rgba(24, 18, 16, 0.12);
       display: flex;
       transition: height 0.28s var(--spring), border-radius 0.28s ease, box-shadow 0.25s ease;
+    }
+    :root[data-vibe="night"] .ticker-frame {
+      border-color: rgba(250, 243, 234, 0.18);
+      box-shadow:
+        0 16px 36px -12px rgba(6, 5, 10, 0.52),
+        0 0 0 1px rgba(255, 255, 255, 0.04);
     }
     body[data-live="1"] .ticker-frame {
       height: clamp(220px, 44vh, 380px);
@@ -785,6 +944,9 @@
         0 26px 64px -16px rgba(38, 25, 18, 0.16),
         0 8px 28px rgba(45, 212, 191, 0.14);
     }
+    :root[data-vibe="night"] body[data-live="1"] .ticker-frame {
+      border-color: rgba(250, 243, 234, 0.20);
+    }
     #ticker {
       --ring: var(--teal);
       box-sizing: border-box;
@@ -792,24 +954,30 @@
       height: 100%;
       min-height: 0;
       flex: 1 1 auto;
-      padding: 14px 22px 12px;
-      background: #211a17;
-      color: #fffdf5;
+      padding: 0 148px 0 22px;
+      background: #1a1615;
+      color: #fffef7;
       border-top: 3px solid var(--ring);
       font-family: var(--ticker-face, var(--face-atkinson));
       font-weight: var(--ticker-weight, 700);
-      font-size: clamp(1.05rem, 1.8vw, 1.38rem);
+      font-size: clamp(0.98rem, 1.38vw, 1.16rem);
       line-height: 1.28;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.012em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: center;
       overflow: hidden;
       transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, padding 0.25s ease;
+    }
+    :root[data-vibe="night"] #ticker:not([data-style="paper"]):not([data-style="brut"]):not([data-style="hemingway"]) {
+      background: #141217;
     }
     body[data-live="1"] #ticker {
       padding: clamp(24px, 3.2vmin, 36px) clamp(24px, 3.6vmin, 40px) clamp(20px, 2.8vmin, 30px);
       font-size: clamp(1.35rem, 2.9vw, 2.35rem);
+      justify-content: flex-end;
+      letter-spacing: -0.02em;
     }
     body[data-live="1"] #ticker[data-size="28px"] { font-size: clamp(1.15rem, 2.2vw, 1.75rem); }
     body[data-live="1"] #ticker[data-size="38px"] { font-size: clamp(1.35rem, 2.9vw, 2.35rem); }
@@ -821,7 +989,7 @@
     #ticker[data-style="paper"] .prev,
     #ticker[data-style="brut"] .prev,
     #ticker[data-style="hemingway"] .prev { opacity: 0.72; }
-    #ticker .fresh-lead { color: #fffdf5; font-weight: 700; }
+    #ticker .fresh-lead { color: #fffef7; font-weight: 700; }
     #ticker .speaker-tag {
       display: inline-block; font-size: 0.5em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
       padding: 0.08em 0.45em; margin-right: 0.3em; border-radius: 999px; vertical-align: 0.14em;
@@ -830,7 +998,7 @@
     #ticker .ghost-fresh,
     #ticker .fresh-accent {
       background: color-mix(in srgb, var(--ring) 28%, transparent);
-      color: inherit; border-radius: 6px; padding: 0 5px;
+      color: inherit; border-radius: 5px; padding: 1px 6px;
       box-decoration-break: clone; -webkit-box-decoration-break: clone;
       transition: background 0.35s ease;
     }
@@ -843,12 +1011,15 @@
     }
     @keyframes caret { to { opacity: 0; } }
     #ticker .ticker-text {
-      width: 100%; max-height: 100%; padding-top: 0.5em; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: flex-end;
+      width: 100%; max-height: 100%; padding-top: 0; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    body[data-live="1"] #ticker .ticker-text {
+      padding-top: 1.1em;
+      justify-content: flex-end;
       -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 28%, #000 100%);
       mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 28%, #000 100%);
     }
-    body[data-live="1"] #ticker .ticker-text { padding-top: 1.1em; }
     #ticker .ticker-text:empty { min-height: 1.2em; }
 
     #ticker[data-ring="ink"] { --ring: #1e1714; }
@@ -859,24 +1030,29 @@
     #ticker[data-ring="lilac"] { --ring: var(--violet); }
     #ticker[data-ring="butter"] { --ring: var(--amber); }
     #ticker[data-flow="settled"] .interim { display: none; }
-    #ticker[data-style="paper"] { background: #fffdf7; color: #1e1714; }
+    #ticker[data-style="paper"] { background: #fffdf7; color: #1e1714; text-shadow: none; }
     #ticker[data-style="paper"] .fresh-lead { color: #1e1714; }
     #ticker[data-style="paper"] .interim { color: #1e1714; background: rgba(255, 106, 194, 0.24); border-radius: 0.14em; padding: 0 0.12em; }
-    #ticker[data-style="brut"] { background: #f6c445; color: #1e1714; }
+    #ticker[data-style="brut"] { background: #f6c445; color: #1e1714; text-shadow: none; }
     #ticker[data-style="brut"] .fresh-lead { color: #1e1714; }
     #ticker[data-style="brut"] .interim { color: #1e1714; background: rgba(30, 23, 20, 0.14); border-radius: 0.14em; padding: 0 0.12em; }
-    #ticker[data-style="hemingway"] { background: #f7eedf; color: #2b211c; }
+    #ticker[data-style="hemingway"] { background: #f7eedf; color: #2b211c; text-shadow: none; }
     #ticker[data-style="hemingway"] .fresh-lead { color: #2b211c; }
     #ticker[data-style="hemingway"] .interim { color: #724c27; background: rgba(114, 76, 39, 0.12); border-radius: 0.14em; padding: 0 0.12em; }
 
-    /* Floating Preview Tag + Live Empty/Warmup Overlay (siblings of #ticker so #ticker.textContent stays pure!) */
+    /* Broadcast CC Preview Tag (vertically centered on the right edge — zero wasted vertical space!) */
     .ghost-chip {
-      position: absolute; top: 9px; right: 12px; z-index: 3; pointer-events: none;
-      font: 700 9.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
-      color: rgba(255, 253, 245, 0.72); background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 8px;
+      position: absolute; top: 50%; right: 16px; transform: translateY(-50%); z-index: 3; pointer-events: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 700 9.5px/1 var(--mono); letter-spacing: 0.09em; text-transform: uppercase;
+      color: rgba(255, 254, 247, 0.78); background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 7px; padding: 5px 9px;
     }
-    .ticker-frame[data-light="1"] .ghost-chip { color: #5a4b42; background: rgba(30, 23, 20, 0.06); border-color: rgba(30, 23, 20, 0.14); }
+    .ghost-chip::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal); box-shadow: 0 0 6px color-mix(in srgb, var(--teal) 70%, transparent);
+    }
+    .ticker-frame[data-light="1"] .ghost-chip { color: #4c433e; background: rgba(30, 23, 20, 0.06); border-color: rgba(30, 23, 20, 0.14); }
 
     .monitor-empty {
       position: absolute; inset: 0; pointer-events: none;
@@ -1084,8 +1260,47 @@
       overflow-y: auto; display: flex; flex-direction: column; gap: 14px; text-align: left;
     }
     .modal-card.centered { text-align: center; align-items: center; }
-    .modal-kicker { margin: 0 0 3px; font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: #6b5a50; }
+    .modal-kicker { margin: 0 0 3px; font: 800 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: #5b524c; }
     .modal-title { margin: 0; padding-right: 42px; font: 900 1.48rem/1.08 var(--swiss); letter-spacing: -0.032em; color: #1e1714; }
+    :root[data-vibe="night"] .modal-card {
+      background: #28232c; color: #faf3ea;
+      border: 1.5px solid rgba(250, 243, 234, 0.24);
+      box-shadow: 0 26px 64px rgba(6, 4, 10, 0.56);
+    }
+    :root[data-vibe="night"] .modal-kicker { color: #beb3be; }
+    :root[data-vibe="night"] .modal-title { color: #faf3ea; }
+    :root[data-vibe="night"] .opt-label,
+    :root[data-vibe="night"] .opt-modal-foot span,
+    :root[data-vibe="night"] .fs-code span,
+    :root[data-vibe="night"] #fsNote,
+    :root[data-vibe="night"] .pass-foot,
+    :root[data-vibe="night"] .tier-meta span { color: #beb3be; }
+    :root[data-vibe="night"] .opt-input,
+    :root[data-vibe="night"] #speechPass,
+    :root[data-vibe="night"] .fs-host,
+    :root[data-vibe="night"] .pass-readout {
+      background: #1f1b22; color: #faf3ea; border-color: rgba(250, 243, 234, 0.22);
+    }
+    :root[data-vibe="night"] .look-card,
+    :root[data-vibe="night"] .tier-btn {
+      background: #322c37; color: #faf3ea; border-color: rgba(250, 243, 234, 0.24); box-shadow: 0 2px 0 rgba(8, 6, 12, 0.52);
+    }
+    :root[data-vibe="night"] .tier-btn:hover:not(:disabled) { background: #3d3643; }
+    :root[data-vibe="night"] .tier-meta strong,
+    :root[data-vibe="night"] .tier-price,
+    :root[data-vibe="night"] .fs-code b,
+    :root[data-vibe="night"] .pass-readout code,
+    :root[data-vibe="night"] .pass-perks { color: #faf3ea; }
+    :root[data-vibe="night"] .opt-modal-foot { border-top-color: rgba(250, 243, 234, 0.14); }
+    :root[data-vibe="night"] #optionsModal .segmented-control { background: #1f1b22; border-color: rgba(250, 243, 234, 0.2); }
+    :root[data-vibe="night"] #optionsModal .seg-btn { color: #beb3be; }
+    :root[data-vibe="night"] #optionsModal .seg-btn.active { background: #3b3441; color: #faf3ea; border-color: rgba(250, 243, 234, 0.34); box-shadow: 0 1px 0 rgba(8, 6, 12, 0.5) !important; }
+    :root[data-vibe="night"] #optionsModal .stage-select-btn,
+    :root[data-vibe="night"] #optionsModal .stage-select-menu { background: #322c37; color: #faf3ea; border-color: rgba(250, 243, 234, 0.26); }
+    :root[data-vibe="night"] #optionsModal .stage-select-opt { color: #faf3ea; }
+    :root[data-vibe="night"] #optionsModal .stage-select-opt.active { background: rgba(255, 199, 77, 0.22); }
+    :root[data-vibe="night"] .ring::before { border-color: rgba(250, 243, 234, 0.45); }
+    :root[data-vibe="night"] .ring[aria-checked="true"]::before { outline-color: #faf3ea; }
 
     .modal-x {
       position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; min-width: 36px; padding: 0;
@@ -1134,16 +1349,94 @@
     #optionsModal .stage-select-menu { background: #fffdf9; border-color: #1e1714; }
     #optionsModal .stage-select-opt { color: #1e1714; }
 
-    /* Tricks Modal */
-    .tricks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .trick-tile { background: #fffdf8; border: 1.5px solid rgba(30, 23, 20, 0.14); border-radius: 14px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
-    .trick-tile strong { font: 800 12.5px/1.2 var(--swiss); color: #1e1714; }
-    .trick-tile span { font: 500 11.5px/1.38 var(--swiss); color: #5a4b42; }
-    .kbd-strip { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(30, 23, 20, 0.14); font-size: 11.5px; color: #5a4b42; }
-    kbd { display: inline-block; background: #fffdf9; border: 1px solid rgba(30, 23, 20, 0.3); box-shadow: 0 1px 0 rgba(30, 23, 20, 0.24); border-radius: 5px; padding: 1.5px 6px; font: 700 10.5px/1.1 var(--mono); color: #1e1714; }
+    /* Tricks Modal — Scannable 2-Group Backstage Cheatsheet */
+    .tricks-groups { display: flex; flex-direction: column; gap: 12px; }
+    .tricks-group { display: flex; flex-direction: column; gap: 6px; }
+    .tricks-group-head {
+      margin: 0;
+      font: 800 10px/1 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: #5b524c;
+    }
+    .tricks-rows {
+      background: #fffdf8;
+      border: 1.5px solid rgba(30, 23, 20, 0.14);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .trick-row {
+      display: grid;
+      grid-template-columns: minmax(126px, 142px) 1fr;
+      align-items: baseline;
+      gap: 10px;
+      padding: 9px 13px;
+      border-bottom: 1px solid rgba(30, 23, 20, 0.09);
+    }
+    .trick-row:last-child { border-bottom: 0; }
+    .trick-name {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font: 800 12.5px/1.2 var(--swiss);
+      color: #1e1714;
+    }
+    .trick-desc {
+      font: 500 12px/1.38 var(--swiss);
+      color: #5b524c;
+    }
+    .trick-desc code {
+      font: 700 11px/1 var(--mono);
+      background: #fbf1e4;
+      color: #1e1714;
+      border: 1px solid rgba(30, 23, 20, 0.16);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+    .kbd-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(30, 23, 20, 0.14);
+      font-size: 11px;
+      font-weight: 600;
+      color: #5b524c;
+    }
+    .kbd-strip span { display: inline-flex; align-items: center; gap: 4px; }
+    kbd {
+      display: inline-block;
+      background: #fffdf9;
+      border: 1px solid rgba(30, 23, 20, 0.28);
+      box-shadow: 0 1px 0 rgba(30, 23, 20, 0.22);
+      border-radius: 5px;
+      padding: 1.5px 6px;
+      font: 700 10.5px/1.1 var(--mono);
+      color: #1e1714;
+    }
+    :root[data-vibe="night"] .tricks-group-head,
+    :root[data-vibe="night"] .trick-desc,
+    :root[data-vibe="night"] .kbd-strip { color: #beb3be; }
+    :root[data-vibe="night"] .tricks-rows { background: #322c37; border-color: rgba(250, 243, 234, 0.16); }
+    :root[data-vibe="night"] .trick-row { border-bottom-color: rgba(250, 243, 234, 0.10); }
+    :root[data-vibe="night"] .trick-name { color: #faf3ea; }
+    :root[data-vibe="night"] .trick-desc code { background: #221e26; color: #faf3ea; border-color: rgba(250, 243, 234, 0.22); }
+    :root[data-vibe="night"] .kbd-strip { border-top-color: rgba(250, 243, 234, 0.14); }
+    :root[data-vibe="night"] kbd { background: #352f3a; color: #faf3ea; border-color: rgba(250, 243, 234, 0.26); box-shadow: 0 1px 0 rgba(8, 6, 12, 0.5); }
 
     /* Fullscreen QR & Lapel Mic Modal */
-    #fsQr { background: #ffffff; padding: 14px; border: 1.5px solid rgba(30, 23, 20, 0.2); border-radius: 16px; line-height: 0; }
+    #fsQr {
+      background: var(--qr-plate);
+      padding: 16px;
+      border: 1.5px solid var(--seam-strong);
+      border-radius: 18px;
+      line-height: 0;
+    }
+    :root[data-vibe="night"] #fsQr {
+      border-color: rgba(250, 243, 234, 0.30);
+      box-shadow: 0 10px 28px rgba(6, 4, 10, 0.42);
+    }
     #fsQr[data-mode="mic"] { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); }
     #fsQr svg { width: min(56vw, 270px); height: min(56vw, 270px); display: block; }
     .fs-host { margin: 0; font: 700 clamp(14px, 2.3vw, 18px)/1.2 var(--mono); color: #1e1714; background: #fffdf8; border: 1px solid rgba(30, 23, 20, 0.2); border-radius: 10px; padding: 6px 14px; }
@@ -1211,16 +1504,17 @@
       h1.brand-lockup { font-size: 40px; }
       .lobby-lede { font-size: 16px; }
       #startBtn { height: 44px; font-size: 15px; }
-      .room-ticket { padding: 18px 14px 12px; gap: 6px; }
-      #qrGraphic svg { width: 114px; height: 114px; }
+      .ticket-face { padding: 18px 14px 12px; gap: 7px; }
+      #qrGraphic svg { width: 138px; height: 138px; }
       .qr-hint { display: none; }
-      .ticker-frame { height: 68px; }
+      .ticker-frame { height: 54px; }
       body[data-live="1"] .ticker-frame { height: clamp(180px, 42vh, 260px); }
       .deck-footer { padding-top: 4px; padding-bottom: 6px; }
     }
     @media (max-width: 860px) and (min-width: 641px) {
-      .lobby-pair { grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
+      .lobby-pair { grid-template-columns: minmax(0, 1fr) 268px; gap: 24px; }
       h1.brand-lockup { font-size: 42px; }
+      #ticker { padding-right: 132px; }
       .footer-place { display: none; }
     }
     @media (max-width: 640px) {
@@ -1235,16 +1529,19 @@
       .lobby-copy { align-items: center; text-align: center; }
       .lobby-actions { justify-content: center; }
       .lobby-title-wrap { max-width: 100%; }
-      .room-ticket { max-width: 340px; }
+      .room-ticket-host { justify-content: center; }
+      .room-ticket { max-width: 320px; }
       body[data-live="1"] .room-ticket-host { right: 12px; left: 12px; width: auto; top: 68px; }
-      .ticker-frame { height: 76px; }
+      .ticker-frame { height: auto; min-height: 56px; align-items: stretch; }
+      #ticker { height: auto; min-height: 56px; padding: 13px 16px; }
       body[data-live="1"] .ticker-frame { height: 42vh; }
       .segmented-control.swatches .seg-label { display: none; }
       #floatBtn, #displayMenu { display: none; }
       .deck-footer { flex-direction: column; gap: 8px; padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
       .footer-brand { font-size: 11.5px; }
       #transcriptStat { display: none; }
-      .tricks-list, .opt-row-2 { grid-template-columns: 1fr; }
+      .trick-row { grid-template-columns: 1fr; gap: 3px; }
+      .opt-row-2 { grid-template-columns: 1fr; }
       .look-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
@@ -1253,9 +1550,9 @@
       background: #1e1714; color: #fffef7; padding: 0.55rem 0.95rem;
       border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.88rem;
     }
-    .skip-link:focus { left: 0.75rem; outline: 3px solid #c2410c; outline-offset: 2px; }
-    [data-pview] { min-height: 36px; min-width: 40px; }
-    @media (pointer: coarse) { [data-pview] { min-height: 44px; min-width: 44px; } }
+    .skip-link:focus { left: 0.75rem; outline: 3px solid var(--pink); outline-offset: 2px; }
+    [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 32px; }
+    @media (pointer: coarse) { [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 44px; min-width: 44px; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
@@ -1354,40 +1651,67 @@
           </div>
         </div>
 
-        <!-- Sculptural Rim-Badged Room Ticket (floats in Lobby, docks top-right & collapses when Live!) -->
+        <!-- Sculptural Rim-Badged Room Ticket (1-QR magic front + 3D flip back for code, links, projector & lapel mic!) -->
         <div class="room-ticket-host" id="roomTicketHost">
-          <div class="room-ticket" id="roomTicket">
-            <div class="rim-badges">
-              <span class="pill-badge" id="countBadge">Lobby open</span>
-              <div style="display:inline-flex;align-items:center;gap:4px">
-                <div class="rim-switch" id="phoneModeSeg" role="tablist" aria-label="Room ticket view">
-                  <button type="button" class="active" data-pview="qr" role="tab" aria-selected="true">QR</button>
-                  <button type="button" data-pview="feed" role="tab" aria-selected="false">Phone</button>
+          <div class="room-ticket" id="roomTicket" data-flipped="0">
+            <div class="room-ticket-inner">
+              <!-- FRONT FACE: Pure, Immediate QR Magic -->
+              <div class="ticket-face ticket-face-front" id="ticketFrontFace">
+                <div class="rim-badges">
+                  <span class="pill-badge" id="countBadge">Lobby open</span>
+                  <button type="button" class="ticket-collapse-btn" id="collapseRoomBtn" title="Hide QR card" aria-label="Hide QR card">–</button>
                 </div>
-                <button type="button" class="ticket-collapse-btn" id="collapseRoomBtn" title="Hide QR card" aria-label="Hide QR card">–</button>
-              </div>
-            </div>
 
-            <!-- Ticket Face A: Scannable QR + Join Code + Lapel Mic -->
-            <div id="phoneQrView" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
-              <p class="qr-talk" id="qrTalk" hidden></p>
-              <div id="qrGraphic" role="img" aria-label="Audience QR code"></div>
-              <p class="join-host" id="joinHost"></p>
-              <div class="join-line" id="joinLine"><b id="joinCode">····</b></div>
-              <p class="qr-hint" id="qrHint">Scan on any phone to read along.</p>
-              <span class="sr-only" id="urlDisplay">Standby</span>
-              <div class="ticket-actions">
-                <button type="button" id="copyUrlBtn" disabled><span class="btn-label">Copy link</span></button>
-                <button type="button" id="fsQrBtn" disabled>Project QR</button>
-              </div>
-              <button type="button" id="micBtn" class="lapel-link" disabled title="Pair a phone as a wireless lapel mic">
-                Pair phone as lapel mic
-              </button>
-            </div>
+                <p class="qr-talk" id="qrTalk" hidden></p>
+                <div id="qrGraphic" role="img" aria-label="Audience QR code"></div>
+                <p class="qr-hint" id="qrHint">Point a phone to read along.</p>
+                <span class="sr-only" id="urlDisplay">Standby</span>
 
-            <!-- Ticket Face B: Cozy Audience Phone Preview -->
-            <div id="phoneFeedView" style="width:100%" hidden>
-              <div class="ticket-phone-view" id="phoneFeed" dir="auto"></div>
+                <button type="button" class="ticket-flip-btn" id="ticketFlipBtn" aria-expanded="false" aria-controls="ticketBackFace">
+                  <span>Link, code &amp; mic</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                    <path d="M16 16h5v5"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- BACK FACE: Secondary Tools (Join Code, Copy Link, Project QR, Lapel Mic & Phone Preview) -->
+              <div class="ticket-face ticket-face-back" id="ticketBackFace" aria-hidden="true" inert>
+                <div class="ticket-back-head">
+                  <div class="back-seg" id="phoneModeSeg" role="tablist" aria-label="Room tools view">
+                    <button type="button" class="active" data-pview="qr" role="tab" aria-selected="true">Tools</button>
+                    <button type="button" data-pview="feed" role="tab" aria-selected="false">Phone</button>
+                  </div>
+                  <button type="button" class="ticket-flip-back" id="ticketFlipBackBtn" aria-label="Back to QR code">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5"/>
+                      <path d="m12 19-7-7 7-7"/>
+                    </svg>
+                    <span>QR</span>
+                  </button>
+                </div>
+
+                <!-- Back Panel A: Join Code, Share & Lapel Mic -->
+                <div id="phoneQrView" class="ticket-tools-body">
+                  <p class="join-host" id="joinHost"></p>
+                  <div class="join-line" id="joinLine"><b id="joinCode">····</b></div>
+                  <div class="ticket-actions">
+                    <button type="button" id="copyUrlBtn" disabled><span class="btn-label">Copy link</span></button>
+                    <button type="button" id="fsQrBtn" disabled>Project QR</button>
+                  </div>
+                  <button type="button" id="micBtn" class="lapel-link" disabled title="Pair a phone as a wireless lapel mic">
+                    Pair phone as lapel mic
+                  </button>
+                </div>
+
+                <!-- Back Panel B: Cozy Audience Phone Preview -->
+                <div id="phoneFeedView" style="width:100%" hidden>
+                  <div class="ticket-phone-view" id="phoneFeed" dir="auto"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1405,7 +1729,7 @@
           <div id="ticker" role="region" aria-label="Live caption preview" dir="auto">
             <div class="ticker-text"></div>
           </div>
-          <span class="ghost-chip" id="ghostChip" aria-hidden="true">Live strip preview</span>
+          <span class="ghost-chip" id="ghostChip" aria-hidden="true">CC · Preview</span>
           <div class="monitor-empty" id="monitorEmpty" aria-hidden="true" hidden>
             <div class="vu-meter" id="vuMeter" data-sim="1">
               <i></i><i></i><i></i><i></i><i></i>
@@ -1592,49 +1916,60 @@
       </div>
     </div>
 
-    <!-- MODAL 2: Stage Tricks -->
+    <!-- MODAL 2: Stage Tricks (Compressed & Scannable Backstage Cheatsheet) -->
     <div id="tricksModal" class="st-modal" role="dialog" aria-modal="true" aria-labelledby="tricksModalTitle">
       <div class="modal-card">
         <button type="button" class="modal-x" id="closeTricksBtn" aria-label="Close tricks">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11"/></svg>
         </button>
         <div>
-          <p class="modal-kicker">Backstage Handbook</p>
+          <p class="modal-kicker">Backstage Cheatsheet</p>
           <h2 id="tricksModalTitle" class="modal-title">Stage <mark class="hl">tricks.</mark></h2>
         </div>
 
-        <div class="tricks-list">
-          <div class="trick-tile">
-            <strong>Float over slides</strong>
-            <span>Press ⌥F (Chrome, Edge &amp; Firefox 151+) to pin a borderless subtitle strip right over Keynote, VS Code, or slides.</span>
-          </div>
-          <div class="trick-tile">
-            <strong>Pocket lapel mic</strong>
-            <span>Pair a phone via the Room Ticket. Laptop speech pauses automatically while the pocket mic is live.</span>
-          </div>
-          <div class="trick-tile">
-            <strong>Beam a slide (⌘V)</strong>
-            <span>Paste or drop any screenshot to land it inline on every phone in the room. Pull back in one tap.</span>
-          </div>
-          <div class="trick-tile">
-            <strong>Fix words on the fly</strong>
-            <span>Type <code>wrong -&gt; right</code> in the live caption box to clean recent lines and prime future speech.</span>
-          </div>
-          <div class="trick-tile">
-            <strong>OBS &amp; second screen</strong>
-            <span>Open Stage Output for a full-bleed ticker URL ready for OBS Browser Source or a second projector.</span>
-          </div>
-          <div class="trick-tile">
-            <strong>Offline Showbag</strong>
-            <span>Audience phones save the talk offline, tap lines to keep, export Quote Cards, and grab pinned links.</span>
-          </div>
+        <div class="tricks-groups">
+          <section class="tricks-group" aria-label="On stage controls">
+            <h3 class="tricks-group-head">While speaking</h3>
+            <div class="tricks-rows">
+              <div class="trick-row">
+                <span class="trick-name">Float strip <kbd>⌥F</kbd></span>
+                <span class="trick-desc">Pin captions over Keynote, VS Code, or slides.</span>
+              </div>
+              <div class="trick-row">
+                <span class="trick-name">Beam slide <kbd id="trickPasteKey">⌘V</kbd></span>
+                <span class="trick-desc">Paste or drop a screenshot to every phone; tap to pull back.</span>
+              </div>
+              <div class="trick-row">
+                <span class="trick-name">Fix a word</span>
+                <span class="trick-desc">Type <code>wrong -&gt; right</code> live to patch lines and prime speech.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="tricks-group" aria-label="Room and output">
+            <h3 class="tricks-group-head">Room &amp; output</h3>
+            <div class="tricks-rows">
+              <div class="trick-row">
+                <span class="trick-name">Lapel mic</span>
+                <span class="trick-desc">Flip the QR card to pair a phone; laptop mic yields automatically.</span>
+              </div>
+              <div class="trick-row">
+                <span class="trick-name">OBS &amp; screen</span>
+                <span class="trick-desc">Open Stage Output for a full-bleed ticker URL or second screen.</span>
+              </div>
+              <div class="trick-row">
+                <span class="trick-name">Showbag</span>
+                <span class="trick-desc">Phones save offline, star lines, and export Markdown or Quote Cards.</span>
+              </div>
+            </div>
+          </section>
         </div>
 
         <div class="kbd-strip">
           <span><kbd>Space</kbd> Start / Pause</span>
-          <span><kbd>Opt</kbd><kbd>F</kbd> Float strip</span>
-          <span><kbd>Opt</kbd><kbd>Q</kbd> Project QR</span>
-          <span><kbd>Opt</kbd><kbd>R</kbd> Shuffle look</span>
+          <span><kbd>⌥F</kbd> Float</span>
+          <span><kbd>⌥Q</kbd> Project QR</span>
+          <span><kbd>⌥R</kbd> Shuffle look</span>
           <span><kbd>Esc</kbd> Close</span>
         </div>
       </div>
@@ -1740,6 +2075,8 @@
     const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
     const PASTE_KEY = isMac ? "⌘V" : "Ctrl+V";
     const isCoarse = matchMedia("(pointer: coarse)").matches;
+    const pasteKeyEl = $("#trickPasteKey");
+    if (pasteKeyEl) pasteKeyEl.textContent = PASTE_KEY;
     $("#typed").placeholder = isCoarse
       ? "Type a caption line…"
       : `Type a caption line or ${PASTE_KEY} screenshot…`;
@@ -1756,7 +2093,7 @@
       syncVvh();
     }
 
-    // Collapsible Room Pass popover while live + tappable Stage Pass card skins
+    // Collapsible Room Pass popover while live + 3D Room Ticket flip + tappable Stage Pass card skins
     function setRoomCollapsed(on) {
       if (on) document.body.dataset.roomCollapsed = "1";
       else delete document.body.dataset.roomCollapsed;
@@ -1765,6 +2102,26 @@
       setRoomCollapsed(document.body.dataset.roomCollapsed !== "1");
     });
     $("#collapseRoomBtn").addEventListener("click", () => setRoomCollapsed(true));
+
+    function setTicketFlipped(flipped, moveFocus = false) {
+      const card = $("#roomTicket");
+      const front = $("#ticketFrontFace");
+      const back = $("#ticketBackFace");
+      const flipBtn = $("#ticketFlipBtn");
+      const backBtn = $("#ticketFlipBackBtn");
+      if (!card || !front || !back) return;
+      const on = Boolean(flipped);
+      card.dataset.flipped = on ? "1" : "0";
+      front.setAttribute("aria-hidden", String(on));
+      back.setAttribute("aria-hidden", String(!on));
+      front.inert = on;
+      back.inert = !on;
+      flipBtn?.setAttribute("aria-expanded", String(on));
+      if (on && phoneView === "feed") renderPhoneMirror();
+      if (moveFocus) (on ? backBtn : flipBtn)?.focus?.();
+    }
+    $("#ticketFlipBtn")?.addEventListener("click", () => setTicketFlipped(true, true));
+    $("#ticketFlipBackBtn")?.addEventListener("click", () => setTicketFlipped(false, true));
 
     const PASS_SKINS = ["holo", "sunset", "mint", "night"];
     $("#stagePassCard").addEventListener("click", () => {
@@ -1833,7 +2190,7 @@
       peach: { name: "Peach Sunset", accent: "#ff6b4a", themeColor: "#ffe6d4" },
       stage: { name: "Stage Lights", accent: "#14b8a6", themeColor: "#daf2e9" },
       paper: { name: "Warm Paper", accent: "#ff7a3d", themeColor: "#eee1ce" },
-      night: { name: "Night Ink", accent: "#ffc74d", themeColor: "#1a1513" },
+      night: { name: "Night Ink", accent: "#ffc74d", themeColor: "#1f1c21" },
     };
     const VIBE_KEYS = Object.keys(VIBES);
     let currentVibe = store.get("st-vibe") || "peach";
@@ -2036,7 +2393,7 @@
       const t = (room ? room.title : $("#title").value.trim()) || "";
       if (t) {
         const h = document.createElement("p");
-        h.style.cssText = "font:900 10.5px/1.2 var(--swiss);letter-spacing:.06em;text-transform:uppercase;color:#6b5a50";
+        h.style.cssText = "font:900 10.5px/1.2 var(--swiss);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)";
         h.textContent = t;
         frag.append(h);
       }
@@ -3580,6 +3937,7 @@
       closeOptionsModal();
       closeTricksModal();
       phoneViewPinned = false;
+      setTicketFlipped(false);
       setPhoneView("qr", false);
       setRoomCollapsed(innerWidth <= 860);
       finals = [];
@@ -3692,6 +4050,7 @@
       $("#copyObsBtn").disabled = true;
       interim = "";
       setRoomCollapsed(false);
+      setTicketFlipped(false);
       setPhoneView("qr", false);
       renderTicker();
       applyRoomStyle();

@@ -61,7 +61,10 @@ ok((await p.$$eval("#qrGraphic svg", (n) => n.length)) === 1, "QR svg rendered")
 ok(!(await p.$eval("#pauseBtn", (b) => b.hidden)), "pause button visible while live");
 ok(!(await p.isVisible("#startBtn")) && await p.isVisible("#stopBtn"), "start button really hidden while live, end talk shown");
 const roomId = url.split("/").pop();
-// one code on the card; the lapel mic pairing card is a modal away and carries the key without ever leaking it into #urlDisplay
+// one clean QR on the front face; secondary room tools (code, copy link, project QR, lapel mic) live on the flipped back face
+ok((await p.getAttribute("#roomTicket", "data-flipped")) === "0", "Room Ticket defaults to clean front QR face");
+await p.click("#ticketFlipBtn");
+ok((await p.getAttribute("#roomTicket", "data-flipped")) === "1", "Room Ticket flips to tools back face");
 await p.click("#micBtn");
 const micUrl = await p.evaluate(() => micUrl());
 const token = micUrl.split("#")[1];
@@ -75,6 +78,8 @@ await p.click("#fsQrBtn"); ok(await p.$eval("#fsModal", (m) => m.classList.conta
 ok(await p.isVisible("#fsHost") && (await p.textContent("#fsHost")).includes("/join"), "fullscreen projector visibly prints the /join host");
 ok((await p.textContent("#fsNote")).includes("Project"), "projector card is the audience copy");
 await p.keyboard.press("Escape"); ok(await p.$eval("#fsModal", (m) => !m.classList.contains("open")), "escape closes modal");
+await p.click("#ticketFlipBackBtn");
+ok((await p.getAttribute("#roomTicket", "data-flipped")) === "0", "Room Ticket flips cleanly back to front QR face");
 ok(await p.evaluate(() => window.__rec()?.started === true), "local recogniser started");
 // Verify live stage toolbar stays strictly single-row at desktop width!
 const rowCheck = await p.evaluate(() => {
@@ -300,12 +305,14 @@ await p.click("#startBtn");
 await p.waitForSelector("#stopBtn:not([hidden])");
 const joinCode = await p.textContent("#joinCode");
 ok(/^[A-Z]{4}$/.test(joinCode) && !(await p.$eval("#joinLine", (e) => e.hidden)), "console shows a 4-letter join code: " + joinCode);
+await p.click("#ticketFlipBtn");
 await p.click("#fsQrBtn");
 ok((await p.textContent("#fsCodeText")) === joinCode && await p.isVisible("#fsCode"), "fullscreen card shows the code large");
 await p.keyboard.press("Escape");
 await p.click("#micBtn");
 ok(await p.$eval("#fsCode", (e) => e.hidden), "the pairing card hides the four-letter code (it carries the write key)");
 await p.keyboard.press("Escape");
+await p.click("#ticketFlipBackBtn");
 const roomJ = (await p.textContent("#urlDisplay")).split("/").pop();
 // join page: typing the code lands on the reader
 const j = await ctx.newPage(); track(j, "join");

@@ -1507,8 +1507,7 @@ Sitemap: ${origin}/sitemap.xml
         "x-frame-options": "DENY",
         "x-robots-tag": "noindex, nofollow",
         "referrer-policy": "no-referrer",
-        "content-security-policy":
-          "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
       },
     });
   }
