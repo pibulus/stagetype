@@ -467,9 +467,15 @@ function frame(event: string, data: unknown): Uint8Array {
   return enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
+function audienceCount(room: Room): number {
+  let n = 0;
+  for (const l of room.listeners) if (!l.host) n++;
+  return n;
+}
+
 function notifyHostsListeners(room: Room) {
   if (room.closed) return;
-  const f = frame("listeners", { count: room.listeners.size });
+  const f = frame("listeners", { count: audienceCount(room) });
   for (const l of [...room.listeners]) {
     if (!l.host) continue;
     if ((l.ctrl.desiredSize ?? 1) <= 0) {
@@ -491,7 +497,7 @@ function drop(room: Room, l: Listener, notify = true) {
   clearInterval(l.ping);
   if (room.listeners.delete(l)) {
     totalListeners = Math.max(0, totalListeners - 1);
-    if (notify && !room.closed) notifyHostsListeners(room);
+    if (notify && !l.host && !room.closed) notifyHostsListeners(room);
   }
 }
 
@@ -998,7 +1004,8 @@ Sitemap: ${origin}/sitemap.xml
           existing.touched = now;
           existing.startedAt = now;
           send(existing, "meta", { title, lang, links });
-          return json({ id: opts.lobbyId, token: existing.token, title, lang, links, code: existing.code });
+          const hostSig = await noise.derive(SECRET, opts.lobbyId, "host-sse");
+          return json({ id: opts.lobbyId, token: existing.token, hostSig, title, lang, links, code: existing.code });
         }
         if (rooms.size >= MAX_ROOMS) return json({ error: "server full" }, 503);
         const pending = activeLobby(opts.lobbyId, now);
@@ -1006,7 +1013,8 @@ Sitemap: ${origin}/sitemap.xml
           dropLobby(pending.id);
           rooms.set(pending.id, makeRoom({ token: expectedToken, code: pending.code, title, lang, links, now }));
           codes.set(pending.code, pending.id);
-          return json({ id: pending.id, token: expectedToken, title, lang, links, code: pending.code });
+          const hostSig = await noise.derive(SECRET, pending.id, "host-sse");
+          return json({ id: pending.id, token: expectedToken, hostSig, title, lang, links, code: pending.code });
         }
       }
     }
@@ -1016,7 +1024,8 @@ Sitemap: ${origin}/sitemap.xml
     const code = newCode();
     rooms.set(roomId, makeRoom({ token, code, title, lang, links, now }));
     codes.set(code, roomId);
-    return json({ id: roomId, token, title, lang, links, code });
+    const hostSig = await noise.derive(SECRET, roomId, "host-sse");
+    return json({ id: roomId, token, hostSig, title, lang, links, code });
   }
 
   // Which speech engines this relay offers. Browser & On-Device are always there; Turbo needs Groq, Deepgram needs a key.
@@ -1402,7 +1411,7 @@ Sitemap: ${origin}/sitemap.xml
     if (!body.ping && (typeof body.text === "string" || typeof body.final === "boolean")) {
       pushChunk(room, { text, final: !!body.final, source, speaker, phoneId });
     }
-    return json({ ok: true, listeners: room.listeners.size, title: room.title });
+    return json({ ok: true, listeners: room.listeners.size, readers: audienceCount(room), title: room.title });
   }
 
   // Presenter ends the talk
@@ -1417,7 +1426,8 @@ Sitemap: ${origin}/sitemap.xml
     if (room.listeners.size >= (room.demo ? DEMO_MAX_LISTENERS : MAX_LISTENERS) || totalListeners >= MAX_TOTAL_LISTENERS) {
       return json({ error: "room full" }, 503);
     }
-    const isHost = url.searchParams.get("role") === "host";
+    const expectedHostSig = url.searchParams.get("role") === "host" ? await noise.derive(SECRET, m![1], "host-sse") : "";
+    const isHost = Boolean(expectedHostSig) && sameToken(url.searchParams.get("hs") ?? "", expectedHostSig);
     let me: Listener;
     const stream = new ReadableStream<Uint8Array>({
       start(c) {
@@ -1431,7 +1441,7 @@ Sitemap: ${origin}/sitemap.xml
           lang: room.lang,
           paused: room.paused,
           phone: room.phone.live,
-          listeners: room.listeners.size + 1,
+          ...(isHost ? { readers: audienceCount(room) } : {}),
           links: room.links,
           assets: allAssets.slice(-MAX_BACKLOG_ASSETS).map(assetEvent),
           assetIds: allAssets.map((a) => a.id),

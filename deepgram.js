@@ -326,6 +326,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
         try {
           const r = await fetch(endpoint, { method: "POST", headers, body: wav });
           const d = await r.json().catch(() => ({}));
+          if (stopped) return;
           if (!r.ok) {
             if (r.status === 401 || r.status === 403 || r.status === 503) {
               onError?.(d.error || `HTTP ${r.status}`);
@@ -392,6 +393,17 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
   let workerReqId = 0;
   const workerPending = new Map();
 
+  function resetSttWorker(reason) {
+    const dead = sharedWorker;
+    sharedWorker = null;
+    try { dead?.terminate(); } catch {}
+    for (const [, entry] of workerPending) {
+      clearTimeout(entry.timer);
+      entry.reject(new Error(reason));
+    }
+    workerPending.clear();
+  }
+
   function getSttWorker() {
     if (sharedWorker) return sharedWorker;
     sharedWorker = new Worker("/stt_worker.js", { type: "module" });
@@ -403,22 +415,26 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
         entry.onProgress?.(progress);
         return;
       }
+      clearTimeout(entry.timer);
       workerPending.delete(id);
       if (type === "error") entry.reject(new Error(error || "local model error"));
       else entry.resolve(text || "");
     };
     sharedWorker.onerror = (err) => {
-      for (const [, entry] of workerPending) entry.reject(new Error(err?.message || "worker crashed"));
-      workerPending.clear();
+      resetSttWorker(err?.message || "worker crashed");
     };
     return sharedWorker;
   }
 
-  function callWorker(payload, onProgress) {
+  function callWorker(payload, onProgress, timeoutMs = payload.type === "load" ? 90_000 : 25_000) {
     const w = getSttWorker();
     const id = ++workerReqId;
     return new Promise((resolve, reject) => {
-      workerPending.set(id, { resolve, reject, onProgress });
+      const timer = setTimeout(() => {
+        if (!workerPending.has(id)) return;
+        resetSttWorker(payload.type === "load" ? "on-device model load timed out" : "on-device transcription timed out");
+      }, timeoutMs);
+      workerPending.set(id, { resolve, reject, onProgress, timer });
       const transfer = payload.audio instanceof Float32Array ? [payload.audio.buffer] : [];
       w.postMessage({ id, ...payload }, transfer);
     });

@@ -1262,27 +1262,44 @@ Deno.test({
   },
 });
 
-Deno.test("host SSE stream receives live listener count updates on audience join and leave", async () => {
-  const { id, token } = await mkRoom();
-  const hostRes = await handler(new Request(`${base}/api/room/${id}/stream?role=host`));
+Deno.test("host SSE stream requires hostSig and reports audience-only reader counts", async () => {
+  const { id, token, hostSig } = await mkRoom() as { id: string; token: string; hostSig: string };
+  assert(typeof hostSig === "string" && hostSig.length > 0 && hostSig !== token, "hostSig is a distinct capability from write token");
+
+  const hostRes = await handler(new Request(`${base}/api/room/${id}/stream?role=host&hs=${encodeURIComponent(hostSig)}`));
   assertEquals(hostRes.status, 200);
   const hostReader = hostRes.body!.getReader();
   const readChunk = async (r: ReadableStreamDefaultReader<Uint8Array>) => new TextDecoder().decode((await r.read()).value);
 
   const backlog = await readChunk(hostReader);
-  assert(backlog.includes("event: backlog") && backlog.includes('"listeners":1'));
+  assert(backlog.includes("event: backlog") && backlog.includes('"readers":0'));
 
-  // Audience joins -> host immediately receives listeners: 2
+  // Second authenticated host tab does NOT inflate audience reader count
+  const host2Res = await handler(new Request(`${base}/api/room/${id}/stream?role=host&hs=${encodeURIComponent(hostSig)}`));
+  const host2Reader = host2Res.body!.getReader();
+  assert((await readChunk(host2Reader)).includes('"readers":0'));
+
+  // Unauthenticated ?role=host is downgraded to ordinary audience (no readers in backlog, counts as 1 reader)
+  const spoofRes = await handler(new Request(`${base}/api/room/${id}/stream?role=host&hs=bogus`));
+  const spoofReader = spoofRes.body!.getReader();
+  const spoofBacklog = await readChunk(spoofReader);
+  assert(!spoofBacklog.includes('"readers":'), "unauthenticated host spoof gets no readers telemetry");
+  const afterSpoof = await readChunk(hostReader);
+  assert(afterSpoof.includes("event: listeners") && afterSpoof.includes('"count":1'), "host got reader count 1: " + afterSpoof);
+
+  // Audience joins -> host immediately receives count: 2
   const aud = await openStream(id);
   await aud.read();
   const joined = await readChunk(hostReader);
   assert(joined.includes("event: listeners") && joined.includes('"count":2'), "host got join count: " + joined);
 
-  // Audience leaves -> host immediately receives listeners: 1
+  // Audience leaves -> host immediately receives count: 1
   await aud.reader.cancel();
   const left = await readChunk(hostReader);
   assert(left.includes("event: listeners") && left.includes('"count":1'), "host got leave count: " + left);
 
+  await spoofReader.cancel();
+  await host2Reader.cancel();
   await hostReader.cancel();
   await del(`/api/room/${id}`, token);
 });

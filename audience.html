@@ -158,7 +158,7 @@
   }
   .swatch small { font: 700 10px/1 var(--swiss); letter-spacing: .02em; opacity: .82; }
   .swatch:hover { transform: translateY(-1px); }
-  .swatch[aria-pressed="true"] { outline: 3px solid var(--pill); outline-offset: 2px; transform: none; }
+  .swatch[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; transform: none; }
   .swatch[data-t="cream"]    { background: #fbf1e4; color: #1e1714; border-color: #1e1714; }
   .swatch[data-t="espresso"] { background: #1e1714; color: #fbf1e4; border-color: #6b5d54; }
   .swatch[data-t="contrast"] { background: #fff0a8; color: #1e1714; border-color: #1e1714; }
@@ -712,7 +712,7 @@ function updateStats() {
   $("#statsPill").textContent = `${shown} word${shown === 1 ? "" : "s"}`;
   const panelCopy = $("#panel .copy-btn");
   const printBtn = $("#printBtn");
-  if (panelCopy) panelCopy.disabled = shown === 0;
+  if (panelCopy) panelCopy.disabled = settled === 0;
   if (printBtn) printBtn.disabled = settled === 0;
 }
 
@@ -1110,12 +1110,15 @@ function connectStream() {
 
   es.addEventListener("backlog", (e) => {
     const { lines = [], offset = 0, assets = [], assetIds, speakers = [], paused = false, ...info } = JSON.parse(e.data);
+    interimEl.textContent = "";
     applyRoom(info);
     if (info.startedAt) startedAt = info.startedAt;
     if (paused) setState("paused", "Paused on stage");
     const startIdx = Math.max(0, seen - offset);
     lines.slice(startIdx).forEach((t, idx) => addLine(t, false, speakers[startIdx + idx] || ""));
     seen = Math.max(seen, offset + lines.length);
+    syncWaiting();
+    updateStats();
     // Reconcile against ALL live asset IDs on the server (not just the last 12 backlog thumbs).
     const liveIds = new Set(Array.isArray(assetIds) ? assetIds : assets.map((a) => a.id));
     for (const fig of $$("#feed figure.catch")) {
@@ -1337,6 +1340,7 @@ function talkOver(label, state = "ended", markEnded = true) {
   }
   interimEl.textContent = "";
   $("#waiting")?.remove();
+  updateStats();
   setState(state, label);
   syncJumpBtn();
   if (linesArr.length) {
