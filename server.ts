@@ -18,7 +18,7 @@ type Chunk = {
 };
 type Source = "mic" | "phone" | "typed";
 const SOURCES = new Set<string>(["mic", "phone", "typed"]);
-type Listener = { ctrl: ReadableStreamDefaultController<Uint8Array>; ping: ReturnType<typeof setInterval> };
+type Listener = { ctrl: ReadableStreamDefaultController<Uint8Array>; ping: ReturnType<typeof setInterval>; host?: boolean };
 // An image shared into the room: the full frame for the phone that taps it, and a small thumb that
 // rides along in the event so every phone can paint the catch without fetching anything.
 type Asset = { id: string; seq: number; full: Uint8Array; type: string; thumb: string; bytes: number };
@@ -467,9 +467,32 @@ function frame(event: string, data: unknown): Uint8Array {
   return enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
-function drop(room: Room, l: Listener) {
+function notifyHostsListeners(room: Room) {
+  if (room.closed) return;
+  const f = frame("listeners", { count: room.listeners.size });
+  for (const l of [...room.listeners]) {
+    if (!l.host) continue;
+    if ((l.ctrl.desiredSize ?? 1) <= 0) {
+      try {
+        l.ctrl.close();
+      } catch { /* already closed */ }
+      drop(room, l, false);
+      continue;
+    }
+    try {
+      l.ctrl.enqueue(f);
+    } catch {
+      drop(room, l, false);
+    }
+  }
+}
+
+function drop(room: Room, l: Listener, notify = true) {
   clearInterval(l.ping);
-  if (room.listeners.delete(l)) totalListeners = Math.max(0, totalListeners - 1);
+  if (room.listeners.delete(l)) {
+    totalListeners = Math.max(0, totalListeners - 1);
+    if (notify && !room.closed) notifyHostsListeners(room);
+  }
 }
 
 function send(room: Room, event: string, data: unknown) {
@@ -1394,6 +1417,7 @@ Sitemap: ${origin}/sitemap.xml
     if (room.listeners.size >= (room.demo ? DEMO_MAX_LISTENERS : MAX_LISTENERS) || totalListeners >= MAX_TOTAL_LISTENERS) {
       return json({ error: "room full" }, 503);
     }
+    const isHost = url.searchParams.get("role") === "host";
     let me: Listener;
     const stream = new ReadableStream<Uint8Array>({
       start(c) {
@@ -1407,6 +1431,7 @@ Sitemap: ${origin}/sitemap.xml
           lang: room.lang,
           paused: room.paused,
           phone: room.phone.live,
+          listeners: room.listeners.size + 1,
           links: room.links,
           assets: allAssets.slice(-MAX_BACKLOG_ASSETS).map(assetEvent),
           assetIds: allAssets.map((a) => a.id),
@@ -1426,9 +1451,10 @@ Sitemap: ${origin}/sitemap.xml
             drop(room, me);
           }
         }, PING_MS);
-        me = { ctrl: c, ping };
+        me = { ctrl: c, ping, host: isHost };
         room.listeners.add(me);
         totalListeners++;
+        if (!isHost) notifyHostsListeners(room);
       },
       cancel() {
         drop(room, me);

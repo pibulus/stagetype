@@ -543,6 +543,7 @@
 
     /* Post-Talk Wrap Banner tucked gracefully into the Lobby copy after ending a talk */
     .wrap-summary {
+      position: relative;
       width: 100%;
       max-width: 440px;
       background: var(--surface);
@@ -556,10 +557,17 @@
       animation: popIn 0.24s var(--spring);
     }
     .wrap-summary-head {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .wrap-summary-head-meta { display: inline-flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
     .wrap-summary-head strong { font: 900 15px/1.1 var(--swiss); color: var(--ink); }
     .wrap-summary-head span { font: 600 11.5px var(--mono); color: var(--quiet); }
+    .wrap-dismiss {
+      width: 24px; height: 24px; min-width: 24px; padding: 0; border-radius: 999px;
+      background: var(--surface-soft); color: var(--quiet); border: 1px solid var(--seam-strong);
+      box-shadow: none !important; font-size: 11px; transform: none !important;
+    }
+    .wrap-dismiss:hover { color: var(--ink); border-color: var(--key-border); }
     .wrap-summary p { margin: 0; font: 500 12px/1.4 var(--swiss); color: var(--quiet); }
     .wrap-exports { display: flex; flex-wrap: wrap; gap: 6px; }
     .wrap-exports button { height: 30px; padding: 0 12px; font-size: 12px; }
@@ -572,10 +580,10 @@
       justify-content: flex-end;
       width: 100%;
     }
-    /* When LIVE, the Room Ticket smoothly docks top-right as a collapsible floating popover! */
+    /* When LIVE, the Room Ticket floats top-right strictly as an on-demand popover without shifting the centered stage */
     body[data-live="1"] .room-ticket-host {
       position: fixed;
-      top: 76px;
+      top: 66px;
       right: clamp(14px, 2.5vw, 28px);
       width: 278px;
       z-index: 45;
@@ -585,15 +593,6 @@
       opacity: 0;
       pointer-events: none;
       transform: translateY(-10px) scale(0.96);
-    }
-    @media (min-width: 1180px) {
-      body[data-live="1"]:not([data-room-collapsed="1"]) .open-stage {
-        padding-right: 324px;
-        transition: padding-right 0.24s var(--spring);
-      }
-      body[data-live="1"][data-room-collapsed="1"] .open-stage {
-        transition: padding-right 0.24s var(--spring);
-      }
     }
 
     .room-ticket {
@@ -742,6 +741,20 @@
       margin: 0;
       font: 600 12px/1.3 var(--swiss);
       color: var(--quiet);
+    }
+    .qr-code-front {
+      margin: -2px 0 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: 600 11px/1 var(--mono);
+      color: var(--quiet);
+    }
+    .qr-code-front b {
+      font: 800 13px/1 var(--mono);
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      color: var(--ink);
     }
 
     /* Subtle flip toggle tucked cleanly at the base of the front QR face */
@@ -1014,11 +1027,12 @@
       width: 100%; max-height: 100%; padding-top: 0; overflow: hidden;
       display: flex; flex-direction: column; justify-content: center;
     }
+    body[data-ended="1"] .ticker-dock { display: none; }
     body[data-live="1"] #ticker .ticker-text {
-      padding-top: 1.1em;
+      padding-top: 0.9em;
       justify-content: flex-end;
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 28%, #000 100%);
-      mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 28%, #000 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 100%);
     }
     #ticker .ticker-text:empty { min-height: 1.2em; }
 
@@ -1035,7 +1049,9 @@
     #ticker[data-style="paper"] .interim { color: #1e1714; background: rgba(255, 106, 194, 0.24); border-radius: 0.14em; padding: 0 0.12em; }
     #ticker[data-style="brut"] { background: #f6c445; color: #1e1714; text-shadow: none; }
     #ticker[data-style="brut"] .fresh-lead { color: #1e1714; }
-    #ticker[data-style="brut"] .interim { color: #1e1714; background: rgba(30, 23, 20, 0.14); border-radius: 0.14em; padding: 0 0.12em; }
+    #ticker[data-style="brut"] .fresh-accent,
+    #ticker[data-style="brut"] .ghost-fresh { background: rgba(255, 253, 245, 0.58); }
+    #ticker[data-style="brut"] .interim { color: #1e1714; background: rgba(255, 253, 245, 0.45); border-radius: 0.14em; padding: 0 0.12em; }
     #ticker[data-style="hemingway"] { background: #f7eedf; color: #2b211c; text-shadow: none; }
     #ticker[data-style="hemingway"] .fresh-lead { color: #2b211c; }
     #ticker[data-style="hemingway"] .interim { color: #724c27; background: rgba(114, 76, 39, 0.12); border-radius: 0.14em; padding: 0 0.12em; }
@@ -1108,6 +1124,10 @@
       padding: 5px 0; font: 500 14px var(--swiss); color: var(--ink); outline: none;
     }
     .typed-bar #typed::placeholder { color: var(--quiet); opacity: 0.78; }
+    .typed-send-btn {
+      height: 28px; padding: 0 11px; font-size: 11.5px; flex: 0 0 auto;
+      background: var(--teal); color: var(--teal-ink); border-color: #1e1714; box-shadow: 0 1.5px 0 #1e1714;
+    }
     .asset-tray { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
     #shareImageBtn { height: 28px; padding: 0 11px; font-size: 11.5px; }
     .asset-tray .tray-thumb {
@@ -1188,6 +1208,22 @@
 
     .footer-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
     #transcriptStat { font: 600 11.5px var(--mono); color: var(--quiet); padding-right: 6px; }
+    body[data-ended="1"] #transcriptStat { display: none; }
+    body:not([data-live="1"]):not([data-ended="1"]) #transcriptStat { display: none; }
+    body[data-live="1"] .deck-footer {
+      justify-content: space-between;
+      padding-top: 2px;
+    }
+    body[data-live="1"] .footer-brand { display: none; }
+    body[data-live="1"] .footer-right { width: 100%; justify-content: space-between; }
+    body[data-live="1"] .footer-capsule {
+      background: transparent; border-color: transparent; box-shadow: none; padding: 0; backdrop-filter: none;
+    }
+    body[data-live="1"] .footer-capsule a[href="/demo"],
+    body[data-live="1"] #buyPassBtn,
+    body[data-live="1"] #pastTalks { display: none !important; }
+    body[data-live="1"] .footer-link-btn { color: var(--quiet); height: 28px; padding: 0 9px; font-size: 11.5px; }
+    body[data-live="1"] .footer-link-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
     .footer-capsule {
       display: inline-flex; align-items: center; gap: 2px; padding: 3px;
       background: var(--pill-bg); backdrop-filter: blur(8px);
@@ -1630,10 +1666,13 @@
           <!-- State 3 Wrap Summary (only appears after ending a talk with words) -->
           <div class="wrap-summary" id="wrapSummary" hidden>
             <div class="wrap-summary-head">
-              <strong>Talk wrapped.</strong>
-              <span id="wrapStats">0 words saved</span>
+              <div class="wrap-summary-head-meta">
+                <strong>Talk wrapped.</strong>
+                <span id="wrapStats">0 words saved</span>
+              </div>
+              <button type="button" class="wrap-dismiss" id="dismissWrapBtn" aria-label="Dismiss wrap summary" title="Dismiss">✕</button>
             </div>
-            <p>Saved on this machine. Every phone that scanned in keeps its own offline Showbag.</p>
+            <p>Saved on this machine. Phones that scanned in keep their own offline copy.</p>
             <div class="wrap-exports">
               <button type="button" class="primary-exp" id="wrapMdBtn">Save .md</button>
               <button type="button" id="wrapCopyBtn">Copy</button>
@@ -1664,6 +1703,7 @@
 
                 <p class="qr-talk" id="qrTalk" hidden></p>
                 <div id="qrGraphic" role="img" aria-label="Audience QR code"></div>
+                <p class="qr-code-front" id="qrCodeFront" hidden>Code <b id="frontJoinCode">····</b></p>
                 <p class="qr-hint" id="qrHint">Point a phone to read along.</p>
                 <span class="sr-only" id="urlDisplay">Standby</span>
 
@@ -1744,6 +1784,7 @@
         <div class="typed-bar">
           <div class="dock-vu" id="railVu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           <input id="typed" type="text" autocomplete="off" spellcheck="true" disabled placeholder="Type a line, wrong -> right, or ⌘V screenshot…" aria-label="Type a caption or fix a word">
+          <button type="button" id="typedSendBtn" class="typed-send-btn" hidden aria-label="Send typed line">Send ↵</button>
           <div class="asset-tray" id="assetTray">
             <button type="button" class="clip-chip" id="clipChip" hidden>
               <img alt="" id="clipThumb">
@@ -1787,7 +1828,7 @@
           <button type="button" id="floatBtn" disabled title="Float subtitle strip over slides (Opt + F)">Float over slides</button>
 
           <details class="menu" id="displayMenu">
-            <summary>Stage Output</summary>
+            <summary>Output</summary>
             <div class="menu-body">
               <button type="button" id="screenBtn" disabled>Second screen / projector</button>
               <button type="button" id="copyObsBtn" disabled><span class="btn-label">Copy OBS URL</span></button>
@@ -1897,6 +1938,13 @@
               <button type="button" class="seg-btn" data-v="settled" aria-pressed="false">Settled</button>
             </div>
           </div>
+        </div>
+
+        <div class="opt-section" id="micDeviceSection" hidden>
+          <label class="opt-label" for="micSelect">Microphone Input</label>
+          <select id="micSelect" class="opt-input" aria-label="Microphone input device">
+            <option value="">System default microphone</option>
+          </select>
         </div>
 
         <div class="opt-section">
@@ -2465,6 +2513,8 @@
     function syncStageCanvas() {
       const isLive = Boolean(room) || warmingUp;
       const isEnded = !isLive && Boolean(exportRoom && transcript.length);
+      if (isEnded) document.body.dataset.ended = "1";
+      else delete document.body.dataset.ended;
       const wrap = $("#wrapSummary");
       if (wrap) {
         wrap.hidden = !isEnded;
@@ -2556,6 +2606,15 @@
           s.classList.remove("open");
           s.querySelector(".stage-select-btn")?.setAttribute("aria-expanded", "false");
         }
+      }
+      if (
+        document.body.dataset.live === "1" &&
+        document.body.dataset.roomCollapsed !== "1" &&
+        !$("#fsModal").classList.contains("open") &&
+        !$("#roomTicketHost").contains(e.target) &&
+        !$("#roomToggleBtn").contains(e.target)
+      ) {
+        setRoomCollapsed(true);
       }
     });
 
@@ -2749,6 +2808,16 @@
     $("#wrapCopyBtn").onclick = () => $("#copyTx").click();
     $("#wrapMdBtn").onclick = () => $("#saveTxMd").click();
     $("#wrapTxtBtn").onclick = () => $("#saveTxTxt").click();
+    $("#dismissWrapBtn").onclick = () => {
+      exportRoom = null;
+      transcript = [];
+      transcriptTimes = [];
+      transcriptSpeakers = [];
+      finals = [];
+      syncStageCanvas();
+      updateTranscriptStat();
+      startGhost();
+    };
     $("#pullbackSlideBtn").onclick = () => {
       const aid = $("#pullbackSlideBtn").dataset.asset;
       if (aid) pullBack(aid);
@@ -3033,7 +3102,26 @@
 
     // Typed captions + inline "wrong -> right" quick-fix right from the floating live dock
     let typedTimer = null;
+    function syncTypedSendBtn() {
+      const btn = $("#typedSendBtn");
+      if (btn) btn.hidden = !room || !$("#typed").value.trim();
+    }
+    function submitTyped() {
+      if (!room) return;
+      clearTimeout(typedTimer);
+      const text = $("#typed").value.trim();
+      $("#typed").value = "";
+      syncTypedSendBtn();
+      if (text && /->|→/.test(text)) {
+        applyQuickFixText(text);
+      } else if (text) {
+        push({ text, final: true, source: "typed" });
+      } else {
+        push({ text: "", final: false, source: "typed" });
+      }
+    }
     $("#typed").addEventListener("input", () => {
+      syncTypedSendBtn();
       if (!room) return;
       const val = $("#typed").value.trim();
       if (/->|→/.test(val)) return; // Don't broadcast raw "wrong -> right" syntax as interim
@@ -3043,16 +3131,11 @@
     $("#typed").addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || !room) return;
       e.preventDefault();
-      clearTimeout(typedTimer);
-      const text = $("#typed").value.trim();
-      $("#typed").value = "";
-      if (text && /->|→/.test(text)) {
-        applyQuickFixText(text);
-      } else if (text) {
-        push({ text, final: true, source: "typed" });
-      } else {
-        push({ text: "", final: false, source: "typed" });
-      }
+      submitTyped();
+    });
+    $("#typedSendBtn").addEventListener("click", () => {
+      submitTyped();
+      $("#typed").focus();
     });
 
     // Live title updates on QR Pass even while typing pre-live
@@ -3251,6 +3334,8 @@
       $("#joinLine").hidden = !p.code;
       $("#joinCode").textContent = p.code || "";
       $("#joinCode").setAttribute("aria-label", `Room code ${(p.code || "").split("").join(" ")}`);
+      $("#frontJoinCode").textContent = p.code || "····";
+      $("#qrCodeFront").hidden = !p.code;
       $("#compactCode").textContent = p.code || "····";
       $("#copyUrlBtn").disabled = false;
       $("#fsQrBtn").disabled = false;
@@ -3313,6 +3398,15 @@
         : "Project this before the talk starts so the whole room can scan in.";
     }
 
+    function updateReaderCount(total) {
+      if (typeof total !== "number") return;
+      const others = Math.max(0, total - (sseSource && sseSource.readyState === EventSource.OPEN ? 1 : 0));
+      const label = others === 0 ? "Room empty" : `${others} reading`;
+      const short = others === 0 ? "0 reading" : `${others} reading`;
+      $("#qrHint").hidden = others > 0;
+      setRoomCountLabel(label, short);
+    }
+
     // SSE Stream Connection
     let relayOffline = false;
     let pageUnloading = false;
@@ -3320,7 +3414,7 @@
     addEventListener("pagehide", () => { pageUnloading = true; });
     function listenToRoomStream(roomId) {
       if (sseSource) sseSource.close();
-      sseSource = new EventSource(`/api/room/${roomId}/stream`);
+      sseSource = new EventSource(`/api/room/${roomId}/stream?role=host`);
 
       sseSource.addEventListener("open", () => {
         if (relayOffline) {
@@ -3330,8 +3424,10 @@
       });
 
       sseSource.addEventListener("backlog", (e) => {
-        const { lines = [], offset = 0, phone, assets = [], speakers = [], paused: serverPaused = false, links: serverLinks = [] } =
-          JSON.parse(e.data);
+        const {
+          lines = [], offset = 0, phone, listeners, assets = [], speakers = [], paused: serverPaused = false, links: serverLinks = [],
+        } = JSON.parse(e.data);
+        if (typeof listeners === "number") updateReaderCount(listeners);
         for (const a of assets) addTrayImage(a.thumb, a.id);
         if (serverLinks.length && !$("#roomLinks").value.trim()) {
           $("#roomLinks").value = serverLinks.join(", ");
@@ -3356,6 +3452,11 @@
           renderTicker();
         }
         if (phone && !phoneLive) onPhone(true, false);
+      });
+
+      sseSource.addEventListener("listeners", (e) => {
+        const { count } = JSON.parse(e.data);
+        updateReaderCount(count);
       });
 
       sseSource.addEventListener("final", (e) => {
@@ -3424,13 +3525,7 @@
           notice("", 0);
         }
         const j = await r.json().catch(() => ({}));
-        if (typeof j.listeners === "number") {
-          const others = Math.max(0, j.listeners - (sseSource && sseSource.readyState === EventSource.OPEN ? 1 : 0));
-          const label = others === 0 ? "Room empty" : `${others} reading`;
-          const short = others === 0 ? "0 reading" : `${others} reading`;
-          $("#qrHint").hidden = others > 0;
-          setRoomCountLabel(label, short);
-        }
+        if (typeof j.listeners === "number") updateReaderCount(j.listeners);
         return r.ok;
       } catch {
         relayOffline = true;
@@ -3452,10 +3547,141 @@
 
     const FATAL_REC = new Set(["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported", "network"]);
 
+    // Microphone input device selection + desktop VU meter / deaf-browser-STT rescue
+    let selectedMicId = store.get("st-mic-id") || "";
+    const currentMicId = () => ($("#micSelect")?.value || selectedMicId || "").trim();
+    async function refreshMicDevices() {
+      const sel = $("#micSelect");
+      const sec = $("#micDeviceSection");
+      if (!sel || !sec || !navigator.mediaDevices?.enumerateDevices) return;
+      try {
+        const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+        const labeled = devices.filter((d) => d.label);
+        if (labeled.length <= 1) {
+          sec.hidden = true;
+          return;
+        }
+        const prev = selectedMicId;
+        sel.replaceChildren();
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "System default microphone";
+        sel.append(def);
+        for (const d of labeled) {
+          if (d.deviceId === "default") continue;
+          const opt = document.createElement("option");
+          opt.value = d.deviceId;
+          opt.textContent = d.label;
+          sel.append(opt);
+        }
+        if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+        else { sel.value = ""; selectedMicId = ""; }
+        sec.hidden = sel.options.length <= 1;
+      } catch { /* ignore */ }
+    }
+    $("#micSelect")?.addEventListener("change", () => {
+      selectedMicId = $("#micSelect").value;
+      if (selectedMicId) store.set("st-mic-id", selectedMicId);
+      else store.del("st-mic-id");
+      if (localLive && !paused && room && !phoneLive) {
+        stopDesktopMicMonitor();
+        clearTimeout(recRestartTimer);
+        clearTimeout(interimCommitTimer);
+        try { rec?.stop(); } catch {}
+        rec = null;
+        dg?.stop();
+        dg = null;
+        setWarmingUp(true);
+        startLocalRec();
+      }
+    });
+    navigator.mediaDevices?.addEventListener?.("devicechange", refreshMicDevices);
+    refreshMicDevices();
+
+    let micMonitorStop = null;
+    let browserEverProducedResult = false;
+    let browserNoAudioExits = 0;
+    function stopDesktopMicMonitor() {
+      try { micMonitorStop?.(); } catch {}
+      micMonitorStop = null;
+      setVuLevel(0);
+    }
+    function startDesktopMicMonitor() {
+      stopDesktopMicMonitor();
+      if (isCoarse || !navigator.mediaDevices?.getUserMedia) return;
+      let dead = false;
+      let stream = null, ctx = null, timer = null;
+      const teardown = () => {
+        if (dead) return;
+        dead = true;
+        clearInterval(timer);
+        stream?.getTracks().forEach((t) => t.stop());
+        ctx?.close?.().catch(() => {});
+        setVuLevel(0);
+      };
+      micMonitorStop = teardown;
+      const audioConstraint = currentMicId() ? { deviceId: { ideal: currentMicId() } } : true;
+      navigator.mediaDevices.getUserMedia({ audio: audioConstraint }).then((s) => {
+        if (dead || !localLive || paused || activeSpeechMode !== "browser") {
+          s.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        stream = s;
+        refreshMicDevices();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ctx = new AudioCtx();
+        ctx.resume?.().catch(() => {});
+        const src = ctx.createMediaStreamSource(s);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        src.connect(analyser);
+        const buf = new Float32Array(analyser.fftSize);
+        let speechHeardMs = 0;
+        timer = setInterval(() => {
+          if (dead || !localLive || paused || activeSpeechMode !== "browser") { teardown(); return; }
+          analyser.getFloatTimeDomainData(buf);
+          let sumSq = 0;
+          for (let i = 0; i < buf.length; i++) sumSq += buf[i] * buf[i];
+          const rms = Math.sqrt(sumSq / buf.length);
+          setVuLevel(rms);
+          // Wizard of Oz rescue: if real voice is reaching the mic while Web Speech emits nothing,
+          // switch automatically to on-device speech (Moonshine/Whisper) so the presenter is never stuck silent!
+          if (!navigator.webdriver && !browserEverProducedResult) {
+            if (rms >= 0.015) speechHeardMs += 90;
+            else speechHeardMs = Math.max(0, speechHeardMs - 30);
+            if (speechHeardMs >= 2600) {
+              teardown();
+              clearTimeout(recRestartTimer);
+              clearTimeout(interimCommitTimer);
+              const oldRec = rec;
+              rec = null;
+              try { oldRec?.stop(); } catch {}
+              notice("Built-in browser speech wasn't hearing words — switched to on-device speech.", 7500);
+              startOnDevice();
+            }
+          }
+        }, 90);
+      }).catch((err) => {
+        if (dead) return;
+        if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
+          teardown();
+          clearTimeout(recRestartTimer);
+          clearTimeout(interimCommitTimer);
+          const oldRec = rec;
+          rec = null;
+          try { oldRec?.stop(); } catch {}
+          setWarmingUp(false);
+          setPaused(true, false);
+          notice("Microphone blocked. Allow mic access for this site, or pair a phone as lapel mic.", 10000);
+        }
+      });
+    }
+
     async function fallbackFromCloudToFree(reason) {
       dg = null;
       if (!localLive || paused || !room) return;
-      if (Rec && navigator.onLine !== false) {
+      if (Rec && navigator.onLine !== false && !currentMicId()) {
         activeSpeechMode = "browser";
         updateMicLabel(true);
         startBrowserSpeech();
@@ -3470,6 +3696,7 @@
     }
 
     async function startDeepgram() {
+      stopDesktopMicMonitor();
       activeSpeechMode = "deepgram";
       try {
         const started = await StageTypeDeepgram.start({
@@ -3479,7 +3706,8 @@
           lang: $("#lang").value,
           keyterms: keyterms(),
           pass: currentPass(),
-          onReady: () => setWarmingUp(false),
+          deviceId: currentMicId(),
+          onReady: () => { setWarmingUp(false); refreshMicDevices(); },
           onLevel: (rms) => setVuLevel(rms),
           onError: (msg) => fallbackFromCloudToFree(msg),
         });
@@ -3492,6 +3720,7 @@
     }
 
     async function startTurbo() {
+      stopDesktopMicMonitor();
       activeSpeechMode = "turbo";
       try {
         const started = await StageTypeDeepgram.startTurbo({
@@ -3501,7 +3730,8 @@
           lang: $("#lang").value,
           keyterms: keyterms(),
           pass: currentPass(),
-          onReady: () => setWarmingUp(false),
+          deviceId: currentMicId(),
+          onReady: () => { setWarmingUp(false); refreshMicDevices(); },
           onLevel: (rms) => setVuLevel(rms),
           onInterim: (txt) => {
             if (warmingUp) setWarmingUp(false);
@@ -3520,12 +3750,14 @@
     }
 
     async function startOnDevice() {
+      stopDesktopMicMonitor();
       activeSpeechMode = "ondevice";
       const activeTerms = keyterms();
       try {
         const started = await StageTypeDeepgram.startOnDevice({
           lang: $("#lang").value,
-          onReady: () => setWarmingUp(false),
+          deviceId: currentMicId(),
+          onReady: () => { setWarmingUp(false); refreshMicDevices(); },
           onLevel: (rms) => setVuLevel(rms),
           onStatus: (st) => {
             if (st && !phoneLive) $("#micSource").textContent = st;
@@ -3575,14 +3807,19 @@
     function startBrowserSpeech() {
       activeSpeechMode = "browser";
       clearTimeout(interimCommitTimer);
-      rec = new Rec();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = $("#lang").value;
+      const instance = new Rec();
+      rec = instance;
+      instance.continuous = true;
+      instance.interimResults = true;
+      instance.lang = $("#lang").value;
 
+      // Scoped strictly to THIS recogniser so rec.onend NEVER steals or duplicates typed/phone interim!
       const committedByIdx = new Map();
+      let browserInterim = "";
       let lastInterimIdx = -1;
       let lastInterimTotalWords = 0;
+      let gotAudioStart = false;
+      const startedAtMs = Date.now();
 
       const commitBrowserFinal = (rawText, addPeriod = false) => {
         const activeTerms = keyterms();
@@ -3602,11 +3839,20 @@
         });
       };
 
-      rec.onstart = () => {
+      instance.onstart = () => {
+        if (rec !== instance) return;
         setWarmingUp(false);
       };
+      instance.onaudiostart = () => {
+        gotAudioStart = true;
+        browserNoAudioExits = 0;
+      };
 
-      rec.onresult = (e) => {
+      instance.onresult = (e) => {
+        if (rec !== instance) return;
+        browserEverProducedResult = true;
+        gotAudioStart = true;
+        browserNoAudioExits = 0;
         if (warmingUp) setWarmingUp(false);
         lastWordTime = Date.now();
         clearTimeout(interimCommitTimer);
@@ -3641,16 +3887,18 @@
           }
         }
 
-        interim = applyRoomWords(freshInterim.trim(), activeTerms);
+        browserInterim = applyRoomWords(freshInterim.trim(), activeTerms);
+        interim = browserInterim;
         renderTicker();
-        if (interim) {
+        if (browserInterim) {
           pushInterim();
           interimCommitTimer = setTimeout(() => {
-            if (!localLive || paused || !interim) return;
-            const pending = interim;
+            if (!localLive || paused || rec !== instance || !browserInterim) return;
+            const pending = browserInterim;
             if (lastInterimIdx >= 0 && lastInterimTotalWords > 0) {
               committedByIdx.set(lastInterimIdx, lastInterimTotalWords);
             }
+            browserInterim = "";
             interim = "";
             clearTimeout(interimTimer);
             commitBrowserFinal(pending, true);
@@ -3661,18 +3909,20 @@
         }
       };
 
-      rec.onerror = (e) => {
+      instance.onerror = (e) => {
+        if (rec !== instance) return;
         if (e.error === "no-speech" || e.error === "aborted") return;
-        // Wizard of Oz: if browser speech is blocked offline or in Brave, switch seamlessly to on-device speech!
+        // Wizard of Oz: if browser speech is blocked offline or in Brave/Dia, switch seamlessly to on-device speech!
         if (e.error === "network" || e.error === "service-not-allowed") {
           clearTimeout(recRestartTimer);
           clearTimeout(interimCommitTimer);
-          try { rec?.stop(); } catch {}
           rec = null;
+          try { instance.stop(); } catch {}
           if (localLive && !paused) startOnDevice();
           return;
         }
         if (FATAL_REC.has(e.error)) {
+          stopDesktopMicMonitor();
           setWarmingUp(false);
           setPaused(true, false);
           notice(
@@ -3684,16 +3934,27 @@
         }
       };
 
-      rec.onend = () => {
+      instance.onend = () => {
+        if (rec !== instance) return;
         clearTimeout(recRestartTimer);
         clearTimeout(interimCommitTimer);
-        // Never drop trailing unfinalized words when Chrome ends a continuous session
-        if (localLive && !paused && activeSpeechMode === "browser" && interim) {
-          const trailing = interim;
+        // Never drop trailing unfinalized SPEECH words (and never touch typed/phone interim!)
+        if (localLive && !paused && activeSpeechMode === "browser" && browserInterim) {
+          const trailing = browserInterim;
+          browserInterim = "";
           interim = "";
           clearTimeout(interimTimer);
           commitBrowserFinal(trailing, true);
           renderTicker();
+        }
+        if (!navigator.webdriver && !gotAudioStart && !browserEverProducedResult && (Date.now() - startedAtMs) < 2500) {
+          browserNoAudioExits++;
+          if (browserNoAudioExits >= 2 && localLive && !paused && activeSpeechMode === "browser") {
+            rec = null;
+            notice("Built-in browser speech unavailable here — switched to on-device speech.", 7500);
+            startOnDevice();
+            return;
+          }
         }
         if (localLive && !paused && activeSpeechMode === "browser") {
           recRestartTimer = setTimeout(() => localLive && !paused && startBrowserSpeech(), 150);
@@ -3701,8 +3962,9 @@
       };
 
       try {
-        rec.start();
+        instance.start();
         updateMicLabel(true);
+        if (!micMonitorStop) startDesktopMicMonitor();
       } catch {
         startOnDevice();
       }
@@ -3710,10 +3972,12 @@
 
     function startLocalRec() {
       clearTimeout(recRestartTimer);
+      browserEverProducedResult = false;
+      browserNoAudioExits = 0;
       const pick = resolveAutoEngine();
       if (pick === "deepgram") { startDeepgram(); return; }
       if (pick === "turbo") { startTurbo(); return; }
-      if (pick === "ondevice") { startOnDevice(); return; }
+      if (pick === "ondevice" || currentMicId()) { startOnDevice(); return; }
       startBrowserSpeech();
     }
 
@@ -3770,6 +4034,7 @@
       else delete document.body.dataset.paused;
       if (tellRoom && room && !phoneLive) push({ paused: on });
       if (on) {
+        stopDesktopMicMonitor();
         setWarmingUp(false);
         clearTimeout(recRestartTimer);
         clearTimeout(interimCommitTimer);
@@ -3939,7 +4204,7 @@
       phoneViewPinned = false;
       setTicketFlipped(false);
       setPhoneView("qr", false);
-      setRoomCollapsed(innerWidth <= 860);
+      setRoomCollapsed(true);
       finals = [];
       interim = "";
       paused = false;
@@ -4008,6 +4273,7 @@
       closeFullscreenQR();
       if (activePip) { try { activePip.close(); } catch {} activePip = null; }
       relayOffline = false;
+      stopDesktopMicMonitor();
       rec?.stop();
       dg?.stop();
       dg = null;
@@ -4046,8 +4312,10 @@
       $("#title").disabled = false;
       $("#typed").disabled = true;
       $("#typed").value = "";
+      syncTypedSendBtn();
       $("#screenBtn").disabled = true;
       $("#copyObsBtn").disabled = true;
+      finals = [];
       interim = "";
       setRoomCollapsed(false);
       setTicketFlipped(false);
@@ -4394,6 +4662,11 @@
         for (const m of $$(".menu[open], .past[open]")) {
           m.open = false;
           m.querySelector("summary")?.focus();
+          return;
+        }
+        if (document.body.dataset.live === "1" && document.body.dataset.roomCollapsed !== "1" && !fsOpen) {
+          setRoomCollapsed(true);
+          $("#roomToggleBtn")?.focus();
           return;
         }
         closeFullscreenQR();

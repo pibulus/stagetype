@@ -1261,3 +1261,28 @@ Deno.test({
     }
   },
 });
+
+Deno.test("host SSE stream receives live listener count updates on audience join and leave", async () => {
+  const { id, token } = await mkRoom();
+  const hostRes = await handler(new Request(`${base}/api/room/${id}/stream?role=host`));
+  assertEquals(hostRes.status, 200);
+  const hostReader = hostRes.body!.getReader();
+  const readChunk = async (r: ReadableStreamDefaultReader<Uint8Array>) => new TextDecoder().decode((await r.read()).value);
+
+  const backlog = await readChunk(hostReader);
+  assert(backlog.includes("event: backlog") && backlog.includes('"listeners":1'));
+
+  // Audience joins -> host immediately receives listeners: 2
+  const aud = await openStream(id);
+  await aud.read();
+  const joined = await readChunk(hostReader);
+  assert(joined.includes("event: listeners") && joined.includes('"count":2'), "host got join count: " + joined);
+
+  // Audience leaves -> host immediately receives listeners: 1
+  await aud.reader.cancel();
+  const left = await readChunk(hostReader);
+  assert(left.includes("event: listeners") && left.includes('"count":1'), "host got leave count: " + left);
+
+  await hostReader.cancel();
+  await del(`/api/room/${id}`, token);
+});

@@ -61,6 +61,10 @@ ok((await p.$$eval("#qrGraphic svg", (n) => n.length)) === 1, "QR svg rendered")
 ok(!(await p.$eval("#pauseBtn", (b) => b.hidden)), "pause button visible while live");
 ok(!(await p.isVisible("#startBtn")) && await p.isVisible("#stopBtn"), "start button really hidden while live, end talk shown");
 const roomId = url.split("/").pop();
+// Room Ticket collapses cleanly into the top-right pill when live so the caption stage stays centered!
+ok(await p.evaluate(() => document.body.dataset.roomCollapsed === "1"), "Room Ticket auto-collapses on going live");
+await p.click("#roomToggleBtn");
+ok(await p.evaluate(() => document.body.dataset.roomCollapsed !== "1"), "clicking room pill opens the Room Ticket popover");
 // one clean QR on the front face; secondary room tools (code, copy link, project QR, lapel mic) live on the flipped back face
 ok((await p.getAttribute("#roomTicket", "data-flipped")) === "0", "Room Ticket defaults to clean front QR face");
 await p.click("#ticketFlipBtn");
@@ -80,6 +84,8 @@ ok((await p.textContent("#fsNote")).includes("Project"), "projector card is the 
 await p.keyboard.press("Escape"); ok(await p.$eval("#fsModal", (m) => !m.classList.contains("open")), "escape closes modal");
 await p.click("#ticketFlipBackBtn");
 ok((await p.getAttribute("#roomTicket", "data-flipped")) === "0", "Room Ticket flips cleanly back to front QR face");
+await p.keyboard.press("Escape");
+ok(await p.evaluate(() => document.body.dataset.roomCollapsed === "1"), "Escape collapses live Room Ticket popover");
 ok(await p.evaluate(() => window.__rec()?.started === true), "local recogniser started");
 // Verify live stage toolbar stays strictly single-row at desktop width!
 const rowCheck = await p.evaluate(() => {
@@ -93,6 +99,9 @@ const a = await ctx.newPage(); track(a, "audience");
 await a.goto(`${base}/live/${roomId}`);
 await a.waitForFunction(() => document.querySelector("#state").textContent === "Live");
 ok(true, "audience connected, state Live");
+// Presenter learns live reader count immediately via SSE without needing a POST ping!
+await p.waitForFunction(() => document.querySelector("#compactCount").textContent === "1 reading");
+ok(true, "presenter updates live reader count immediately via SSE: 1 reading");
 
 // Mic page (token in hash; over http on localhost so no https warning)
 const m = await ctx.newPage(); track(m, "mic");
@@ -102,6 +111,8 @@ ok(!(await m.textContent("#err")).includes("https"), "mic page: no https warning
 // Push lines via API as the phone mic would
 const push = (body) => fetch(`${base}/api/room/${roomId}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(body) }).then(r => r.json());
 await push({ text: "typing away", final: false });
+await a.waitForFunction(() => document.querySelector("#waiting")?.hidden === true && document.querySelector("#statsPill").textContent === "2 words");
+ok(true, "audience hides waiting state and counts live interim words immediately");
 await push({ text: "First sentence.", final: true });
 await push({ text: "First sentence.", final: true }); // genuine repeat must not be swallowed
 await push({ text: "Second sentence.", final: true });
@@ -158,6 +169,7 @@ await a.setViewportSize({ width: 430, height: 880 });
 await a.screenshot({ path: `${SHOTS}/audience-end.png` });
 ok((await p.textContent("#liveText")) === "Ended", "presenter shows Ended");
 ok(await p.$eval("#pauseBtn", (b) => b.hidden), "pause hidden after end");
+ok(!(await p.isVisible(".ticker-dock")) && (await p.textContent("#ticker")).trim() === "", "ended wrap screen hides ticker with zero lingering captions");
 
 // Second talk: ticker must be clean
 await p.click("#startBtn");
@@ -305,6 +317,7 @@ await p.click("#startBtn");
 await p.waitForSelector("#stopBtn:not([hidden])");
 const joinCode = await p.textContent("#joinCode");
 ok(/^[A-Z]{4}$/.test(joinCode) && !(await p.$eval("#joinLine", (e) => e.hidden)), "console shows a 4-letter join code: " + joinCode);
+await p.click("#roomToggleBtn");
 await p.click("#ticketFlipBtn");
 await p.click("#fsQrBtn");
 ok((await p.textContent("#fsCodeText")) === joinCode && await p.isVisible("#fsCode"), "fullscreen card shows the code large");
@@ -313,6 +326,7 @@ await p.click("#micBtn");
 ok(await p.$eval("#fsCode", (e) => e.hidden), "the pairing card hides the four-letter code (it carries the write key)");
 await p.keyboard.press("Escape");
 await p.click("#ticketFlipBackBtn");
+await p.keyboard.press("Escape");
 const roomJ = (await p.textContent("#urlDisplay")).split("/").pop();
 // join page: typing the code lands on the reader
 const j = await ctx.newPage(); track(j, "join");
@@ -334,11 +348,14 @@ await j3.goto(`${base}/j/${joinCode}`);
 await j3.waitForURL(`**/live/${roomJ}`);
 ok(true, "/j/CODE redirects to the reader");
 await j3.close();
-// typing box: interim while typing, final on Enter
+// typing box: interim while typing, final on Enter — and rec.onend must NEVER steal or duplicate typed interim!
 await p.click("#typed");
 await p.keyboard.type("Typed by hand");
 await j.waitForFunction(() => document.querySelector("#interim").textContent === "Typed by hand");
 ok(true, "typing shows as interim on the phones");
+await p.evaluate(() => { window.__rec().onend?.(); });
+await new Promise((r) => setTimeout(r, 250));
+ok((await j.$$eval("#feed p.line", (n) => n.length)) === 0, "rec.onend never steals or duplicates typed interim text");
 await p.keyboard.press("Enter");
 await j.waitForFunction(() => [...document.querySelectorAll("#feed p:not(#interim)")].some((x) => x.textContent === "Typed by hand"));
 ok((await p.inputValue("#typed")) === "" && (await j.textContent("#interim")) === "", "Enter sends the line and clears the box and the interim");

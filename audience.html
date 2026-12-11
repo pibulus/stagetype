@@ -95,7 +95,8 @@
     transition: transform .18s var(--spring), background .15s, box-shadow .18s var(--spring);
     -webkit-tap-highlight-color: transparent;
   }
-  button:active, summary:active { transform: translate(1px, 1px) scale(.97); box-shadow: 0.5px 0.5px 0 var(--line); transition-duration: .06s; }
+  button:active:not(:disabled), summary:active { transform: translate(1px, 1px) scale(.97); box-shadow: 0.5px 0.5px 0 var(--line); transition-duration: .06s; }
+  button:disabled { opacity: 0.36; cursor: not-allowed; box-shadow: none; transform: none; }
   button:focus-visible, summary:focus-visible, select:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
     outline: 3px solid var(--ink); outline-offset: 3px;
   }
@@ -103,10 +104,10 @@
 
   #panel { position: relative; }
   #panel[open] > summary { background: var(--pill); color: #1e1714; border-color: #1e1714; }
+  /* Never blur or darken live captions while tuning Aa settings so readers see font/size/theme changes live */
   .panel-scrim {
     position: fixed; inset: 0; z-index: 15;
-    background: rgba(30, 23, 20, 0.28);
-    backdrop-filter: blur(2px);
+    background: transparent;
     pointer-events: none;
   }
   .panel-body {
@@ -148,18 +149,20 @@
   .panel-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .panel-label { width: 100%; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
   #sizeLabel { font-weight: 800; font-size: 14px; min-width: 46px; text-align: center; }
-  .swatches { display: flex; gap: 10px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
   .swatch {
-    width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%;
-    border: 2px solid var(--line); box-shadow: none; padding: 0;
+    height: auto; min-width: 0; min-height: 48px; padding: 6px 4px; border-radius: 14px;
+    border: 2px solid var(--line); box-shadow: none; flex-direction: column; gap: 2px;
+    font: 800 14px/1 var(--swiss);
     transition: transform .2s var(--spring);
   }
-  .swatch:hover { transform: scale(1.08); }
-  .swatch[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 3px; transform: scale(1.06); }
-  .swatch[data-t="cream"]    { background: linear-gradient(135deg, #fbf1e4 50%, #1e1714 50%); }
-  .swatch[data-t="espresso"] { background: linear-gradient(135deg, #1e1714 50%, #fbf1e4 50%); }
-  .swatch[data-t="contrast"] { background: linear-gradient(135deg, #fff0a8 50%, #1e1714 50%); }
-  .swatch[data-t="night"]    { background: linear-gradient(135deg, #1e1714 50%, #fff0a8 50%); }
+  .swatch small { font: 700 10px/1 var(--swiss); letter-spacing: .02em; opacity: .82; }
+  .swatch:hover { transform: translateY(-1px); }
+  .swatch[aria-pressed="true"] { outline: 3px solid var(--pill); outline-offset: 2px; transform: none; }
+  .swatch[data-t="cream"]    { background: #fbf1e4; color: #1e1714; border-color: #1e1714; }
+  .swatch[data-t="espresso"] { background: #1e1714; color: #fbf1e4; border-color: #6b5d54; }
+  .swatch[data-t="contrast"] { background: #fff0a8; color: #1e1714; border-color: #1e1714; }
+  .swatch[data-t="night"]    { background: #1e1714; color: #fff0a8; border-color: #d9c56b; }
   select {
     font: 600 16px var(--swiss); color: var(--ink); background: var(--ground);
     border: 1.5px solid var(--line); border-radius: 999px; height: 44px; padding: 0 14px; width: 100%;
@@ -168,6 +171,7 @@
   .seg button { flex: 1; min-height: 44px; min-width: 0; padding: 0 8px; border: none; box-shadow: none; font-size: 13.5px; background: transparent; }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
   .wide { width: 100%; justify-content: flex-start; box-shadow: none; }
+  .wide.toggle-row { justify-content: space-between; padding: 0 12px 0 15px; }
   .wide[aria-pressed="true"] { background: var(--pill-soft); color: #1e1714; border-color: #1e1714; }
 
   #talkTitle {
@@ -416,10 +420,10 @@
       <div class="panel-row">
         <span class="panel-label">Theme</span>
         <div class="swatches">
-          <button type="button" class="swatch" data-t="cream" aria-label="Cream theme"></button>
-          <button type="button" class="swatch" data-t="espresso" aria-label="Espresso theme"></button>
-          <button type="button" class="swatch" data-t="contrast" aria-label="High contrast theme"></button>
-          <button type="button" class="swatch" data-t="night" aria-label="Night theme"></button>
+          <button type="button" class="swatch" data-t="cream" aria-label="Cream theme">Aa<small>Paper</small></button>
+          <button type="button" class="swatch" data-t="espresso" aria-label="Espresso theme">Aa<small>Ink</small></button>
+          <button type="button" class="swatch" data-t="contrast" aria-label="High contrast theme">Aa<small>Sun</small></button>
+          <button type="button" class="swatch" data-t="night" aria-label="Night theme">Aa<small>Night</small></button>
         </div>
       </div>
       <div class="panel-row">
@@ -517,8 +521,9 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Reader prefs survive between sessions (clamped & allowlisted against corrupted localStorage).
 const themeColor = { cream: "#fbf1e4", espresso: "#1e1714", contrast: "#fff0a8", night: "#1e1714" };
-const rawSize = Number(store.get("stl-size"));
-let size = Number.isFinite(rawSize) ? Math.min(56, Math.max(14, rawSize)) : 22;
+const rawSizeStr = store.get("stl-size");
+const rawSize = rawSizeStr ? Number(rawSizeStr) : NaN;
+let size = Number.isFinite(rawSize) && rawSize > 0 ? Math.min(56, Math.max(14, rawSize)) : 22;
 let theme = store.get("stl-theme") in themeColor ? store.get("stl-theme") : "cream";
 let loose = store.get("stl-loose") === "1";
 let face = ["system", "inter", "atkinson", "fraunces", "mono"].includes(store.get("stl-face")) ? store.get("stl-face") : "system";
@@ -553,7 +558,7 @@ $$(".swatch").forEach((s) => s.onclick = () => { theme = s.dataset.t; store.set(
 $("#loose").onclick = () => { loose = !loose; store.set("stl-loose", loose ? "1" : "0"); applyPrefs(); };
 $("#face").onchange = () => { face = $("#face").value; store.set("stl-face", face); applyPrefs(); };
 $$("#weightSeg button").forEach((b) => b.onclick = () => { weight = b.dataset.v; store.set("stl-weight", weight); applyPrefs(); });
-$$("#flowSeg button").forEach((b) => b.onclick = () => { flow = b.dataset.v; store.set("stl-flow", flow); applyPrefs(); });
+$$("#flowSeg button").forEach((b) => b.onclick = () => { flow = b.dataset.v; store.set("stl-flow", flow); applyPrefs(); syncWaiting(); updateStats(); });
 
 // Close Aa settings popover on outside click, backdrop scrim tap, or × button (without starring a line underneath!).
 const panelEl = $("#panel");
@@ -690,10 +695,25 @@ function applyRoom(info) {
   }
 }
 
+function syncWaiting() {
+  const w = $("#waiting");
+  if (!w) return;
+  const liveVisible = flow !== "settled" && Boolean(interimEl.textContent.trim());
+  const hasContent = linesArr.length > 0 || seenAssets.size > 0 || liveVisible;
+  w.hidden = hasContent;
+}
+
 function updateStats() {
-  const words = linesArr.reduce((acc, line) => acc + line.split(/\s+/).filter(Boolean).length, 0);
-  totalWords = words;
-  $("#statsPill").textContent = `${words} word${words === 1 ? "" : "s"}`;
+  const settled = linesArr.reduce((acc, line) => acc + line.split(/\s+/).filter(Boolean).length, 0);
+  const liveText = flow === "settled" ? "" : interimEl.textContent.trim();
+  const liveWords = liveText ? liveText.split(/\s+/).filter(Boolean).length : 0;
+  totalWords = settled;
+  const shown = settled + liveWords;
+  $("#statsPill").textContent = `${shown} word${shown === 1 ? "" : "s"}`;
+  const panelCopy = $("#panel .copy-btn");
+  const printBtn = $("#printBtn");
+  if (panelCopy) panelCopy.disabled = shown === 0;
+  if (printBtn) printBtn.disabled = settled === 0;
 }
 
 const allLinks = () => extractLinks(linesArr, pinnedLinks);
@@ -1073,6 +1093,7 @@ if (saved && Array.isArray(saved.lines) && saved.lines.length) {
   seen = saved.seen || saved.lines.length;
   setState("saved", "Saved on this phone");
 }
+updateStats();
 
 const demoSig = new URLSearchParams(location.search).get("s");
 function connectStream() {
@@ -1119,11 +1140,14 @@ function connectStream() {
   es.addEventListener("final", (e) => {
     const { text, speaker = "" } = JSON.parse(e.data);
     if ($("#bar").dataset.state === "paused") setState("live", "Live");
+    interimEl.textContent = "";
     if (text) {
       addLine(text, true, speaker);
       seen++;
+    } else {
+      updateStats();
+      syncWaiting();
     }
-    interimEl.textContent = "";
     follow();
   });
 
@@ -1155,6 +1179,8 @@ function connectStream() {
 
   es.addEventListener("interim", (e) => {
     interimEl.textContent = JSON.parse(e.data).text || "";
+    syncWaiting();
+    updateStats();
     follow();
   });
 
