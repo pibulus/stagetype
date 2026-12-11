@@ -33,7 +33,7 @@ Compose UI strictly from these four physical tiers (crisp warm hardware, never t
 
 ## 3. Strict 2-Layer Theme Architecture
 
-- **Console Faceplate (`data-vibe` / `--vibe-*` & chassis tokens):** Skins the **presenter's hardware chassis**—visibly tinting the outer desk mat, anodized faceplate (`Peach Sunset`, `Stage Lights`, `Warm Paper`, `Night Ink`), header bar, ink warmth, and primary switch accent. `Night Ink` provides a low-glare dark backstage lectern console.
+- **Console Faceplate (`data-vibe` / `--vibe-*` & chassis tokens):** Skins the **presenter's hardware chassis** with two crisp themes—`Night Ink` (low-glare dark backstage lectern) and `Peach Sunset` (sunlit cream-to-peach)—honoring system `prefers-color-scheme` on first visit (defaulting to `Night Ink` when dark/unspecified) with a 1-click corner toggle.
 - **Stage Projection Style (`#ticker[data-style]`):** Controls **only** the caption screen inside `.monitor-well` (and exported `/ticker/:id` / PiP windows). Pairs screen ground, text contrast, and active highlight (`Ink`, `Paper`, `Brut`, `Serif`), with custom accent overrides tucked inside `More`.
 
 ---

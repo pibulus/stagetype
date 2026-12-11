@@ -73,6 +73,14 @@
     <script src="/vendor/qrcode.js"></script>
     <script src="/shared.js"></script>
     <script src="/deepgram.js"></script>
+    <script>
+      try {
+        const s = localStorage.getItem("st-vibe");
+        document.documentElement.dataset.vibe = s === "night" || s === "peach"
+          ? s
+          : (s ? "peach" : (matchMedia("(prefers-color-scheme: light)").matches ? "peach" : "night"));
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/vendor/fonts.css">
     <style>
     :root {
@@ -115,52 +123,8 @@
       --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
       --spring: cubic-bezier(0.22, 0.9, 0.34, 1.18);
     }
-    :root[data-vibe="stage"] {
-      /* Vibe 2: Stage Lights — sunlit celadon mint breeze */
-      --bg-top: #f8fffc;
-      --bg-mid: #e9f9f2;
-      --bg-bot: #d5f2e7;
-      --glow-a: rgba(45, 212, 191, 0.22);
-      --glow-b: rgba(255, 224, 152, 0.22);
-      --surface: #fcfffe;
-      --surface-soft: #eef9f4;
-      --pill-bg: rgba(252, 255, 254, 0.86);
-      --ink: #132620;
-      --quiet: #46645b;
-      --seam: rgba(19, 38, 32, 0.12);
-      --seam-strong: rgba(19, 38, 32, 0.24);
-      --key-bg: #fcfffe;
-      --key-hover: #eaf8f2;
-      --key-border: #132620;
-      --key-shadow: #132620;
-      --vibe-accent: #14b8a6;
-      --hl-bg: rgba(45, 212, 191, 0.32);
-      --card-glow: 0 22px 52px -14px rgba(19, 38, 32, 0.11), 0 8px 24px -6px rgba(45, 212, 191, 0.15);
-    }
-    :root[data-vibe="paper"] {
-      /* Vibe 3: Warm Paper — Flexoki / Dieter Rams warm parchment */
-      --bg-top: #fffef7;
-      --bg-mid: #f7efe2;
-      --bg-bot: #ede0cc;
-      --glow-a: rgba(255, 206, 152, 0.24);
-      --glow-b: rgba(214, 180, 146, 0.24);
-      --surface: #fffdf9;
-      --surface-soft: #f5ecde;
-      --pill-bg: rgba(255, 253, 249, 0.86);
-      --ink: #231c16;
-      --quiet: #635447;
-      --seam: rgba(35, 28, 22, 0.13);
-      --seam-strong: rgba(35, 28, 22, 0.26);
-      --key-bg: #fffdf9;
-      --key-hover: #f5ebdd;
-      --key-border: #231c16;
-      --key-shadow: #231c16;
-      --vibe-accent: #ff7a3d;
-      --hl-bg: rgba(255, 199, 77, 0.44);
-      --card-glow: 0 22px 52px -14px rgba(35, 28, 22, 0.12), 0 6px 20px rgba(255, 160, 96, 0.10);
-    }
     :root[data-vibe="night"] {
-      /* Vibe 4: Night Ink — airy twilight backstage lectern, calm contrast without heaviness */
+      /* Night Ink — airy twilight backstage lectern, calm contrast without heaviness */
       --bg-top: #262228;
       --bg-mid: #1f1c21;
       --bg-bot: #19161b;
@@ -2247,29 +2211,34 @@
       }
     }
 
-    // Console Faceplate Switcher (4 curated hardware themes)
+    // Console Faceplate Switcher (2 crisp themes: Night Ink + Peach Sunset, honoring system color scheme by default)
     const VIBES = {
-      peach: { name: "Peach Sunset", accent: "#ff6b4a", themeColor: "#ffe6d4" },
-      stage: { name: "Stage Lights", accent: "#14b8a6", themeColor: "#daf2e9" },
-      paper: { name: "Warm Paper", accent: "#ff7a3d", themeColor: "#eee1ce" },
       night: { name: "Night Ink", accent: "#ffc74d", themeColor: "#1f1c21" },
+      peach: { name: "Peach Sunset", accent: "#ff6b4a", themeColor: "#ffe6d4" },
     };
-    const VIBE_KEYS = Object.keys(VIBES);
-    let currentVibe = store.get("st-vibe") || "peach";
-    function applyVibe(k) {
-      currentVibe = k in VIBES ? k : "peach";
+    const lightSchemeQuery = matchMedia("(prefers-color-scheme: light)");
+    const savedVibe = store.get("st-vibe");
+    let currentVibe = savedVibe === "night" || savedVibe === "peach"
+      ? savedVibe
+      : (savedVibe ? "peach" : (lightSchemeQuery.matches ? "peach" : "night"));
+    function applyVibe(k, persistChoice = false) {
+      currentVibe = k in VIBES ? k : "night";
       const v = VIBES[currentVibe];
       document.documentElement.dataset.vibe = currentVibe;
       document.documentElement.style.setProperty("--vibe-accent", v.accent);
       const tc = $('meta[name="theme-color"]');
       if (tc) tc.content = v.themeColor;
-      store.set("st-vibe", currentVibe);
+      if (persistChoice) store.set("st-vibe", currentVibe);
       $("#vibeLabel").textContent = v.name;
+      $("#vibePill").title = currentVibe === "night" ? "Switch to Peach Sunset" : "Switch to Night Ink";
     }
     $("#vibePill").addEventListener("click", () => {
-      applyVibe(VIBE_KEYS[(VIBE_KEYS.indexOf(currentVibe) + 1) % VIBE_KEYS.length]);
+      applyVibe(currentVibe === "night" ? "peach" : "night", true);
     });
-    applyVibe(currentVibe);
+    lightSchemeQuery.addEventListener?.("change", (ev) => {
+      if (!store.get("st-vibe")) applyVibe(ev.matches ? "peach" : "night", false);
+    });
+    applyVibe(currentVibe, false);
 
     const parsedRoomLinks = () =>
       extractLinks([], $("#roomLinks").value.split(/(?:[\s]+|,\s+)/).filter(Boolean));

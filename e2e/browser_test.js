@@ -261,9 +261,12 @@ ok(faceAfter !== faceBefore && (await p.getAttribute(".face-wrap .stage-select-b
 await p.keyboard.press("Escape");
 ok((await p.getAttribute(".face-wrap .stage-select-btn", "aria-expanded")) === "false" && await p.evaluate(() => document.activeElement?.classList.contains("stage-select-btn")), ".stage-select Escape closes menu and restores focus");
 await p.click("#closeOptionsBtn");
+const vibeBefore = await p.evaluate(() => document.documentElement.dataset.vibe);
 await p.click("#vibePill");
-ok((await p.evaluate(() => document.documentElement.dataset.vibe)) === "stage", "vibe pill cycles page atmosphere");
-await p.click("#vibePill"); await p.click("#vibePill"); await p.click("#vibePill");
+const vibeAfter = await p.evaluate(() => document.documentElement.dataset.vibe);
+ok(vibeAfter !== vibeBefore && (vibeAfter === "night" || vibeAfter === "peach"), "vibe pill flips cleanly between Night Ink and Peach Sunset");
+await p.click("#vibePill");
+ok((await p.evaluate(() => document.documentElement.dataset.vibe)) === vibeBefore, "second click returns cleanly to original theme");
 // elastic floating live #ticker geometry check across lines (zero vertical layout shift!)
 const geomBefore = await p.evaluate(() => ({ frameH: document.querySelector(".ticker-frame").getBoundingClientRect().height, h: document.querySelector("#ticker").getBoundingClientRect().height, barTop: document.querySelector(".typed-bar").getBoundingClientRect().top }));
 await push2({ text: "Long jumbo line one that wraps inside the fixed monitor box without shifting controls below.", final: true });
