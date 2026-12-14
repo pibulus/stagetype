@@ -726,9 +726,11 @@ Deno.test("security & ops: headers, healthz, version, HEAD 404, cross-site guard
   const home = await handler(new Request(`${base}/`));
   assertEquals(home.headers.get("x-frame-options"), "DENY");
   assert(home.headers.get("content-security-policy")?.includes("frame-ancestors 'none'"));
+  assert(home.headers.get("content-security-policy")?.includes("worker-src 'self' blob: https://cdn.jsdelivr.net;"));
   const ticker = await handler(new Request(`${base}/ticker/abc123`));
   assertEquals(ticker.headers.get("x-frame-options"), null);
   assert(ticker.headers.get("content-security-policy")?.includes("frame-ancestors *"));
+  assert(ticker.headers.get("content-security-policy")?.includes("worker-src 'self' blob:;"));
   assertEquals((await handler(new Request(`${base}/vendor/fonts/nope.woff2`, { method: "HEAD" }))).status, 404);
   assertEquals((await handler(new Request(`${base}/healthz`))).status, 200);
   assertEquals((await handler(new Request(`${base}/healthz`))).headers.get("x-robots-tag"), "noindex, nofollow");

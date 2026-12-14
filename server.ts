@@ -1857,7 +1857,7 @@ async function file(name: string, isHead = false, type = "text/html; charset=utf
       : "";
     headers["content-security-policy"] =
       `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:${beaconHost}${mlScripts}; style-src 'self' 'unsafe-inline'; ` +
-      `img-src 'self' data: blob:; connect-src 'self' ws: wss:${beaconHost}${mlConnect}; font-src 'self'; worker-src 'self' blob:; ` +
+      `img-src 'self' data: blob:; connect-src 'self' ws: wss:${beaconHost}${mlConnect}; font-src 'self'; worker-src 'self' blob:${mlScripts}; ` +
       `base-uri 'none'; form-action 'self'; frame-ancestors ${opts.embeddable ? "*" : "'none'"}`;
     if (!opts.embeddable) headers["x-frame-options"] = "DENY";
     headers["permissions-policy"] = opts.allowMic
