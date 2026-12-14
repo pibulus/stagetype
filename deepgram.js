@@ -77,9 +77,13 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
       try { ctx = new AudioCtx({ sampleRate: 16000 }); } catch { ctx = new AudioCtx(); }
       await ctx.resume();
       const modUrl = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
-      try { await ctx.audioWorklet.addModule(modUrl); } finally { URL.revokeObjectURL(modUrl); }
-      srcNode = ctx.createMediaStreamSource(stream);
-      node = new AudioWorkletNode(ctx, "pcm16-downsampler", { processorOptions: { targetRate: 16000 } });
+      try {
+        await ctx.audioWorklet.addModule(modUrl);
+        srcNode = ctx.createMediaStreamSource(stream);
+        node = new AudioWorkletNode(ctx, "pcm16-downsampler", { processorOptions: { targetRate: 16000 } });
+      } finally {
+        URL.revokeObjectURL(modUrl);
+      }
       mute = ctx.createGain();
       mute.gain.value = 0;
       srcNode.connect(node);
@@ -426,7 +430,7 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     return sharedWorker;
   }
 
-  function callWorker(payload, onProgress, timeoutMs = payload.type === "load" ? 90_000 : 25_000) {
+  function callWorker(payload, onProgress, timeoutMs = payload.type === "load" ? 240_000 : 25_000) {
     const w = getSttWorker();
     const id = ++workerReqId;
     return new Promise((resolve, reject) => {

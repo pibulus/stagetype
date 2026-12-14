@@ -1374,6 +1374,7 @@ Sitemap: ${origin}/sitemap.xml
 
   // Presenter pushes a chunk (or keepalive, pause state, or take-home links)
   if (room && !m![2] && req.method === "POST") {
+    if (req.headers.get("sec-fetch-site") === "cross-site") return json({ error: "cross-site refused" }, 403);
     if (!tokenOk(req.headers.get("authorization"), room.token)) return json({ error: "nope" }, 403);
     const now = Date.now();
     if (info) {
@@ -1416,6 +1417,7 @@ Sitemap: ${origin}/sitemap.xml
 
   // Presenter ends the talk
   if (room && !m![2] && req.method === "DELETE") {
+    if (req.headers.get("sec-fetch-site") === "cross-site") return json({ error: "cross-site refused" }, 403);
     if (!tokenOk(req.headers.get("authorization"), room.token)) return json({ error: "nope" }, 403);
     endRoom(m![1], room);
     return json({ ok: true });
@@ -1853,7 +1855,7 @@ async function file(name: string, isHead = false, type = "text/html; charset=utf
     const beaconHost = opts.publicPage ? " https://hits.madebypablo.app" : "";
     const mlScripts = opts.allowMic ? " https://cdn.jsdelivr.net" : "";
     const mlConnect = opts.allowMic
-      ? " https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.cdn.hf.co https://cdn-lfs.huggingface.co https://cas-bridge.xethub.hf.co"
+      ? " https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://cas-bridge.xethub.hf.co"
       : "";
     headers["content-security-policy"] =
       `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:${beaconHost}${mlScripts}; style-src 'self' 'unsafe-inline'; ` +

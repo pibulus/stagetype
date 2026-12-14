@@ -727,6 +727,7 @@ Deno.test("security & ops: headers, healthz, version, HEAD 404, cross-site guard
   assertEquals(home.headers.get("x-frame-options"), "DENY");
   assert(home.headers.get("content-security-policy")?.includes("frame-ancestors 'none'"));
   assert(home.headers.get("content-security-policy")?.includes("worker-src 'self' blob: https://cdn.jsdelivr.net;"));
+  assert(home.headers.get("content-security-policy")?.includes("https://*.huggingface.co"));
   const ticker = await handler(new Request(`${base}/ticker/abc123`));
   assertEquals(ticker.headers.get("x-frame-options"), null);
   assert(ticker.headers.get("content-security-policy")?.includes("frame-ancestors *"));
