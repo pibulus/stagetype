@@ -646,6 +646,75 @@ ok(true, "pause stops the audio link");
 await p.click("#stopBtn");
 await p.screenshot({ path: `${SHOTS}/presenter-trim.png` });
 
+// ---- On-device offline model load state stays honest through download, warmup, ready, and mid-load abort
+const od = await ctx.newPage(); track(od, "presenter-ondevice");
+await od.addInitScript(() => {
+  delete window.SpeechRecognition;
+  delete window.webkitSpeechRecognition;
+});
+await od.goto(base + "/");
+await od.evaluate(() => {
+  window.__odCalls = [];
+  window.StageTypeDeepgram.startOnDevice = (opts) => {
+    const call = { opts, aborted: false, stopped: false };
+    window.__odCalls.push(call);
+    opts.signal?.addEventListener("abort", () => { call.aborted = true; });
+    return new Promise((resolve) => {
+      call.finish = () => {
+        if (call.aborted) { resolve({ stop() {} }); return; }
+        opts.onStatus?.(null);
+        opts.onReady?.();
+        resolve({ stop() { call.stopped = true; } });
+      };
+    });
+  };
+});
+await od.click("#startBtn");
+await od.waitForSelector("#stopBtn:not([hidden])");
+await od.waitForFunction(() => window.__odCalls.length === 1);
+ok(
+  (await od.textContent("#liveText")) === "Loading" &&
+    (await od.textContent("#micSource")) === "Offline model…" &&
+    (await od.textContent("#monitorPrompt")).includes("Loading offline model"),
+  "on-device startup shows honest Loading state in both badge and stage card",
+);
+await od.evaluate(() => window.__odCalls[0].opts.onStatus({ phase: "download", pct: 42 }));
+await new Promise((r) => setTimeout(r, 1400));
+ok(
+  (await od.textContent("#liveText")) === "Loading" &&
+    (await od.textContent("#micSource")) === "Offline model 42%" &&
+    (await od.textContent("#monitorPrompt")).includes("42%") &&
+    !(await od.textContent("#monitorPrompt")).includes("Listening on"),
+  "on-device download stays honest past 1.2s warmup window (never claims Listening prematurely)",
+);
+await od.evaluate(() => window.__odCalls[0].opts.onStatus({ phase: "warmup", pct: 100 }));
+ok(
+  (await od.textContent("#liveText")) === "Warming up" &&
+    (await od.textContent("#micSource")) === "Offline model…" &&
+    (await od.textContent("#monitorPrompt")).includes("Warming up offline model"),
+  "on-device switches from download % to Warming up during ONNX/WebGPU session compile",
+);
+// Mid-load Pause aborts the load signal immediately so the mic worklet does not linger open
+await od.click("#pauseBtn");
+ok(
+  await od.evaluate(() => window.__odCalls[0].aborted === true) &&
+    (await od.textContent("#liveText")) === "Paused" &&
+    (await od.textContent("#monitorPrompt")).includes("Mic paused"),
+  "pausing mid-load aborts the on-device load signal and clears loading copy",
+);
+// Resuming starts a fresh on-device load that completes cleanly into Listening
+await od.click("#pauseBtn");
+await od.waitForFunction(() => window.__odCalls.length === 2);
+await od.evaluate(() => window.__odCalls[1].finish());
+await od.waitForFunction(() => document.querySelector("#liveText").textContent === "Live");
+ok(
+  (await od.textContent("#micSource")) === "Laptop mic · Offline" &&
+    (await od.textContent("#monitorPrompt")) === "Listening on Laptop mic · Offline — speak or type below",
+  "on-device ready hands off cleanly to Live · Laptop mic · Offline",
+);
+await od.click("#stopBtn");
+await od.close();
+
 // ---- Demo: signed noise until the phone scans, then typing lands on it
 const dctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
 const lap = await dctx.newPage(); track(lap, "demo-laptop");

@@ -47,10 +47,56 @@ async function ensurePipeline(modelId, id) {
     transcriber = null;
     loadedModelId = null;
   }
-  const onProgress = (info) => {
-    if (info && typeof info.progress === "number") {
-      self.postMessage({ id, type: "progress", progress: Math.round(info.progress), modelId });
-    }
+  const makeProgress = () => {
+    const onnxFiles = new Map();
+    let lastKey = "";
+    const emit = (phase, progress) => {
+      const key = `${phase}:${progress}`;
+      if (key === lastKey) return;
+      lastKey = key;
+      self.postMessage({ id, type: "progress", phase, progress, modelId });
+    };
+    return (info) => {
+      if (!info || typeof info !== "object") return;
+      const file = typeof info.file === "string" ? info.file : "";
+      const isWeight = /\.onnx(?:_data)?$/i.test(file) || (typeof info.total === "number" && info.total >= 1_000_000);
+      if (isWeight && file) {
+        const prev = onnxFiles.get(file) || { loaded: 0, total: 0, done: false };
+        if (info.status === "initiate" || info.status === "download") {
+          onnxFiles.set(file, prev);
+        } else if (info.status === "progress") {
+          const total = typeof info.total === "number" && info.total > 0 ? info.total : prev.total;
+          const loaded = typeof info.loaded === "number" && info.loaded >= 0
+            ? info.loaded
+            : (total > 0 && typeof info.progress === "number" ? (total * info.progress) / 100 : prev.loaded);
+          onnxFiles.set(file, { loaded, total, done: false });
+        } else if (info.status === "done") {
+          onnxFiles.set(file, {
+            loaded: prev.total || prev.loaded || 1,
+            total: prev.total || prev.loaded || 1,
+            done: true,
+          });
+        }
+      }
+      if (!onnxFiles.size) return;
+      let sumLoaded = 0;
+      let sumTotal = 0;
+      let anyPending = false;
+      for (const f of onnxFiles.values()) {
+        if (!f.done) anyPending = true;
+        if (f.total > 0) {
+          sumLoaded += Math.min(f.loaded, f.total);
+          sumTotal += f.total;
+        }
+      }
+      if (!anyPending) {
+        emit("warmup", 100);
+      } else if (sumTotal > 0) {
+        emit("download", Math.min(99, Math.round((sumLoaded / sumTotal) * 100)));
+      } else if (isWeight && typeof info.progress === "number") {
+        emit("download", Math.min(99, Math.round(info.progress)));
+      }
+    };
   };
   const dtype = { encoder_model: "fp32", decoder_model_merged: "q4" };
   if (await hasWebGPU()) {
@@ -58,18 +104,19 @@ async function ensurePipeline(modelId, id) {
       transcriber = await pipeline("automatic-speech-recognition", modelId, {
         device: "webgpu",
         dtype,
-        progress_callback: onProgress,
+        progress_callback: makeProgress(),
       });
       loadedModelId = modelId;
       return transcriber;
     } catch {
-      // Fall back cleanly to single-thread WASM
+      // Fall back cleanly to single-thread WASM (weights already cached; compiling session)
+      self.postMessage({ id, type: "progress", phase: "warmup", progress: 100, modelId });
     }
   }
   transcriber = await pipeline("automatic-speech-recognition", modelId, {
     device: "wasm",
     dtype,
-    progress_callback: onProgress,
+    progress_callback: makeProgress(),
   });
   loadedModelId = modelId;
   return transcriber;

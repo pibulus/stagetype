@@ -412,11 +412,11 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     if (sharedWorker) return sharedWorker;
     sharedWorker = new Worker("/stt_worker.js", { type: "module" });
     sharedWorker.onmessage = (e) => {
-      const { id, type, text, error, progress } = e.data || {};
+      const { id, type, text, error, progress, phase } = e.data || {};
       const entry = workerPending.get(id);
       if (!entry) return;
       if (type === "progress") {
-        entry.onProgress?.(progress);
+        entry.onProgress?.(progress, phase);
         return;
       }
       clearTimeout(entry.timer);
@@ -444,28 +444,47 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     });
   }
 
-  async function startOnDevice({ lang = "en", deviceId = "", onInterim, onFinal, onError, onReady, onStatus, onLevel }) {
+  async function startOnDevice({ lang = "en", deviceId = "", signal, onInterim, onFinal, onError, onReady, onStatus, onLevel }) {
+    if (signal?.aborted) return { stop() {} };
     const { node, teardown } = await openMicWorklet(deviceId);
-    const shadow = startInterimShadow(lang, onInterim);
+    let shadow = { stop() {} };
     let stopped = false;
     let inferQueue = Promise.resolve();
 
-    try {
-      onStatus?.("Loading on-device model…");
-      await callWorker({ type: "load", lang }, (pct) => {
-        if (!stopped) onStatus?.(`Loading model ${pct}%…`);
-      });
-    } catch (err) {
+    const abortLoad = () => {
+      if (stopped) return;
+      stopped = true;
       shadow.stop();
       teardown();
-      throw err;
-    }
-    if (stopped) {
-      shadow.stop();
-      teardown();
+    };
+    if (signal?.aborted) {
+      abortLoad();
       return { stop() {} };
     }
-    onStatus?.("");
+    signal?.addEventListener?.("abort", abortLoad, { once: true });
+
+    try {
+      onStatus?.({ phase: "load", pct: null, text: "Loading offline model…" });
+      await callWorker({ type: "load", lang }, (pct, phase) => {
+        if (stopped) return;
+        if (phase === "warmup") {
+          onStatus?.({ phase: "warmup", pct: 100, text: "Warming up offline model…" });
+        } else if (typeof pct === "number") {
+          onStatus?.({ phase: "download", pct, text: `Loading offline model ${pct}%…` });
+        }
+      });
+    } catch (err) {
+      signal?.removeEventListener?.("abort", abortLoad);
+      abortLoad();
+      throw err;
+    }
+    signal?.removeEventListener?.("abort", abortLoad);
+    if (stopped || signal?.aborted) {
+      abortLoad();
+      return { stop() {} };
+    }
+    shadow = startInterimShadow(lang, onInterim);
+    onStatus?.(null);
     onReady?.();
 
     const SPEECH_RMS = 0.0055;

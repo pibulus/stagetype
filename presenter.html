@@ -1056,6 +1056,9 @@
     body:not([data-paused="1"]) .vu-meter[data-sim="1"] i:nth-child(5) { animation: vuPulse 1.15s ease-in-out infinite 0.14s; }
     body[data-paused="1"] .vu-meter i { height: 4px !important; background: var(--amber); animation: none !important; }
     .vu-meter[data-warm="1"] i { background: var(--amber); }
+    .ticker-frame[data-light="1"] .vu-meter i { background: #15806f; }
+    .ticker-frame[data-light="1"] .vu-meter[data-warm="1"] i,
+    body[data-paused="1"] .ticker-frame[data-light="1"] .vu-meter i { background: #8a4b00; }
     @keyframes vuPulse { 0%, 100% { height: 4px; opacity: 0.55; } 50% { height: 13px; opacity: 1; } }
     #monitorPrompt { margin: 0; font: 600 14.5px/1.35 var(--swiss); letter-spacing: -0.01em; }
 
@@ -2191,6 +2194,12 @@
     let noticeTimer = null;
     let warmingUp = false;
     let warmTimer = null;
+    let sttStatus = null;
+    let speechAbort = null;
+    function abortSpeechStart() {
+      try { speechAbort?.abort(); } catch {}
+      speechAbort = null;
+    }
     let vuDecayTimer = null;
 
     function setVuLevel(rms = 0) {
@@ -2370,12 +2379,64 @@
     }
     $("#noticeClose").onclick = () => notice("", 0);
 
+    function formatSttStatus(st) {
+      if (!st) return null;
+      if (typeof st === "string") {
+        return { phase: "load", pct: null, badge: "Loading", pill: st, prompt: `${st} — type below anytime` };
+      }
+      if (st.phase === "warmup") {
+        return {
+          phase: "warmup",
+          pct: 100,
+          badge: "Warming up",
+          pill: "Offline model…",
+          prompt: "Warming up offline model — ready in a moment, or type below",
+        };
+      }
+      if (st.phase === "download" && typeof st.pct === "number") {
+        const pct = Math.max(0, Math.min(99, Math.round(st.pct)));
+        return {
+          phase: "download",
+          pct,
+          badge: "Loading",
+          pill: `Offline model ${pct}%`,
+          prompt: `Loading offline model (${pct}%) — type below anytime`,
+        };
+      }
+      return {
+        phase: "load",
+        pct: null,
+        badge: "Loading",
+        pill: "Offline model…",
+        prompt: "Loading offline model — type below anytime",
+      };
+    }
+
+    function setSttStatus(st) {
+      sttStatus = formatSttStatus(st);
+      if (sttStatus) {
+        clearTimeout(warmTimer);
+        warmingUp = true;
+        const vu = $("#vuMeter");
+        if (vu) {
+          vu.dataset.warm = "1";
+          vu.dataset.sim = "1";
+        }
+        if (room && !paused && !phoneLive) $("#liveText").textContent = sttStatus.badge;
+      } else if (room && !paused && !phoneLive && ($("#liveText").textContent === "Loading" || $("#liveText").textContent === "Warming up")) {
+        $("#liveText").textContent = warmingUp ? "Warming up" : "Live";
+      }
+      updateMicLabel(true);
+      syncMonitorOverlay();
+    }
+
     function setWarmingUp(on) {
       warmingUp = on;
       clearTimeout(warmTimer);
       const vu = $("#vuMeter");
+      const stillWarm = on || Boolean(sttStatus);
       if (vu) {
-        if (on) {
+        if (stillWarm) {
           vu.dataset.warm = "1";
           vu.dataset.sim = "1";
         } else {
@@ -2383,15 +2444,18 @@
         }
       }
       if (on) {
-        $("#liveText").textContent = "Warming up";
+        $("#liveText").textContent = sttStatus ? sttStatus.badge : "Warming up";
         warmTimer = setTimeout(() => {
-          if (warmingUp) {
+          if (warmingUp && !sttStatus) {
             setWarmingUp(false);
-            if (room && !paused) $("#liveText").textContent = "Live";
+            if (room && !paused && !phoneLive) $("#liveText").textContent = "Live";
           }
         }, 1200);
-      } else if (room && !paused && $("#liveText").textContent === "Warming up") {
-        $("#liveText").textContent = "Live";
+      } else if (room && !paused && !phoneLive) {
+        if (sttStatus) $("#liveText").textContent = sttStatus.badge;
+        else if ($("#liveText").textContent === "Warming up" || $("#liveText").textContent === "Loading") {
+          $("#liveText").textContent = "Live";
+        }
       }
       syncMonitorOverlay();
     }
@@ -2525,15 +2589,18 @@
       syncStageCanvas();
       renderPhoneMirror();
       $("#monitorEmpty").hidden = !(isLive && isEmpty);
-      if (warmingUp) {
-        $("#monitorPrompt").textContent = "Warming up mic…";
+      if (!room) {
+        if (warmingUp) $("#monitorPrompt").textContent = "Warming up mic…";
         return;
       }
-      if (!room) return;
       if (phoneLive) {
         $("#monitorPrompt").textContent = "Phone lapel mic live — speak into the phone or type below";
       } else if (paused) {
         $("#monitorPrompt").textContent = "Mic paused — press Space or Resume to continue";
+      } else if (sttStatus) {
+        $("#monitorPrompt").textContent = sttStatus.prompt;
+      } else if (warmingUp) {
+        $("#monitorPrompt").textContent = "Warming up mic…";
       } else {
         const mode = localLive ? activeSpeechMode : resolveAutoEngine();
         const src = (mode === "turbo" || mode === "deepgram")
@@ -3587,6 +3654,8 @@
     }
     function stopActiveSpeechForSwitch() {
       speechGen++;
+      abortSpeechStart();
+      setSttStatus(null);
       stopDesktopMicMonitor();
       clearTimeout(recRestartTimer);
       clearTimeout(interimCommitTimer);
@@ -3718,6 +3787,8 @@
     }
 
     async function startDeepgram() {
+      abortSpeechStart();
+      setSttStatus(null);
       const gen = ++speechGen;
       stopDesktopMicMonitor();
       activeSpeechMode = "deepgram";
@@ -3743,6 +3814,8 @@
     }
 
     async function startTurbo() {
+      abortSpeechStart();
+      setSttStatus(null);
       const gen = ++speechGen;
       stopDesktopMicMonitor();
       activeSpeechMode = "turbo";
@@ -3775,24 +3848,34 @@
     }
 
     async function startOnDevice() {
+      abortSpeechStart();
       const gen = ++speechGen;
+      const ac = new AbortController();
+      speechAbort = ac;
       stopDesktopMicMonitor();
       activeSpeechMode = "ondevice";
       const activeTerms = keyterms();
+      setSttStatus({ phase: "load", pct: null, text: "Loading offline model…" });
       try {
         const started = await StageTypeDeepgram.startOnDevice({
           lang: $("#lang").value,
           deviceId: currentMicId(),
-          onReady: () => { if (gen !== speechGen) return; setWarmingUp(false); refreshMicDevices(); },
+          signal: ac.signal,
+          onReady: () => {
+            if (gen !== speechGen) return;
+            lastWordTime = Date.now();
+            setSttStatus(null);
+            setWarmingUp(false);
+            refreshMicDevices();
+          },
           onLevel: (rms) => { if (gen === speechGen) setVuLevel(rms); },
           onStatus: (st) => {
             if (gen !== speechGen) return;
-            if (st && !phoneLive) $("#micSource").textContent = st;
-            else updateMicLabel(true);
+            setSttStatus(st);
           },
           onInterim: (txt) => {
             if (gen !== speechGen) return;
-            if (warmingUp) setWarmingUp(false);
+            if (warmingUp && !sttStatus) setWarmingUp(false);
             interim = applyRoomWords(txt, activeTerms);
             renderTicker();
             if (interim) pushInterim();
@@ -3817,16 +3900,20 @@
           onError: (msg) => {
             if (gen !== speechGen) return;
             dg = null;
+            setSttStatus(null);
             setWarmingUp(false);
             notice(`Microphone speech stopped: ${msg}. Pair the phone lapel mic or type below.`, 9000);
             setPaused(true, false);
           },
         });
+        if (speechAbort === ac) speechAbort = null;
         if (gen !== speechGen || !localLive || paused || !room) { started.stop(); return; }
         dg = started;
         updateMicLabel(true);
       } catch (err) {
+        if (speechAbort === ac) speechAbort = null;
         if (gen !== speechGen) return;
+        setSttStatus(null);
         setWarmingUp(false);
         notice(`Couldn't start local speech (${err.message}). Allow microphone access or pair the phone lapel mic.`, 9000);
         setPaused(true, false);
@@ -4060,6 +4147,10 @@
         label.textContent = "Laptop mic paused";
         return;
       }
+      if (sttStatus) {
+        label.textContent = sttStatus.pill;
+        return;
+      }
       const mode = localLive ? activeSpeechMode : resolveAutoEngine();
       label.textContent = (mode === "turbo" || mode === "deepgram")
         ? "Laptop mic · Studio"
@@ -4078,6 +4169,8 @@
       if (tellRoom && room && !phoneLive) push({ paused: on });
       if (on) {
         speechGen++;
+        abortSpeechStart();
+        setSttStatus(null);
         stopDesktopMicMonitor();
         setWarmingUp(false);
         clearTimeout(recRestartTimer);
@@ -4296,7 +4389,7 @@
 
       clearInterval(silenceInterval);
       silenceInterval = setInterval(() => {
-        if (!localLive || paused || phoneLive) return;
+        if (!localLive || paused || phoneLive || warmingUp || sttStatus) return;
         const quietSeconds = Math.round((Date.now() - lastWordTime) / 1000);
         $("#liveText").textContent = quietSeconds > 25 ? "Mic quiet" : "Live";
       }, 3000);
@@ -4304,10 +4397,12 @@
 
     function handleTalkEnded(callServer = true) {
       speechGen++;
+      abortSpeechStart();
       localLive = false;
       paused = false;
       phoneLive = false;
       pausedByPhone = false;
+      setSttStatus(null);
       setWarmingUp(false);
       delete document.body.dataset.paused;
       clearTimeout(recRestartTimer);
