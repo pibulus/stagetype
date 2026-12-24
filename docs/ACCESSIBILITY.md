@@ -4,20 +4,20 @@ StageType exists so the people at the back, the people who can't hear the speake
 
 | Surface & theme | Primary caption text | Earlier lines | Secondary UI / muted |
 | :--- | :--- | :--- | :--- |
-| Reader · Cream (`#1e1714` on `#fbf1e4`) | 15.8:1 (AAA) | 10.6:1 (AAA) | 7.9:1 (AAA) |
-| Reader · Espresso (`#fbf1e4` on `#1e1714`) | 15.8:1 (AAA) | 10.6:1 (AAA) | 7.9:1 (AAA) |
-| Reader · High contrast (`#1e1714` on `#fff0a8`) | 15.4:1 (AAA) | 10.3:1 (AAA) | 7.7:1 (AAA) |
-| Reader · Night (`#fff0a8` on `#1e1714`) | 15.4:1 (AAA) | 10.3:1 (AAA) | 7.7:1 (AAA) |
-| Stage & Standalone ticker · Ink (`#fffdf5` on `#1e1714`) | 17.5:1 (AAA) | 7.2:1 (AAA) | — |
-| Stage & Standalone ticker · Paper (`#1e1714` on `#fbf1e4`) | 15.8:1 (AAA) | 9.6:1 (AAA, 78% opacity) | — |
-| Stage & Standalone ticker · Yellow Brut (`#1e1714` on `#ffc74d`) | 11.4:1 (AAA) | 7.0:1 (AAA, 78% opacity) | — |
-| Stage & Standalone ticker · Hemingway (`#2c221e` on `#f7ecdc`) | 13.5:1 (AAA) | 8.4:1 (AAA, 78% opacity) | Interim `#724c27` ≥ 5.5:1 (AA) |
+| Reader · Cream (`#1e1714` on `#fbf1e4`) | 15.8:1 (AAA) | 9.3:1 (AAA, 82% opacity) | 6.2:1 (AA, 70% ink) |
+| Reader · Espresso (`#fbf1e4` on `#1e1714`) | 15.8:1 (AAA) | 9.3:1 (AAA, 82% opacity) | 6.2:1 (AA, 70% ink) |
+| Reader · High contrast (`#1e1714` on `#fff0a8`) | 15.4:1 (AAA) | 9.2:1 (AAA, 82% opacity) | 6.1:1 (AA, 70% ink) |
+| Reader · Night (`#fff0a8` on `#1e1714`) | 15.4:1 (AAA) | 9.2:1 (AAA, 82% opacity) | 6.1:1 (AA, 70% ink) |
+| Stage & Standalone ticker · Ink (`#fffdf5` on `#1e1714`) | 17.5:1 (AAA) | 7.4–7.7:1 (AAA, 64–66% opacity) | — |
+| Stage & Standalone ticker · Paper (`#1e1714` on `#fffdf7`) | 17.5:1 (AAA) | 8.8–9.4:1 (AAA, 80–82% opacity) | — |
+| Stage & Standalone ticker · Yellow Brut (`#1e1714` on `#f6c445`) | 10.9:1 (AAA) | 7.0–7.2:1 (AAA, 80–82% opacity) | — |
+| Stage & Standalone ticker · Hemingway (`#2c221e` on `#f7ecdc`) | 13.7:1 (AAA) | 7.1–7.5:1 (AAA, 80–82% opacity) | Interim `#724c27` ≥ 5.5:1 (AA) |
 | Lapel Mic (`#fbf1e4` on `#1e1714`) | 15.8:1 (AAA) | — | 8.3:1 (`rgba(251,241,228,.72)`) |
 
 Beyond colour:
-- **Screen-reader live announcements:** Dedicated polite announcers on the reader, standalone ticker, and demo announce finalized sentences only (never spamming interim keystrokes or flooding late-joiner backlogs). The lapel mic echo intentionally omits `aria-live` so VoiceOver never feeds back into the microphone.
-- **Keyboard & focus management:** High-contrast `var(--ink)` focus rings (`≥ 3:1` across every theme and vibe); `role="dialog" aria-modal="true"` with focus trapping & focus restoration on fullscreen QR and shared-image lightbox modals; keyboard line starring (`Enter`/`Space`), keyboard kept-quote reordering (`↑`/`↓`), and global shortcuts that never hijack focused buttons or modals.
-- **Reading comfort & RTL:** 14–56 px text scale, loose dyslexic spacing mode, `lang` broadcast + `dir="auto"` with logical inline-start borders for RTL languages (such as Arabic), Screen Wake Lock while live, `prefers-reduced-motion` honoured in CSS and JS, and clean `.md` / print-PDF exports.
+- **Screen-reader live announcements:** Alternating dual polite announcers on the reader, standalone ticker, and demo announce finalized sentences only — including consecutive repeated lines — without spamming interim keystrokes or flooding late-joiner backlogs. The lapel mic echo intentionally omits `aria-live` so VoiceOver never feeds back into the microphone.
+- **Keyboard & focus management:** High-contrast focus rings (`#b81d79` ≥ 5:1 on Peach Sunset, `#ffc74d` 11.4:1 on Night Ink, `var(--ink)` on Reader/Join); `role="dialog" aria-modal="true"` with `inert` background locking, focus trapping, and focus restoration across all modals and lightboxes; separate non-nested sibling Keep buttons beside caption links; keyboard kept-quote reordering (`↑`/`↓`) with focus preservation; and global shortcuts that never hijack focused buttons or modals.
+- **Reading comfort, High Contrast & RTL:** 14–56 px text scale, loose dyslexic spacing mode (with Arabic/Persian/Urdu cursive letter-joining preserved), `lang` broadcast + `dir="rtl"`/`auto` with BiDi isolation (`unicode-bidi: isolate`) and logical inline-start borders, `@media (prefers-contrast: more)` and `@media (forced-colors: active)` across all surfaces, Screen Wake Lock while live, `prefers-reduced-motion` honoured in CSS and JS, and clean `.md` / print-PDF exports.
 
 ## Typography, curated
 

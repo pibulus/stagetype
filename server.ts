@@ -826,8 +826,19 @@ export async function handler(req: Request, info?: Deno.ServeHandlerInfo): Promi
     return json({ commit: VERSION }, 200, { "x-robots-tag": "noindex, nofollow" });
   }
   const canonicalProto = isHttps || (behindProxy && !isLocalHost) ? "https" : url.protocol.replace(":", "");
+  const publicOrigin = env("PUBLIC_APP_URL").replace(/\/+$/, "") || `${canonicalProto}://${url.host}`;
+  if (get && path.length > 1 && path.endsWith("/") && !path.startsWith("/api/") && path !== "/live/") {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: `${path.slice(0, -1)}${url.search}`,
+        "cache-control": "public, max-age=3600",
+        ...edgeSecHeaders,
+      },
+    });
+  }
   if (get && path === "/robots.txt") {
-    const origin = `${canonicalProto}://${url.host}`;
+    const origin = publicOrigin;
     const body = `# Content Signals (https://contentsignals.org)
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
@@ -857,7 +868,7 @@ Sitemap: ${origin}/sitemap.xml
     });
   }
   if (get && path === "/sitemap.xml") {
-    const origin = `${canonicalProto}://${url.host}`;
+    const origin = publicOrigin;
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       SITEMAP_PAGES.map((p) => `  <url><loc>${origin}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`).join(
         "\n",
@@ -1013,9 +1024,24 @@ Sitemap: ${origin}/sitemap.xml
       cdnCacheControl: "no-store",
     });
   }
-  if (get && path === "/shared.js") return file("shared.js", head, "text/javascript; charset=utf-8", false);
-  if (get && path === "/deepgram.js") return file("deepgram.js", head, "text/javascript; charset=utf-8", false);
-  if (get && path === "/stt_worker.js") return file("stt_worker.js", head, "text/javascript; charset=utf-8", false);
+  if (get && path === "/shared.js") {
+    return file("shared.js", head, "text/javascript; charset=utf-8", false, {
+      cacheControl: "no-cache, must-revalidate",
+      cdnCacheControl: "no-store",
+    });
+  }
+  if (get && path === "/deepgram.js") {
+    return file("deepgram.js", head, "text/javascript; charset=utf-8", false, {
+      cacheControl: "no-cache, must-revalidate",
+      cdnCacheControl: "no-store",
+    });
+  }
+  if (get && path === "/stt_worker.js") {
+    return file("stt_worker.js", head, "text/javascript; charset=utf-8", false, {
+      cacheControl: "no-cache, must-revalidate",
+      cdnCacheControl: "no-store",
+    });
+  }
 
   // Only answer the LAN address to a browser on this machine; nobody else needs the internal IP.
   if (get && path === "/api/info") {
@@ -1671,6 +1697,8 @@ Sitemap: ${origin}/sitemap.xml
     }
     a.btn:hover { transform: translateY(-2px); }
     a.btn:focus-visible { outline: 3px solid #c2410c; outline-offset: 3px; }
+    @media (prefers-contrast: more) { p { color: #1e1714; } }
+    @media (forced-colors: active) { main, a.btn { border: 2px solid ButtonText; } a.btn:focus-visible, .skip-link:focus { outline: 3px solid Highlight; outline-offset: 2px; } }
     @media (prefers-reduced-motion: reduce) { a.btn { transition: none; } a.btn:hover { transform: none; } }
   </style>
 </head>
@@ -1698,7 +1726,15 @@ Sitemap: ${origin}/sitemap.xml
     });
   }
 
-  return new Response("not here", { status: 404 });
+  return new Response(head ? null : "not here", {
+    status: 404,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+      ...edgeSecHeaders,
+    },
+  });
 }
 
 // Names the talk keeps saying: the presenter's own, the project, the jargon. Nova-3 takes these as

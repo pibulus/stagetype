@@ -1521,3 +1521,34 @@ Deno.test({
     }
   },
 });
+
+Deno.test("seo & edge hygiene: trailing-slash 301, CDN-Cache-Control on JS, PUBLIC_APP_URL sitemap lock, and bare 404 headers", async () => {
+  const slashDemo = await handler(new Request(`${base}/demo/`));
+  assertEquals(slashDemo.status, 301);
+  assertEquals(slashDemo.headers.get("location"), "/demo");
+
+  const slashJoin = await handler(new Request(`${base}/join/?code=ABCD`));
+  assertEquals(slashJoin.status, 301);
+  assertEquals(slashJoin.headers.get("location"), "/join?code=ABCD");
+
+  for (const jsPath of ["/shared.js", "/deepgram.js", "/stt_worker.js"]) {
+    const r = await handler(new Request(`${base}${jsPath}`));
+    assertEquals(r.status, 200);
+    assertEquals(r.headers.get("cdn-cache-control"), "no-store");
+  }
+
+  const bare404 = await handler(new Request(`${base}/totally-nonexistent-path`));
+  assertEquals(bare404.status, 404);
+  assertEquals(bare404.headers.get("x-robots-tag"), "noindex, nofollow");
+  assertEquals(bare404.headers.get("x-content-type-options"), "nosniff");
+
+  Deno.env.set("PUBLIC_APP_URL", "https://stagetype.app/");
+  try {
+    const robots = await (await handler(new Request(`${base}/robots.txt`))).text();
+    assert(robots.includes("Sitemap: https://stagetype.app/sitemap.xml"));
+    const sitemap = await (await handler(new Request(`${base}/sitemap.xml`))).text();
+    assert(sitemap.includes("<loc>https://stagetype.app/demo</loc>"));
+  } finally {
+    Deno.env.delete("PUBLIC_APP_URL");
+  }
+});

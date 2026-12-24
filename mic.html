@@ -155,6 +155,20 @@
     margin: 0 0 10px; font-size: 14px;
   }
   .screen-notice { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap; border: 0; padding: 0; margin: -1px;
+  }
+  @media (prefers-contrast: more) {
+    :root { --muted: var(--ink); }
+    select, input, #go, #end, #pocketBtn { border: 2px solid var(--ink); }
+  }
+  @media (forced-colors: active) {
+    #go, #end, #pocketBtn, #openTranscript, select, input, #state { border: 2px solid ButtonText; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+    .dot { background: CanvasText; border: 2px solid CanvasText; }
+    #pocketBtn[aria-pressed="true"], #end.armed { background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
 </style>
 </head>
@@ -206,6 +220,7 @@
   </div>
   <a id="openTranscript" href="#" hidden>Open saved transcript</a>
   <p class="screen-notice">Screen stays awake automatically while live.</p>
+  <div id="micStatusAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </footer>
 
 <script>
@@ -499,6 +514,12 @@ async function startCloudMic(mode) {
 }
 
 let unlockArmed = null;
+function announceControl(msg) {
+  const el = $("#micStatusAnnouncer");
+  if (!el) return;
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
 function setPocketLock(on) {
   clearTimeout(unlockArmed);
   unlockArmed = null;
@@ -507,6 +528,8 @@ function setPocketLock(on) {
   $("#pocketBtn").setAttribute("aria-pressed", String(pocketLocked));
   $("#pocketBtn").textContent = pocketLocked ? "Unlock controls" : "Pocket lock";
   $("#go").classList.toggle("locked", pocketLocked);
+  $("#go").setAttribute("aria-disabled", String(pocketLocked));
+  $("#end").setAttribute("aria-disabled", String(pocketLocked));
   if (live) {
     $("#goLabel").textContent = pocketLocked ? "Pocket locked" : "Pause";
     $("#goSub").textContent = pocketLocked ? "Tap Unlock controls twice below to pause" : "Streaming to every phone";
@@ -516,11 +539,13 @@ $("#pocketBtn").onclick = () => {
   if (!pocketLocked) {
     if (navigator.vibrate) navigator.vibrate([30]);
     setPocketLock(true);
+    announceControl("Controls pocket locked.");
     return;
   }
   if (!unlockArmed) {
     $("#pocketBtn").textContent = "Tap again to unlock";
     $("#pocketBtn").classList.add("armed");
+    announceControl("Tap Unlock controls again to unlock.");
     if (navigator.vibrate) navigator.vibrate([35]);
     unlockArmed = setTimeout(() => {
       unlockArmed = null;
@@ -531,6 +556,7 @@ $("#pocketBtn").onclick = () => {
   }
   if (navigator.vibrate) navigator.vibrate([20, 40]);
   setPocketLock(false);
+  announceControl("Controls unlocked.");
 };
 
 let heartbeat = null;
@@ -613,6 +639,7 @@ $("#end").onclick = async () => {
   if (!endArmed) {
     $("#end").textContent = "Tap again to confirm end";
     $("#end").classList.add("armed");
+    announceControl("End talk armed. Tap again to confirm end.");
     if (navigator.vibrate) navigator.vibrate([40]);
     endArmed = setTimeout(() => {
       endArmed = null;

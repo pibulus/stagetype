@@ -234,6 +234,10 @@ const fresh = await browser.newContext(); const d2 = await fresh.newPage(); trac
 await d2.goto(`${base}/live/${roomId}`);
 await d2.waitForFunction(() => document.querySelector("#state").textContent === "Room closed");
 ok(await d2.$eval("#endCard", (c) => c.hidden), "dead room on a phone that was never there: no card");
+// Oracle P0 regression check: closed-room secondary button remains readable on dark themes (never 1.11:1 dark-on-dark)
+await d2.evaluate(() => { document.documentElement.dataset.theme = "espresso"; });
+const closedSecondaryColor = await d2.$eval("#closedCard .btn-link-secondary", (a) => getComputedStyle(a).color);
+ok(closedSecondaryColor === "rgb(251, 241, 228)", "closed-room Try StageType button uses readable warm-cream ink in Espresso theme: " + closedSecondaryColor);
 await fresh.close();
 
 // ---- Title + ticker/reader preferences
@@ -578,8 +582,15 @@ ok((await ar.$$eval("#feed p:not(#interim)", (n) => n.map((x) => x.textContent).
 await fetch(`${base}/api/room/${roomR}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tokR}` }, body: JSON.stringify({ text: "Slides live at madebypablo.app/decks and the source is https://github.com/pibulus/stagetype", final: true }) });
 await ar.waitForFunction(() => document.querySelectorAll("#feed a").length === 2);
 ok(true, "links inside a caption become taps");
+ok(
+  await ar.evaluate(() =>
+    [...document.querySelectorAll("#feed p.line")].every((p) => p.getAttribute("role") !== "button") &&
+    document.querySelectorAll("#feed .keep-btn").length >= 5
+  ),
+  "caption paragraphs avoid nested role=button around links and pair with sibling .keep-btn controls",
+);
 await ar.locator("#feed p.line").nth(1).click();
-await ar.locator("#feed p.line").nth(2).click();
+await ar.locator("#feed .keep-btn").nth(2).click();
 ok(await ar.$eval("#feed p.line.starred", (n) => !!n), "tap keeps a line");
 ok((await ar.$$eval("#feed a", (n) => n.map((a) => a.href))).every((h) => h.startsWith("https://")), "link targets carry a scheme");
 await ar.reload();
@@ -644,9 +655,10 @@ ok(
 );
 await endTalk();
 await ar.waitForFunction(() => !document.querySelector("#endCard").hidden);
-// pointer drag-to-reorder on kept quote handle + keyboard Move Up/Down + reload persistence
+// pointer drag-to-reorder on kept quote handle + keyboard Move Up/Down focus preservation + reload persistence
 const qHandles = await ar.$$("#keptQuotes .quote-handle");
 if (qHandles.length === 2) {
+  await qHandles[1].scrollIntoViewIfNeeded();
   const b0 = await qHandles[0].boundingBox();
   const b1 = await qHandles[1].boundingBox();
   await ar.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2);
@@ -655,6 +667,12 @@ if (qHandles.length === 2) {
   await ar.mouse.up();
 }
 ok((await ar.$$eval("#keptQuotes blockquote", (qs) => qs.map((q) => q.textContent).join("|"))) === "Gamma.|Beta.", "pointer drag reorders kept quotes on reader end card");
+// Keyboard move preserves focus inside #keptQuotes (never drops focus to document.body!)
+await ar.click("#keptQuotes .quote-row:nth-child(2) .move-up");
+const kbFocusKept = await ar.evaluate(() => Boolean(document.activeElement?.closest?.("#keptQuotes .quote-row")));
+ok(kbFocusKept && (await ar.$$eval("#keptQuotes blockquote", (qs) => qs.map((q) => q.textContent).join("|"))) === "Beta.|Gamma.", "keyboard Move Up reorders kept quote and preserves button focus");
+await ar.click("#keptQuotes .quote-row:nth-child(2) .move-up");
+ok((await ar.$$eval("#keptQuotes blockquote", (qs) => qs.map((q) => q.textContent).join("|"))) === "Gamma.|Beta.", "keyboard Move Up restores Gamma.|Beta. before reload check");
 ok(await ar.isVisible("#copyKeptBtn") && await ar.isVisible("#quoteCardBtn"), "kept-quote actions (Copy kept + Quote card) appear once lines are starred");
 const [qdl] = await Promise.all([ar.waitForEvent("download"), ar.click("#quoteCardBtn")]);
 ok(qdl.suggestedFilename().endsWith("-quote.png"), "Quote card downloads a crisp PNG on desktop: " + qdl.suggestedFilename());

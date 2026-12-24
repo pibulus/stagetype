@@ -22,12 +22,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="StageType — Live captions on every phone in the room.">
+<meta property="og:image:alt" content="StageType · Live captions on every phone in the room.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Live Captions · StageType">
 <meta name="twitter:description" content="Read live captions right in the browser, tune font, size, and theme, and carry the notes home.">
 <meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
-<meta name="twitter:image:alt" content="StageType — Live captions on every phone in the room.">
+<meta name="twitter:image:alt" content="StageType · Live captions on every phone in the room.">
 <script src="/shared.js"></script>
 <style>
   :root {
@@ -128,7 +128,7 @@
   .panel-close {
     width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0;
     border-radius: 999px; font-size: 16px; line-height: 1; box-shadow: none;
-    background: var(--ground); border: 1.5px solid color-mix(in srgb, var(--line) 45%, transparent);
+    background: var(--ground); border: 1.5px solid color-mix(in srgb, var(--line) 65%, transparent);
   }
   .panel-divider {
     border: 0; margin: 2px 0; height: 1px;
@@ -160,13 +160,14 @@
   .swatch:hover { transform: translateY(-1px); }
   .swatch[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; transform: none; }
   .swatch[data-t="cream"]    { background: #fbf1e4; color: #1e1714; border-color: #1e1714; }
-  .swatch[data-t="espresso"] { background: #1e1714; color: #fbf1e4; border-color: #6b5d54; }
+  .swatch[data-t="espresso"] { background: #1e1714; color: #fbf1e4; border-color: #9e9086; }
   .swatch[data-t="contrast"] { background: #fff0a8; color: #1e1714; border-color: #1e1714; }
   .swatch[data-t="night"]    { background: #1e1714; color: #fff0a8; border-color: #d9c56b; }
   select {
     font: 600 16px var(--swiss); color: var(--ink); background: var(--ground);
     border: 1.5px solid var(--line); border-radius: 999px; height: 44px; padding: 0 14px; width: 100%;
   }
+  select option { background: var(--surface); color: var(--ink); }
   .seg { display: flex; width: 100%; border: 1.5px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; background: var(--ground); }
   .seg button { flex: 1; min-height: 44px; min-width: 0; padding: 0 8px; border: none; box-shadow: none; font-size: 13.5px; background: transparent; }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
@@ -174,17 +175,36 @@
   .wide.toggle-row { justify-content: space-between; padding: 0 12px 0 15px; }
   .wide[aria-pressed="true"] { background: var(--pill-soft); color: #1e1714; border-color: #1e1714; }
 
+  #main-content { flex: 1 0 auto; width: 100%; display: flex; flex-direction: column; }
   #talkTitle {
     width: 100%; max-width: 46em; margin: 20px auto 0; padding: 0 20px; font-size: 14.5px; font-weight: 900;
     letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
   }
-  #talkTitle + #feed { padding-top: 12px; }
+  #talkTitle:not(.sr-only) + #feed { padding-top: 12px; }
 
   /* Feed Area */
   #feed {
     flex: 1 0 auto; width: 100%;
     padding: 28px 20px 100px; font-size: var(--size); line-height: 1.5; max-width: 46em; margin: 0 auto;
     font-family: var(--face, var(--face-system)); font-weight: var(--weight, 400);
+  }
+  .line-wrap {
+    display: flex; align-items: flex-start; gap: 8px; margin: 0 0 .75em; position: relative;
+  }
+  .line-wrap > p.line { flex: 1 1 auto; margin: 0; min-width: 0; }
+  .keep-btn {
+    flex: 0 0 auto; width: 30px; min-width: 30px; min-height: 30px; height: 30px; padding: 0;
+    margin-top: 0.12em; border-radius: 999px; font-size: 13px; line-height: 1;
+    background: var(--surface); color: var(--ink);
+    border: 1.5px solid color-mix(in srgb, var(--line) 55%, transparent); box-shadow: none;
+    opacity: 0; transition: opacity .16s ease, background .16s ease;
+  }
+  .line-wrap:hover .keep-btn,
+  .line-wrap:focus-within .keep-btn,
+  .keep-btn[aria-pressed="true"] { opacity: 1; }
+  .keep-btn[aria-pressed="true"] { background: var(--pill-soft); color: #1e1714; border-color: #1e1714; }
+  @media (pointer: coarse) {
+    .keep-btn { width: 32px; min-width: 32px; min-height: 32px; height: 32px; }
   }
   #feed p { margin: 0 0 .75em; opacity: .82; transition: opacity .5s ease; }
   #feed p.fresh { opacity: 1; font-weight: min(700, calc(var(--weight, 400) + 200)); }
@@ -196,7 +216,7 @@
     box-decoration-break: clone; -webkit-box-decoration-break: clone;
   }
   #feed p.line-in { animation: lineIn .4s var(--spring); }
-  /* Tap or press Enter/Space on a settled line to keep it. Uses logical inline-start for RTL support. */
+  /* Tap a settled line (or activate its Keep button) to keep it. Uses logical inline-start for RTL support. */
   #feed p.line {
     cursor: pointer; transition: opacity .5s ease, border-color .2s ease;
     border-inline-start: 4px solid transparent; margin-inline-start: -14px; padding-inline-start: 10px;
@@ -218,9 +238,15 @@
     padding: 1px 8px; margin-inline-end: 6px; border-radius: 999px;
     background: color-mix(in srgb, var(--pill-soft) 48%, transparent); color: var(--ink); vertical-align: .12em;
     border: 1px solid color-mix(in srgb, var(--line) 30%, transparent);
+    unicode-bidi: isolate;
+  }
+  :root[data-theme="espresso"] .speaker-tag,
+  :root[data-theme="night"] .speaker-tag {
+    background: color-mix(in srgb, var(--pill-soft) 24%, transparent);
+    border-color: color-mix(in srgb, var(--line) 42%, transparent);
   }
   @keyframes starPop { 40% { transform: translateX(3px); } }
-  #feed a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+  #feed a { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; unicode-bidi: isolate; }
   #feed a:active { opacity: .6; }
   @keyframes lineIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
   @keyframes sweep { to { background-size: 100% 45%; } }
@@ -231,7 +257,10 @@
     background-image: linear-gradient(color-mix(in srgb, var(--pill-soft) 24%, transparent), color-mix(in srgb, var(--pill-soft) 24%, transparent));
   }
   :root[data-loose="1"] #feed { line-height: 1.95; }
-  :root[data-loose="1"] #feed p { letter-spacing: .025em; word-spacing: .16em; margin-bottom: 1.1em; }
+  :root[data-loose="1"] #feed p { word-spacing: .16em; margin-bottom: 1.1em; }
+  :root[data-loose="1"] #feed p:not(:lang(ar)):not(:lang(fa)):not(:lang(ur)) { letter-spacing: .025em; }
+  :root[data-loose="1"] .line-wrap { margin-bottom: 1.1em; }
+  :root[data-loose="1"] .line-wrap > p.line { margin-bottom: 0; }
 
   /* Shared image catch */
   #feed figure.catch { margin: 0 0 1em; }
@@ -310,7 +339,7 @@
   .quote-row.dragging { opacity: .6; transform: scale(.98); }
   .quote-handle {
     flex: none; width: 40px; min-width: 40px; min-height: 44px; padding: 0;
-    border-radius: 8px; border: 1px solid color-mix(in srgb, var(--line) 25%, transparent);
+    border-radius: 8px; border: 1.5px solid color-mix(in srgb, var(--line) 48%, transparent);
     background: transparent; box-shadow: none; color: var(--muted); font-size: 14px;
     cursor: grab; touch-action: none;
   }
@@ -368,6 +397,15 @@
     background: var(--mint); color: #1e1714; border: 2px solid #1e1714; box-shadow: 3px 3px 0 #1e1714;
     border-radius: 999px; padding: 10px 20px; font: 800 15px var(--swiss); text-decoration: none;
   }
+  .btn-link-cta.btn-link-secondary {
+    background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: 3px 3px 0 var(--line);
+  }
+  .skip-link {
+    position: absolute; left: -9999px; top: 0.75rem; z-index: 9999;
+    background: var(--ink); color: var(--ground); padding: 0.6rem 1rem;
+    border-radius: 999px; text-decoration: none; font-weight: 800; font-size: 0.9rem;
+  }
+  .skip-link:focus { left: 0.75rem; outline: 3px solid var(--ink); outline-offset: 3px; }
 
   footer {
     margin-top: auto; text-align: center; font-size: 13px; color: var(--muted);
@@ -381,7 +419,7 @@
 
   /* Print Stylesheet: Clean PDF / Paper Exports */
   @media print {
-    header, #jump, #endCard .actions, .run-next, .quote-handle, .quote-moves, footer, #panel, .stats-pill, #closedCard { display: none !important; }
+    header, .skip-link, .keep-btn, #jump, #endCard .actions, .run-next, .quote-handle, .quote-moves, footer, #panel, .stats-pill, #closedCard { display: none !important; }
     body, html { background: #fff !important; color: #111 !important; font-size: 12pt !important; line-height: 1.6 !important; }
     #feed { padding: 0 !important; max-width: 100% !important; font-size: 12pt !important; }
     #feed p { opacity: 1 !important; margin-bottom: 1em !important; page-break-inside: avoid; }
@@ -392,6 +430,21 @@
     @page { margin: 20mm; }
   }
 
+  @media (prefers-contrast: more) {
+    :root { --muted: var(--ink); }
+    #feed p { opacity: 0.94; }
+    .panel-close, .quote-handle, .stats-pill, .keep-btn, .speaker-tag { border-color: var(--line); }
+  }
+  @media (forced-colors: active) {
+    button, summary, select, .live-badge, .stats-pill, .takehome-card, .btn-link-cta { border: 2px solid ButtonText; }
+    button:focus-visible, summary:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+    .dot, .wait-dot { background: CanvasText; border: 2px solid CanvasText; }
+    .swatch { forced-color-adjust: none; }
+    .seg button[aria-pressed="true"], .keep-btn[aria-pressed="true"], .wide[aria-pressed="true"] {
+      background: Highlight; color: HighlightText; border-color: Highlight;
+    }
+    #feed p.line.starred { border-inline-start: 4px solid Highlight; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: .001ms !important; animation-iteration-count: 1 !important;
@@ -401,6 +454,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to captions</a>
 <header id="bar" data-state="connecting">
   <span class="live-badge" role="status"><span class="dot" aria-hidden="true"></span><span id="state">Connecting</span></span>
   <span class="stats-pill" id="statsPill">0 words</span>
@@ -463,51 +517,53 @@
 </header>
 <div id="panelScrim" class="panel-scrim" hidden aria-hidden="true"></div>
 
-<h1 id="talkTitle" hidden></h1>
-<main id="feed" dir="auto">
-  <div id="waiting">
-    <div class="wait-dot" aria-hidden="true"></div>
-    <p class="wait-main">Listening for the first words</p>
-    <p class="wait-tip">Tap any line to keep it for later. Open Aa to tune font, size, and theme.</p>
+<main id="main-content">
+  <h1 id="talkTitle" class="sr-only">Live captions</h1>
+  <div id="feed" dir="auto">
+    <div id="waiting">
+      <div class="wait-dot" aria-hidden="true"></div>
+      <p class="wait-main">Listening for the first words</p>
+      <p class="wait-tip">Tap any line to keep it for later. Open Aa to tune font, size, and theme.</p>
+    </div>
+    <p id="interim"></p>
   </div>
-  <p id="interim"></p>
+  <section id="endCard" class="takehome-card" aria-labelledby="endTitle" hidden>
+    <h2 id="endTitle">Talk ended</h2>
+    <p class="sub" id="endStats" hidden></p>
+    <div id="keptQuotes" hidden></div>
+    <div id="linksTray" hidden>
+      <h3>Links from this talk</h3>
+      <ul id="linksList"></ul>
+    </div>
+    <p class="sub" id="endWhere">Saved on this phone. Reopens from this link, even offline.</p>
+    <div class="actions">
+      <button id="saveMd" type="button" class="btn-primary">Save .md</button>
+      <button id="quoteCardBtn" type="button" class="btn-card" hidden>Quote card</button>
+      <button id="shareTranscript" type="button" hidden>Share</button>
+      <button id="copyKeptBtn" type="button" hidden>Copy kept</button>
+      <button type="button" class="copy-btn">Copy transcript</button>
+      <button id="cardPrintBtn" type="button">Print / PDF</button>
+    </div>
+    <p class="run-next">Giving a talk soon? <a href="/demo" target="_blank" rel="noopener noreferrer">Open StageType →</a></p>
+  </section>
+
+  <section id="closedCard" class="takehome-card" aria-labelledby="closedTitle" hidden>
+    <h2 id="closedTitle">This room has wrapped</h2>
+    <p class="sub">Live rooms belong to the moment. Notes stay right on the phones that were there.</p>
+    <div class="actions">
+      <a class="btn-link-cta" href="/join">Join another talk</a>
+      <a class="btn-link-cta btn-link-secondary" href="/demo">Try StageType</a>
+    </div>
+  </section>
 </main>
-<div id="liveAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="liveAnnouncerA" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="liveAnnouncerB" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <button id="jump" type="button" hidden>Jump to live</button>
 
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Shared image">
   <button id="lightboxClose" type="button" aria-label="Close image">✕</button>
   <img alt="">
 </div>
-
-<section id="endCard" class="takehome-card" aria-labelledby="endTitle" hidden>
-  <h2 id="endTitle">Talk ended</h2>
-  <p class="sub" id="endStats" hidden></p>
-  <div id="keptQuotes" hidden></div>
-  <div id="linksTray" hidden>
-    <h3>Links from this talk</h3>
-    <ul id="linksList"></ul>
-  </div>
-  <p class="sub" id="endWhere">Saved on this phone. Reopens from this link, even offline.</p>
-  <div class="actions">
-    <button id="saveMd" type="button" class="btn-primary">Save .md</button>
-    <button id="quoteCardBtn" type="button" class="btn-card" hidden>Quote card</button>
-    <button id="shareTranscript" type="button" hidden>Share</button>
-    <button id="copyKeptBtn" type="button" hidden>Copy kept</button>
-    <button type="button" class="copy-btn">Copy transcript</button>
-    <button id="cardPrintBtn" type="button">Print / PDF</button>
-  </div>
-  <p class="run-next">Giving a talk soon? <a href="/demo" target="_blank" rel="noopener noreferrer">Open StageType →</a></p>
-</section>
-
-<section id="closedCard" class="takehome-card" aria-labelledby="closedTitle" hidden>
-  <h2 id="closedTitle">This room has wrapped</h2>
-  <p class="sub">Live rooms belong to the moment. Notes stay right on the phones that were there.</p>
-  <div class="actions">
-    <a class="btn-link-cta" href="/join">Join another talk</a>
-    <a class="btn-link-cta" style="background:var(--surface)" href="/demo">Try StageType</a>
-  </div>
-</section>
 
 <footer>Live captions by <a href="/demo" target="_blank" rel="noopener noreferrer">StageType</a> ♥ Part of the <a href="https://talktype.app" target="_blank" rel="noopener noreferrer">TalkType</a> family</footer>
 
@@ -516,7 +572,17 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const { store, fileStem, download, LINK_RE, linkTarget, extractLinks, prose: sharedProse, isRtlLang, splitAccentTail } = window.StageTypeShared;
 const roomId = location.pathname.split("/").pop();
-const feed = $("#feed"), interimEl = $("#interim"), announcer = $("#liveAnnouncer");
+const feed = $("#feed"), interimEl = $("#interim");
+const announcers = [$("#liveAnnouncerA"), $("#liveAnnouncerB")];
+let announcerSlot = 0;
+function announceLive(msg) {
+  if (!msg) return;
+  const cur = announcers[announcerSlot];
+  const other = announcers[1 - announcerSlot];
+  announcerSlot = 1 - announcerSlot;
+  if (other) other.textContent = "";
+  if (cur) cur.textContent = msg;
+}
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Reader prefs survive between sessions (clamped & allowlisted against corrupted localStorage).
@@ -680,14 +746,22 @@ const stem = () => fileStem(talkTitle, roomId, startedAt || Date.now());
 function applyRoom(info) {
   if (typeof info.title === "string") {
     talkTitle = info.title;
-    $("#talkTitle").textContent = talkTitle;
-    $("#talkTitle").hidden = !talkTitle;
+    const h1 = $("#talkTitle");
+    h1.textContent = talkTitle || "Live captions";
+    h1.classList.toggle("sr-only", !talkTitle);
     document.title = talkTitle ? `${talkTitle} · StageType` : "StageType · Live Captions";
   }
   if (info.lang) {
     talkLang = info.lang;
-    document.documentElement.lang = talkLang;
-    feed.dir = isRtlLang(talkLang) ? "rtl" : "auto";
+    const isRtl = isRtlLang(talkLang);
+    feed.lang = talkLang;
+    feed.dir = isRtl ? "rtl" : "auto";
+    $("#talkTitle").lang = talkLang;
+    for (const a of announcers) {
+      if (!a) continue;
+      a.lang = talkLang;
+      a.dir = isRtl ? "rtl" : "auto";
+    }
   }
   if (Array.isArray(info.links)) {
     pinnedLinks = info.links;
@@ -768,7 +842,11 @@ function paintStars() {
   $$("#feed p.line").forEach((p) => {
     const on = stars.has(Number(p.dataset.i));
     p.classList.toggle("starred", on);
-    p.setAttribute("aria-pressed", String(on));
+    const btn = p.closest(".line-wrap")?.querySelector(".keep-btn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("aria-label", on ? "Remove kept line" : "Keep line");
+    }
   });
 }
 function toggleStar(p) {
@@ -789,16 +867,16 @@ function toggleStar(p) {
 }
 feed.addEventListener("click", (e) => {
   if ($("#panel")?.open) return;
+  const keepBtn = e.target.closest(".keep-btn");
+  if (keepBtn) {
+    const p = keepBtn.closest(".line-wrap")?.querySelector("p.line");
+    if (p) toggleStar(p);
+    return;
+  }
   if (e.target.closest("a") || e.target.closest("button")) return;
   const p = e.target.closest("p.line");
   if (!p) return;
   if (!window.getSelection()?.isCollapsed) return;
-  toggleStar(p);
-});
-feed.addEventListener("keydown", (e) => {
-  const p = e.target.closest?.("p.line");
-  if (!p || (e.key !== "Enter" && e.key !== " ")) return;
-  e.preventDefault();
   toggleStar(p);
 });
 
@@ -836,16 +914,23 @@ const lightbox = $("#lightbox");
 const lightboxImg = lightbox.querySelector("img");
 const lightboxClose = $("#lightboxClose");
 let lightboxOpener = null;
+function setBgInert(on) {
+  for (const el of [$("#bar"), $("#main-content"), $("footer"), $("#jump")]) {
+    if (el) el.inert = Boolean(on);
+  }
+}
 function openLightbox(id, opener) {
   lightboxOpener = opener || null;
   lightboxImg.src = `/api/room/${roomId}/asset/${id}`;
   lightboxImg.alt = "Full-size image shared during the talk";
   lightbox.classList.add("open");
+  setBgInert(true);
   lightboxClose.focus();
 }
 function closeLightbox() {
   if (!lightbox.classList.contains("open")) return;
   lightbox.classList.remove("open");
+  setBgInert(false);
   lightboxImg.removeAttribute("src");
   lightboxOpener?.focus?.();
   lightboxOpener = null;
@@ -876,12 +961,12 @@ function addLine(text, animate = true, speaker = "") {
   $("#waiting")?.remove();
   $("#feed .before-join")?.remove();
   feed.querySelector("p.fresh")?.classList.remove("fresh");
+  const idx = linesArr.length;
+  const wrap = document.createElement("div");
+  wrap.className = "line-wrap";
   const p = document.createElement("p");
   p.className = animate ? "fresh line line-in" : "fresh line";
-  p.dataset.i = String(linesArr.length);
-  p.tabIndex = 0;
-  p.setAttribute("role", "button");
-  p.setAttribute("aria-pressed", "false");
+  p.dataset.i = String(idx);
   if (speaker && speaker !== lastRenderedSpeaker) {
     const tag = document.createElement("b");
     tag.className = "speaker-tag";
@@ -904,14 +989,22 @@ function addLine(text, animate = true, speaker = "") {
     span.append(mark);
   }
   p.append(span);
-  feed.insertBefore(p, interimEl);
+  const keepBtn = document.createElement("button");
+  keepBtn.type = "button";
+  keepBtn.className = "keep-btn";
+  keepBtn.dataset.i = String(idx);
+  keepBtn.setAttribute("aria-pressed", "false");
+  keepBtn.setAttribute("aria-label", "Keep line");
+  keepBtn.textContent = "★";
+  wrap.append(p, keepBtn);
+  feed.insertBefore(wrap, interimEl);
   linesArr.push(text);
   lineTimes.push(Date.now());
   lineSpeakers.push(speaker || "");
   updateStats();
   paintStars();
   if (animate) {
-    announcer.textContent = speaker ? `${speaker}: ${text}` : text;
+    announceLive(speaker ? `${speaker}: ${text}` : text);
     saveTalk();
   }
 }
@@ -1028,7 +1121,7 @@ $("#quoteCardBtn").onclick = async () => {
   g.fillStyle = "#ff6ac2"; g.beginPath(); g.arc(rx + 64 + stW + 10, ry + rh - 82, 8, 0, Math.PI * 2); g.fill();
   g.fillStyle = "#5a4b42"; g.font = "700 24px 'Helvetica Neue', Helvetica, Arial, sans-serif";
   g.textAlign = "right";
-  g.fillText("Live captions · stage.talktype.app", rx + rw - 64, ry + rh - 80);
+  g.fillText(`Live captions · ${location.host}`, rx + rw - 64, ry + rh - 80);
   g.textAlign = "left";
 
   const blob = await new Promise((r) => c.toBlob(r, "image/png"));
@@ -1201,7 +1294,7 @@ function connectStream() {
   };
 }
 
-function moveKeptQuote(fromLineIdx, toLineIdx) {
+function moveKeptQuote(fromLineIdx, toLineIdx, focusDir = null) {
   if (fromLineIdx === null || toLineIdx === null || fromLineIdx === toLineIdx) return;
   const from = keptOrder.indexOf(fromLineIdx);
   const to = keptOrder.indexOf(toLineIdx);
@@ -1210,6 +1303,12 @@ function moveKeptQuote(fromLineIdx, toLineIdx) {
     keptOrder.splice(to, 0, fromLineIdx);
     renderKeptQuotes();
     saveTalk(talkEnded);
+    if (focusDir) {
+      const movedRow = $(`#keptQuotes .quote-row[data-line-idx="${fromLineIdx}"]`);
+      const primary = movedRow?.querySelector(focusDir === "up" ? ".move-up" : ".move-dn");
+      const fallback = movedRow?.querySelector(focusDir === "up" ? ".move-dn" : ".move-up");
+      (primary && !primary.disabled ? primary : fallback)?.focus();
+    }
   }
 }
 
@@ -1244,7 +1343,8 @@ function renderKeptQuotes() {
     handle.type = "button";
     handle.className = "quote-handle";
     handle.textContent = "⋮⋮";
-    handle.setAttribute("aria-label", "Drag to reorder quote");
+    handle.tabIndex = -1;
+    handle.setAttribute("aria-hidden", "true");
 
     const q = document.createElement("blockquote");
     q.contentEditable = "true";
@@ -1312,13 +1412,13 @@ function renderKeptQuotes() {
     const moves = document.createElement("div");
     moves.className = "quote-moves";
     const up = document.createElement("button");
-    up.type = "button"; up.textContent = "↑"; up.setAttribute("aria-label", "Move quote up");
+    up.type = "button"; up.className = "move-up"; up.textContent = "↑"; up.setAttribute("aria-label", "Move quote up");
     up.disabled = pos === 0;
-    up.onclick = () => moveKeptQuote(lineIdx, shown[pos - 1]);
+    up.onclick = () => moveKeptQuote(lineIdx, shown[pos - 1], "up");
     const dn = document.createElement("button");
-    dn.type = "button"; dn.textContent = "↓"; dn.setAttribute("aria-label", "Move quote down");
+    dn.type = "button"; dn.className = "move-dn"; dn.textContent = "↓"; dn.setAttribute("aria-label", "Move quote down");
     dn.disabled = pos === shown.length - 1;
-    dn.onclick = () => moveKeptQuote(lineIdx, shown[pos + 1]);
+    dn.onclick = () => moveKeptQuote(lineIdx, shown[pos + 1], "down");
     moves.append(up, dn);
 
     row.append(handle, q, moves);

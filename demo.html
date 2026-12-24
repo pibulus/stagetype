@@ -12,13 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="StageType">
-<meta name="robots" content="index, follow">
 <title>StageType · Live Captions Demo for Talks, Classrooms &amp; Phones</title>
 <meta name="description" content="Try StageType live: zero-login live captions over Keynote, PowerPoint, slides, code, and OBS, wireless phone lapel mic, and QR subtitles on every phone. Free Web Captioner alternative.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StageType">
 <meta property="og:url" content="https://stage.talktype.app/demo">
-<meta property="og:title" content="StageType · Speak, and every phone in the room reads along.">
+<meta property="og:title" content="StageType Live Demo · Scan the QR and watch captions land on your phone.">
 <meta property="og:description" content="Live captions over Keynote, PowerPoint, slides, code, OBS, and every phone in the back row. Open a tab, scan the code, and carry the notes home.">
 <meta property="og:image" content="https://stage.talktype.app/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="StageType · The room reads along. Live captions over slides, OBS, and every phone in the back row.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="StageType · Speak, and every phone in the room reads along.">
+<meta name="twitter:title" content="StageType Live Demo · Scan the QR and watch captions land on your phone.">
 <meta name="twitter:description" content="Live captions over Keynote, PowerPoint, slides, code, OBS, and every phone in the back row. Open in the browser, read along live, and carry the notes home.">
 <meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
 <meta name="twitter:image:alt" content="StageType · The room reads along. Live captions over slides, OBS, and every phone in the back row.">
@@ -71,7 +70,12 @@
         "QR and 4-letter room code audience reader with Atkinson Hyperlegible, themes, and RTL support",
         "Offline-first pocket Markdown notes, pinned links, and 1-tap Quote Card PNGs"
       ],
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "AUD", "name": "Free Browser & Offline Live Captions" },
+        { "@type": "Offer", "price": "9", "priceCurrency": "AUD", "name": "Meetup Event Pass (4 hours)" },
+        { "@type": "Offer", "price": "19", "priceCurrency": "AUD", "name": "Day Event Pass (24 hours)" },
+        { "@type": "Offer", "price": "39", "priceCurrency": "AUD", "name": "Weekend Event Pass (72 hours)" }
+      ],
       "author": { "@type": "Person", "name": "Pablo Alvarado", "url": "https://madebypablo.app" },
       "isPartOf": { "@type": "WebSite", "name": "TalkType", "url": "https://talktype.app" }
     }
@@ -101,8 +105,9 @@
     --pill-bg: rgba(255, 253, 248, 0.88);
     --ink: #1e1714;
     --quiet: #5b524c;
-    --seam: rgba(30, 23, 20, 0.12);
-    --seam-strong: rgba(30, 23, 20, 0.22);
+    --seam: rgba(30, 23, 20, 0.14);
+    --seam-strong: rgba(30, 23, 20, 0.42);
+    --focus-ring: #b81d79;
     --specular: rgba(255, 255, 255, 0.84);
     --key-bg: #fffdf8;
     --key-hover: #fff4e6;
@@ -138,8 +143,9 @@
     --pill-bg: rgba(48, 42, 55, 0.90);
     --ink: #faf3ea;
     --quiet: #c7bcc9;
-    --seam: rgba(250, 243, 234, 0.17);
-    --seam-strong: rgba(250, 243, 234, 0.30);
+    --seam: rgba(250, 243, 234, 0.20);
+    --seam-strong: rgba(250, 243, 234, 0.42);
+    --focus-ring: #ffc74d;
     --specular: rgba(255, 250, 242, 0.12);
     --key-bg: #36303e;
     --key-hover: #443d4e;
@@ -221,9 +227,15 @@
     box-shadow: 0 0 0 var(--key-shadow);
   }
   .btn-link:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible {
-    outline: 2.5px solid var(--pink);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
+  .skip-link {
+    position: absolute; left: -9999px; top: 0.75rem; z-index: 9999;
+    background: #1e1714; color: #fffef7; padding: 0.55rem 0.95rem;
+    border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.88rem;
+  }
+  .skip-link:focus { left: 0.75rem; outline: 3px solid var(--focus-ring); outline-offset: 2px; }
   button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }
 
   /* Floating Top Chrome (1 Clean Console CTA + Vibe Switcher) */
@@ -270,13 +282,13 @@
   }
 
   /* Hero Pair (Unboxed Copy + Sculptural QR / Live Phone Card) */
-  main {
+  .hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(292px, 336px);
     gap: clamp(24px, 4.4vw, 56px);
     align-items: center;
   }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; gap: 22px; } }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: 22px; } }
 
   .hero-copy {
     display: flex;
@@ -344,7 +356,7 @@
     border-color: #1e1714;
     color: #1e1714;
   }
-  ol.steps li.done { opacity: 0.6; }
+  ol.steps li.done { opacity: 0.72; }
   .fine {
     margin: 0;
     font: 500 12.5px/1.48 var(--swiss);
@@ -538,11 +550,11 @@
   .mp-dot[data-t="cream"]::before { background: #fbf1e4; }
   .mp-dot[data-t="espresso"]::before { background: #1e1714; }
   .mp-dot[data-t="contrast"]::before { background: #fff0a8; }
-  .mp-dot[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--pink); }
+  .mp-dot[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--mp-ink); }
   .mp-size {
-    height: 22px; padding: 0 7px; margin-left: 2px; font: 800 10px/1 var(--swiss);
+    height: 26px; min-width: 28px; padding: 0 8px; margin-left: 3px; font: 800 10.5px/1 var(--swiss);
     background: transparent; color: var(--mp-ink);
-    border: 1px solid color-mix(in srgb, var(--mp-ink) 35%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--mp-ink) 58%, transparent);
     box-shadow: none !important; transform: none !important;
   }
   .mp-feed {
@@ -636,7 +648,7 @@
     border-top-color: var(--teal);
     box-shadow: 0 4px 0 #0b090e, 0 18px 40px -12px rgba(4, 2, 8, 0.62);
   }
-  #ticker .prev { opacity: 0.48; font-weight: 400; }
+  #ticker .prev { opacity: 0.64; font-weight: 400; }
   #ticker .fresh.land { animation: land 0.42s ease-out; }
   #ticker .interim { color: #f7a6d4; opacity: 0.94; }
   #ticker .interim:empty { display: none; }
@@ -677,7 +689,7 @@
   }
   :root[data-vibe="night"] .typed-shell {
     background: #231e28;
-    border-color: rgba(250, 243, 234, 0.26);
+    border-color: rgba(250, 243, 234, 0.42);
     box-shadow: inset 0 2px 5px rgba(8, 6, 12, 0.45);
   }
   .typed-shell:focus-within {
@@ -766,7 +778,10 @@
 
   .mobile-note { display: none; }
   @media (max-width: 640px) {
-    .vibe-pill #vibeLabel { display: none; }
+    .vibe-pill #vibeLabel {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+      white-space: nowrap; border: 0; padding: 0; margin: -1px;
+    }
     .vibe-pill { padding: 0 10px; }
     .demo-wrap { padding: 14px 14px 20px; gap: 16px; }
     .hero-copy { align-items: center; text-align: center; }
@@ -779,12 +794,35 @@
     .mobile-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
     #ticker { min-height: 78px; font-size: 18px; padding: 14px 16px; }
   }
+  @media (prefers-contrast: more) {
+    :root, :root[data-vibe="night"] {
+      --quiet: var(--ink);
+      --seam-strong: var(--ink);
+      --key-border: var(--ink);
+    }
+    #ticker .prev, ol.steps li.done { opacity: 0.88 !important; }
+  }
+  @media (forced-colors: active) {
+    .btn-link, button, .card, .mini-phone, .sandbox-dock, .typed-shell, .surface, #status, #ticker {
+      border: 2px solid ButtonText;
+    }
+    .btn-link:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid Highlight; outline-offset: 2px;
+    }
+    .vibe-dot, #status i { background: CanvasText; border: 1px solid CanvasText; }
+    .mp-dot::before, .qr { forced-color-adjust: none; }
+    .card-tabs button.active, .mp-feed button.mp-line.kept {
+      background: Highlight; color: HighlightText; border-color: Highlight;
+    }
+    .typed-shell:focus-within { outline: 3px solid Highlight; outline-offset: 2px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to demo</a>
 <header class="top-chrome">
   <a class="wordmark" href="/">StageType</a>
   <div class="chrome-right">
@@ -796,8 +834,8 @@
   </div>
 </header>
 
-<div class="demo-wrap">
-  <main>
+<main id="main-content" class="demo-wrap">
+  <div class="hero-grid">
     <section class="hero-copy">
       <h1>The room reads <mark class="hl">along.</mark></h1>
       <p class="lede">Open a tab and speak. The back row gets a front-row seat.</p>
@@ -847,7 +885,7 @@
         <p class="mp-tip">Tap any line to keep it · tune theme or Aa above</p>
       </div>
     </section>
-  </main>
+  </div>
 
   <section class="stage-sandbox" aria-label="Interactive live caption sandbox">
     <div id="ticker" class="empty">
@@ -886,7 +924,7 @@
       <span class="k">ROOM CODE</span>
     </article>
   </section>
-</div>
+</main>
 
 <footer class="deck-footer">
   <div class="footer-brand">
@@ -902,7 +940,8 @@
   </nav>
 </footer>
 
-<div id="liveAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="liveAnnouncerA" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="liveAnnouncerB" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -915,6 +954,16 @@ let poll = null, expireTimer = null, demoEs = null, noiseTimer = null, noiseRaf 
 let chipGen = 0, currentStep = 0;
 const keptMini = new Set();
 
+const announcers = [$("#liveAnnouncerA"), $("#liveAnnouncerB")];
+let announcerSlot = 0;
+function announceLive(msg) {
+  if (!msg) return;
+  const cur = announcers[announcerSlot];
+  const other = announcers[1 - announcerSlot];
+  announcerSlot = 1 - announcerSlot;
+  if (other) other.textContent = "";
+  if (cur) cur.textContent = msg;
+}
 function pushFinalItem(text) {
   const clean = String(text || "").trim();
   if (!clean) return;
@@ -942,7 +991,9 @@ function applyVibe(k, persistChoice = false) {
   if (tc) tc.content = v.themeColor;
   if (persistChoice) { try { localStorage.setItem("st-vibe", currentVibe); } catch {} }
   $("#vibeLabel").textContent = v.name;
-  $("#vibePill").title = currentVibe === "night" ? "Switch to Peach Sunset" : "Switch to Night Ink";
+  const nextName = currentVibe === "night" ? "Peach Sunset" : "Night Ink";
+  $("#vibePill").title = `Switch to ${nextName}`;
+  $("#vibePill").setAttribute("aria-label", `Theme: ${v.name}. Switch to ${nextName}`);
 }
 $("#vibePill").addEventListener("click", () => applyVibe(currentVibe === "night" ? "peach" : "night", true));
 lightSchemeQuery.addEventListener?.("change", (ev) => {
@@ -1216,7 +1267,7 @@ function listen() {
     const { text } = JSON.parse(e.data);
     if (text) {
       pushFinalItem(text);
-      $("#liveAnnouncer").textContent = text;
+      announceLive(text);
     }
     interim = "";
     renderSettled(true);
@@ -1253,7 +1304,7 @@ function emitDemoLine(text, isFinal) {
   if (isFinal) {
     if (text) {
       pushFinalItem(text);
-      $("#liveAnnouncer").textContent = text;
+      announceLive(text);
     }
     interim = "";
     renderSettled(true);
@@ -1370,7 +1421,7 @@ $("#sample").onclick = async () => {
     }
     interim = "";
     pushFinalItem(line);
-    $("#liveAnnouncer").textContent = line;
+    announceLive(line);
     renderSettled(true);
     renderInterim();
     await new Promise((r) => setTimeout(r, reduced ? 1200 : 900));

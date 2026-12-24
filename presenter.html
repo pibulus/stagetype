@@ -12,7 +12,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="StageType">
-    <meta name="robots" content="index, follow">
     <title>StageType · Live Captions Console for Slides, OBS &amp; Phones</title>
     <meta name="description" content="Open-source stage console for live captions over Keynote, VS Code, and OBS, wireless phone lapel mic, and instant QR captions on every phone.">
     <meta property="og:type" content="website">
@@ -63,7 +62,12 @@
             "QR and 4-letter room code audience reader with Atkinson Hyperlegible, themes, and RTL support",
             "Offline-first pocket Markdown notes, pinned links, and 1-tap Quote Card PNGs"
           ],
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "offers": [
+            { "@type": "Offer", "price": "0", "priceCurrency": "AUD", "name": "Free Browser & Offline Live Captions" },
+            { "@type": "Offer", "price": "9", "priceCurrency": "AUD", "name": "Meetup Event Pass (4 hours)" },
+            { "@type": "Offer", "price": "19", "priceCurrency": "AUD", "name": "Day Event Pass (24 hours)" },
+            { "@type": "Offer", "price": "39", "priceCurrency": "AUD", "name": "Weekend Event Pass (72 hours)" }
+          ],
           "author": { "@type": "Person", "name": "Pablo Alvarado", "url": "https://madebypablo.app" },
           "isPartOf": { "@type": "WebSite", "name": "TalkType", "url": "https://talktype.app" }
         }
@@ -95,8 +99,9 @@
       --pill-bg: rgba(255, 253, 248, 0.86);
       --ink: #1e1714;
       --quiet: #5b524c;
-      --seam: rgba(30, 23, 20, 0.11);
-      --seam-strong: rgba(30, 23, 20, 0.22);
+      --seam: rgba(30, 23, 20, 0.14);
+      --seam-strong: rgba(30, 23, 20, 0.42);
+      --focus-ring: #b81d79;
       --specular: rgba(255, 255, 255, 0.84);
       --key-bg: #fffdf8;
       --key-hover: #fff4e6;
@@ -136,8 +141,9 @@
       --pill-bg: rgba(48, 42, 55, 0.90);
       --ink: #faf3ea;
       --quiet: #c7bcc9;
-      --seam: rgba(250, 243, 234, 0.17);
-      --seam-strong: rgba(250, 243, 234, 0.30);
+      --seam: rgba(250, 243, 234, 0.20);
+      --seam-strong: rgba(250, 243, 234, 0.42);
+      --focus-ring: #ffc74d;
       --specular: rgba(255, 250, 242, 0.12);
       --key-bg: #36303e;
       --key-hover: #443d4e;
@@ -236,9 +242,10 @@
       box-shadow: 0 0 0 var(--key-shadow), inset 0 1px 0 var(--specular);
     }
     button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
-      outline: 2.5px solid var(--pink);
+      outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
+    select option { background: var(--surface); color: var(--ink); }
     button:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; transform: none; }
 
     /* Passive telemetry pills (zero offset shadow, non-interactive) */
@@ -293,6 +300,7 @@
     }
     body[data-live="1"] .live-brand { display: inline-flex; animation: popIn 0.22s var(--spring); }
     .mini-wordmark {
+      margin: 0;
       font: 900 19px/1 var(--swiss);
       letter-spacing: -0.045em;
       color: var(--ink);
@@ -798,14 +806,14 @@
       align-items: center;
       gap: 2px;
       padding: 2px;
-      height: 30px;
+      min-height: 34px;
       border-radius: 999px;
       background: var(--surface-soft);
       border: 1px solid var(--seam-strong);
     }
     .back-seg button {
-      height: 24px;
-      min-height: 24px;
+      height: auto;
+      min-height: 28px;
       padding: 0 10px;
       border: 0;
       box-shadow: none !important;
@@ -1005,11 +1013,11 @@
     body[data-live="1"] #ticker[data-size="50px"] { font-size: clamp(1.6rem, 3.8vw, 2.95rem); }
 
     #ticker > div { width: 100%; }
-    #ticker .prev { opacity: 0.48; font-weight: max(300, calc(var(--ticker-weight, 700) - 300)); }
+    #ticker .prev { opacity: 0.64; font-weight: max(300, calc(var(--ticker-weight, 700) - 300)); }
     body:not([data-live="1"]) #ticker .prev { display: none; }
     #ticker[data-style="paper"] .prev,
     #ticker[data-style="brut"] .prev,
-    #ticker[data-style="hemingway"] .prev { opacity: 0.66; }
+    #ticker[data-style="hemingway"] .prev { opacity: 0.80; }
     #ticker .fresh-lead { color: #fffef7; font-weight: 700; }
     #ticker .speaker-tag {
       display: inline-block; font-size: 0.5em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
@@ -1169,7 +1177,7 @@
     }
     :root[data-vibe="night"] .typed-bar {
       background: #231e28;
-      border-color: rgba(250, 243, 234, 0.26);
+      border-color: rgba(250, 243, 234, 0.42);
       box-shadow: inset 0 2px 5px rgba(8, 6, 12, 0.45);
     }
     :root[data-vibe="night"] .footer-capsule {
@@ -1345,9 +1353,9 @@
       border-radius: 14px; padding: 8px 13px; animation: popIn 0.18s var(--spring);
     }
     .toast-x {
-      height: 22px; width: 22px; padding: 0; border-radius: 999px;
-      border: 1px solid rgba(30, 23, 20, 0.3); background: rgba(255, 255, 255, 0.48);
-      color: #1e1714; box-shadow: none !important; font-size: 11px; flex: 0 0 auto;
+      height: 28px; width: 28px; min-width: 28px; min-height: 28px; padding: 0; border-radius: 999px;
+      border: 1px solid rgba(30, 23, 20, 0.45); background: rgba(255, 255, 255, 0.56);
+      color: #1e1714; box-shadow: none !important; font-size: 12px; flex: 0 0 auto;
     }
 
     /* ---------- House-Style Modals (QRBuddy CardModal + TalkType Fluro-Pink Circular ×) ---------- */
@@ -1384,7 +1392,7 @@
     :root[data-vibe="night"] #speechPass,
     :root[data-vibe="night"] .fs-host,
     :root[data-vibe="night"] .pass-readout {
-      background: #1f1b22; color: #faf3ea; border-color: rgba(250, 243, 234, 0.22);
+      background: #1f1b22; color: #faf3ea; border-color: rgba(250, 243, 234, 0.42);
     }
     :root[data-vibe="night"] .look-card,
     :root[data-vibe="night"] .tier-btn {
@@ -1490,10 +1498,10 @@
     .opt-live-preview[data-size="28px"] { font-size: 13px; }
     .opt-live-preview[data-size="38px"] { font-size: 14.5px; }
     .opt-live-preview[data-size="50px"] { font-size: 16.5px; }
-    .opt-live-preview .opt-prev-muted { opacity: 0.48; font-weight: 400; font-size: 0.88em; }
+    .opt-live-preview .opt-prev-muted { opacity: 0.64; font-weight: 400; font-size: 0.88em; }
     .opt-live-preview[data-style="paper"] .opt-prev-muted,
     .opt-live-preview[data-style="brut"] .opt-prev-muted,
-    .opt-live-preview[data-style="hemingway"] .opt-prev-muted { opacity: 0.74; }
+    .opt-live-preview[data-style="hemingway"] .opt-prev-muted { opacity: 0.80; }
     .opt-live-preview .opt-prev-live { color: #f7a6d4; }
     .opt-live-preview[data-style="paper"] .opt-prev-live { color: #1e1714; background: rgba(255, 106, 194, 0.24); border-radius: 4px; padding: 0 3px; }
     .opt-live-preview[data-style="brut"] .opt-prev-live { color: #1e1714; background: rgba(255, 253, 245, 0.48); border-radius: 4px; padding: 0 3px; }
@@ -1536,9 +1544,9 @@
     .opt-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .opt-input {
       width: 100%; height: 36px; padding: 0 12px; font: 500 13px var(--swiss); color: #1e1714;
-      background: #fffdf8; border: 1.5px solid rgba(30, 23, 20, 0.26); border-radius: 11px;
+      background: #fffdf8; border: 1.5px solid rgba(30, 23, 20, 0.44); border-radius: 11px;
     }
-    .opt-input:focus { outline: 2px solid var(--pink); outline-offset: 1px; border-color: #1e1714; }
+    .opt-input:focus { outline: 3px solid var(--focus-ring); outline-offset: 1px; border-color: #1e1714; }
     .look-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .look-card {
       height: auto; padding: 9px 6px; flex-direction: column; gap: 6px;
@@ -1734,10 +1742,16 @@
       .footer-place { display: none; }
     }
     @media (max-width: 640px) {
-      body { height: auto; min-height: 100dvh; overflow-y: auto; }
-      .top-chrome { padding: calc(env(safe-area-inset-top) + 10px) 12px 4px; gap: 6px; }
+      body { width: 100%; height: auto; min-height: 100dvh; overflow-x: clip; overflow-y: auto; }
+      .top-chrome { padding: calc(env(safe-area-inset-top) + 10px) 12px 4px; gap: 6px; flex-wrap: wrap; }
+      .chrome-right { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+      .live-controls { flex-wrap: wrap; justify-content: flex-end; }
+      .stage-controls { flex-wrap: wrap; }
       .field-lang { width: 146px; }
-      .vibe-pill #vibeLabel { display: none; }
+      .vibe-pill #vibeLabel {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+        white-space: nowrap; border: 0; padding: 0; margin: -1px;
+      }
       .vibe-pill { padding: 0 10px; }
       .live-title-readout, #liveBadge .pill-sep, #liveBadge #micPill, .space-hint, .ghost-chip { display: none; }
       .open-stage { flex: 1 0 auto; justify-content: flex-start; padding: 12px 14px 16px; gap: 18px; }
@@ -1760,15 +1774,44 @@
       .opt-row-2 { grid-template-columns: 1fr; }
       .look-grid { grid-template-columns: repeat(2, 1fr); }
     }
+    @media (max-width: 420px) {
+      #roomToggleBtn .sep, #roomToggleBtn .sub { display: none; }
+    }
 
     .skip-link {
       position: absolute; left: -9999px; top: 0.75rem; z-index: 9999;
       background: #1e1714; color: #fffef7; padding: 0.55rem 0.95rem;
       border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.88rem;
     }
-    .skip-link:focus { left: 0.75rem; outline: 3px solid var(--pink); outline-offset: 2px; }
+    .skip-link:focus { left: 0.75rem; outline: 3px solid var(--focus-ring); outline-offset: 2px; }
     [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 32px; }
-    @media (pointer: coarse) { [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 44px; min-width: 44px; } }
+    @media (pointer: coarse) {
+      .back-seg { min-height: 48px; }
+      [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 44px; min-width: 44px; }
+      .toast-x { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+    }
+    @media (prefers-contrast: more) {
+      :root, :root[data-vibe="night"] {
+        --quiet: var(--ink);
+        --seam-strong: var(--ink);
+        --key-border: var(--ink);
+      }
+      #ticker .prev, .opt-live-preview .opt-prev-muted { opacity: 0.88 !important; }
+    }
+    @media (forced-colors: active) {
+      button, summary, input, select, .pill-badge, .room-ticket, .live-dock, .modal-card, .typed-bar, .segmented-control, .footer-capsule {
+        border: 2px solid ButtonText;
+      }
+      button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+        outline: 3px solid Highlight; outline-offset: 2px;
+      }
+      .pulse-dot, .vibe-dot, .dock-vu i { background: CanvasText; border: 1px solid CanvasText; }
+      .ring::before, .swatch-chip, .qr-plate { forced-color-adjust: none; }
+      .seg-btn.active, .back-seg button.active, .look-card.active {
+        background: Highlight; color: HighlightText; border-color: Highlight;
+      }
+      .typed-bar:focus-within { outline: 3px solid Highlight; outline-offset: 2px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
@@ -1782,7 +1825,7 @@
     <header class="top-chrome" aria-label="StageType controls">
       <div class="chrome-left">
         <div class="live-brand">
-          <span class="mini-wordmark">StageType</span>
+          <h1 class="mini-wordmark">StageType</h1>
           <span class="live-title-readout" id="liveTitleReadout" hidden></span>
           <button type="button" class="words-chip" id="wordsChip" hidden></button>
         </div>
@@ -1799,7 +1842,7 @@
         </div>
 
         <div class="live-controls">
-          <span class="pill-badge" id="liveBadge" role="status">
+          <span class="pill-badge" id="liveBadge">
             <span class="pulse-dot" id="liveDot" aria-hidden="true"></span>
             <span id="liveText">Ready</span>
             <span class="pill-sep" aria-hidden="true">·</span>
@@ -2048,6 +2091,7 @@
           </details>
           <button type="button" class="footer-link-btn" id="openTricksBtn">Tricks</button>
           <button type="button" class="footer-link-btn" id="openOptionsBtn">Options</button>
+          <a href="/join">Join</a>
           <a href="/demo">Demo</a>
           <button type="button" id="buyPassBtn" class="pass-pill-btn" hidden title="Unlock Studio speech with an Event Pass">Event Pass</button>
         </nav>
@@ -2311,6 +2355,7 @@
     </div>
 
     <div id="liveAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="alertAnnouncer" class="sr-only" role="alert" aria-atomic="true"></div>
 
     <script>
     const $ = (s, r = document) => r.querySelector(s);
@@ -2499,7 +2544,9 @@
       if (tc) tc.content = v.themeColor;
       if (persistChoice) store.set("st-vibe", currentVibe);
       $("#vibeLabel").textContent = v.name;
-      $("#vibePill").title = currentVibe === "night" ? "Switch to Peach Sunset" : "Switch to Night Ink";
+      const nextName = currentVibe === "night" ? "Peach Sunset" : "Night Ink";
+      $("#vibePill").title = `Switch to ${nextName}`;
+      $("#vibePill").setAttribute("aria-label", `Theme: ${v.name}. Switch to ${nextName}`);
     }
     $("#vibePill").addEventListener("click", () => {
       applyVibe(currentVibe === "night" ? "peach" : "night", true);
@@ -2633,6 +2680,11 @@
       const textEl = $("#noticeMsg");
       textEl.textContent = msg || "";
       wrap.hidden = !msg;
+      const alertEl = $("#alertAnnouncer");
+      if (alertEl) {
+        alertEl.textContent = "";
+        if (msg) requestAnimationFrame(() => { alertEl.textContent = msg; });
+      }
       if (msg && autoDismissMs > 0) {
         noticeTimer = setTimeout(() => { wrap.hidden = true; }, autoDismissMs);
       }
@@ -2815,7 +2867,7 @@
           const spk = transcriptSpeakers[startIdx + idx] || "";
           if (spk && spk !== lastSpk) {
             const b = document.createElement("strong");
-            b.style.cssText = "font-size:10px;text-transform:uppercase;letter-spacing:.05em;background:rgba(255,179,209,.5);padding:1px 6px;border-radius:999px;margin-right:5px";
+            b.style.cssText = "font-size:10px;text-transform:uppercase;letter-spacing:.05em;background:var(--hl-bg);color:var(--ink);padding:1px 6px;border-radius:999px;margin-right:5px";
             b.textContent = spk;
             p.append(b);
           }
@@ -3011,10 +3063,18 @@
         chev.innerHTML = CHEV_SVG;
         btn.append(labelSpan, chev);
         const menu = document.createElement("div");
+        menu.id = `stageSelectMenu-${sel.id || Math.random().toString(36).slice(2, 6)}`;
         menu.className = "stage-select-menu";
         menu.setAttribute("role", "listbox");
         menu.setAttribute("aria-label", ariaName);
+        btn.setAttribute("aria-controls", menu.id);
         wrap.append(btn, menu);
+        wrap.addEventListener("focusout", (ev) => {
+          if (wrap.classList.contains("open") && !wrap.contains(ev.relatedTarget)) {
+            wrap.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+          }
+        });
 
         const sync = () => {
           const cur = sel.options[sel.selectedIndex] || sel.options[0];
@@ -3114,10 +3174,17 @@
       chip.hidden = n === 0;
       chip.textContent = n ? `${n} primed` : "";
     }
+    function syncModalInert() {
+      const anyOpen = Boolean($(".st-modal.open"));
+      for (const el of [$("header.top-chrome"), $("#main-content"), $("footer.deck-footer")]) {
+        if (el) el.inert = anyOpen;
+      }
+    }
     let optionsOpener = null;
     function openOptionsModal(focusEl = null) {
       optionsOpener = document.activeElement;
       $("#optionsModal").classList.add("open");
+      syncModalInert();
       syncStageSelects();
       (focusEl || $("#closeOptionsBtn")).focus();
     }
@@ -3125,6 +3192,7 @@
       if (!$("#optionsModal").classList.contains("open")) return;
       closeStageSelects();
       $("#optionsModal").classList.remove("open");
+      syncModalInert();
       optionsOpener?.focus?.();
       optionsOpener = null;
     }
@@ -3136,11 +3204,13 @@
     function openTricksModal() {
       tricksOpener = document.activeElement;
       $("#tricksModal").classList.add("open");
+      syncModalInert();
       $("#closeTricksBtn").focus();
     }
     function closeTricksModal() {
       if (!$("#tricksModal").classList.contains("open")) return;
       $("#tricksModal").classList.remove("open");
+      syncModalInert();
       tricksOpener?.focus?.();
       tricksOpener = null;
     }
@@ -3203,7 +3273,7 @@
     const VALID_SIZES = new Set(["28px", "38px", "50px"]);
     const VALID_FLOWS = new Set(["live", "settled"]);
     const VALID_FACES = new Set(["atkinson", "inter", "system", "fraunces", "mono"]);
-    const VALID_RINGS = new Set(["mint", "pink", "amber", "paper", "clay", "ink", "none"]);
+    const VALID_RINGS = new Set(["mint", "pink", "lilac", "butter", "paper", "clay", "ink", "none"]);
     const initStyle = STYLE_PRESETS[store.get("st-style")] ? store.get("st-style") : "ink";
     const savedSize = store.get("st-size");
     const initSize = VALID_SIZES.has(savedSize) ? savedSize : "38px";
@@ -5082,11 +5152,13 @@
       fsOpener = document.activeElement;
       renderModalQR(isMic);
       $("#fsModal").classList.add("open");
+      syncModalInert();
       $("#closeFsBtn").focus();
     };
     const closeFullscreenQR = () => {
       if (!$("#fsModal").classList.contains("open")) return;
       $("#fsModal").classList.remove("open");
+      syncModalInert();
       fsOpener?.focus?.();
       fsOpener = null;
     };
@@ -5271,11 +5343,13 @@
         setPassCodeOpen(false);
       }
       $("#passModal").classList.add("open");
+      syncModalInert();
       $("#closePassBtn").focus();
     };
     const closePassModal = () => {
       if (!$("#passModal").classList.contains("open")) return;
       $("#passModal").classList.remove("open");
+      syncModalInert();
       passOpener?.focus?.();
       passOpener = null;
     };
@@ -5406,6 +5480,7 @@
       $("#passStatusMsg").textContent = "Confirming Square payment…";
       $("#passStatusMsg").hidden = false;
       $("#passModal").classList.add("open");
+      syncModalInert();
       $("#closePassBtn")?.focus();
       for (let i = 0; i < 24; i++) {
         if (!$("#passModal").classList.contains("open")) return;

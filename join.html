@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="StageType">
-<meta name="robots" content="index, follow">
 <title>Join a Live Talk by Room Code · StageType</title>
 <meta name="description" content="Enter a four-letter StageType code to read live captions right in the browser, tuned to any phone's own font, size, and theme.">
 <meta property="og:type" content="website">
@@ -24,12 +23,35 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="StageType — The room reads along. Live captions on every phone.">
+<meta property="og:image:alt" content="StageType · The room reads along. Live captions on every phone.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Join a Live Talk by Room Code · StageType">
 <meta name="twitter:description" content="Enter the four-letter room code to read live captions right in the browser and carry the notes home.">
 <meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
-<meta name="twitter:image:alt" content="StageType — The room reads along. Live captions on every phone.">
+<meta name="twitter:image:alt" content="StageType · The room reads along. Live captions on every phone.">
+<script defer src="https://hits.madebypablo.app/beacon.js" data-site="stage.talktype.app"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://stage.talktype.app/join#webpage",
+      "url": "https://stage.talktype.app/join",
+      "name": "Join a Live Talk by Room Code · StageType",
+      "description": "Enter a four-letter StageType room code to read live captions in the browser on any phone.",
+      "isPartOf": { "@id": "https://stage.talktype.app/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "StageType", "item": "https://stage.talktype.app/" },
+        { "@type": "ListItem", "position": 2, "name": "Join a talk", "item": "https://stage.talktype.app/join" }
+      ]
+    }
+  ]
+}
+</script>
 <script src="/shared.js"></script>
 <style>
   :root {
@@ -71,7 +93,7 @@
     border-radius: 18px; padding: 16px 8px; caret-color: var(--pink);
     transition: transform .16s var(--spring), box-shadow .16s var(--spring), background .16s;
   }
-  #code::placeholder { color: rgba(30, 23, 20, 0.34); letter-spacing: .26em; }
+  #code::placeholder { color: rgba(30, 23, 20, 0.58); letter-spacing: .26em; }
   #code:focus { outline: 3px solid var(--ink); outline-offset: 3px; background: var(--surface); }
   #code.shake { animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
@@ -114,6 +136,14 @@
   }
   footer { font-size: 13px; color: var(--muted); font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; }
   footer a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+  @media (prefers-contrast: more) {
+    :root { --muted: var(--ink); }
+    #code::placeholder { color: rgba(30, 23, 20, 0.72); }
+  }
+  @media (forced-colors: active) {
+    .join-card, #code, button, #savedList a, #err { border: 2px solid ButtonText; }
+    button:focus-visible, a:focus-visible, #code:focus { outline: 3px solid Highlight; outline-offset: 2px; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
 </style>
 </head>
@@ -127,7 +157,7 @@
     </div>
     <form id="form" autocomplete="off">
       <input id="code" name="code" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
-             maxlength="4" pattern="[A-Za-z]{4}" placeholder="ABCD" aria-label="Four-letter join code" aria-describedby="joinAutoHint" autofocus>
+             maxlength="4" pattern="[A-Za-z]{4}" placeholder="ABCD" aria-label="Four-letter join code" aria-describedby="joinAutoHint">
       <p id="joinAutoHint" class="hint-note">Jumps straight into the room on the fourth letter.</p>
       <p id="err" role="alert"></p>
       <button type="submit">Read along</button>
@@ -152,7 +182,12 @@ const { store, download, prose, extractLinks } = window.StageTypeShared;
 const code = document.querySelector("#code"), err = document.querySelector("#err"), form = document.querySelector("#form");
 const params = new URLSearchParams(location.search);
 const NOPE = "No talk is using that code right now. Check the screen and try again.";
-if (params.get("nope")) { code.value = params.get("nope").toUpperCase(); err.textContent = NOPE; }
+const setErr = (msg) => {
+  err.textContent = msg || "";
+  if (msg) code.setAttribute("aria-invalid", "true");
+  else code.removeAttribute("aria-invalid");
+};
+if (params.get("nope")) { code.value = params.get("nope").toUpperCase(); setErr(NOPE); }
 else if (params.get("code")) { code.value = params.get("code").toUpperCase(); }
 let busy = false;
 async function go(fromSubmit = false) {
@@ -160,24 +195,24 @@ async function go(fromSubmit = false) {
   if (busy) return;
   if (!/^[A-Z]{4}$/.test(c)) {
     if (fromSubmit) {
-      err.textContent = "Enter the four-letter code on the screen.";
+      setErr("Enter the four-letter code on the screen.");
       code.classList.remove("shake"); void code.offsetWidth; code.classList.add("shake");
       code.focus();
     }
     return;
   }
-  busy = true; err.textContent = "";
+  busy = true; setErr("");
   try {
     const r = await fetch("/api/join/" + c);
     if (r.ok) { location.href = "/live/" + (await r.json()).id; return; }
-    err.textContent = r.status === 404 ? NOPE : r.status === 429 ? "Lots of phones joining at once. Try again in a few seconds." : "Couldn't reach the relay. Try again in a moment.";
-  } catch { err.textContent = "Couldn't reach the relay. Try again in a moment."; }
+    setErr(r.status === 404 ? NOPE : r.status === 429 ? "Lots of phones joining at once. Try again in a few seconds." : "Couldn't reach the relay. Try again in a moment.");
+  } catch { setErr("Couldn't reach the relay. Try again in a moment."); }
   code.classList.remove("shake"); void code.offsetWidth; code.classList.add("shake");
   if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
   busy = false;
 }
 form.onsubmit = (e) => { e.preventDefault(); go(true); };
-code.oninput = () => { code.value = code.value.replace(/[^A-Za-z]/g, "").toUpperCase(); err.textContent = ""; if (code.value.length === 4) go(); };
+code.oninput = () => { code.value = code.value.replace(/[^A-Za-z]/g, "").toUpperCase(); setErr(""); if (code.value.length === 4) go(); };
 if (code.value.length === 4 && !params.get("nope")) go();
 
 // Talks saved on this phone, newest first. Each link reopens the reader offline or online.
