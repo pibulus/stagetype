@@ -480,7 +480,9 @@ async function startCloudMic(mode) {
         render("");
       },
       onError: () => {
+        const old = dg;
         dg = null;
+        old?.stop();
         if (live && Rec) startRec();
         else stop();
       },

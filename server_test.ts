@@ -1012,8 +1012,13 @@ Deno.test({
       const tiersRes = await (await handler(new Request(`${base}/api/passes`))).json();
       assertEquals(tiersRes.available, true);
       assertEquals(tiersRes.tiers.length, 3);
+      assertEquals(tiersRes.tiers.map((t: { displayPrice: string; hours: number }) => `${t.displayPrice}/${t.hours}h`), [
+        "A$9/4h",
+        "A$19/24h",
+        "A$39/72h",
+      ]);
 
-      // 1. Create Meetup Pass checkout (A$15 / 3h)
+      // 1. Create Meetup Pass checkout (A$9 / 4h)
       const coRes = await post("/api/passes/checkout", { tier: "meetup" });
       assertEquals(coRes.status, 200);
       const co = await coRes.json() as { checkoutId: string; claimToken: string; checkoutUrl: string };
@@ -1076,7 +1081,7 @@ Deno.test({
         }),
       )).json() as { status: string; code: string; hours: number };
       assertEquals(pollPaid.status, "paid");
-      assertEquals(pollPaid.hours, 3);
+      assertEquals(pollPaid.hours, 4);
       assert(/^ST-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(pollPaid.code));
 
       // Read-only check shows valid & NOT yet activated (clock hasn't started!)
@@ -1084,7 +1089,7 @@ Deno.test({
       assertEquals(preCheck.valid, true);
       assertEquals(preCheck.activated, false);
 
-      // Connecting to Deepgram audio WS activates the pass & starts the 3h clock
+      // Connecting to Deepgram audio WS activates the pass & starts the 4h clock
       const { id, token } = await mkRoom();
       const b64 = btoa(pollPaid.code.toLowerCase()).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       const ws = new WebSocket(`${origin}/api/room/${id}/audio?source=mic&lang=en-AU`, ["bearer", token, "pass-b64", b64]);
@@ -1101,9 +1106,30 @@ Deno.test({
       assertEquals(postCheck.valid, true);
       assertEquals(postCheck.activated, true);
 
-      // Fast-forward past 3h -> pass is rejected as expired
-      const afterExpiry = await validateAndActivatePass(pollPaid.code, Date.now() + 4 * 3600_000);
+      // Concurrent-room guard: Meetup pass allows 2 concurrent rooms, refuses a 3rd until one ends
+      const r2 = await mkRoom();
+      const r3 = await mkRoom();
+      const okRoom2 = await validateAndActivatePass(pollPaid.code, Date.now(), { roomId: r2.id });
+      assertEquals(okRoom2.ok, true);
+      const busyRoom3 = await validateAndActivatePass(pollPaid.code, Date.now(), { roomId: r3.id });
+      assertEquals(busyRoom3, { ok: false, reason: "busy" });
+      await del(`/api/room/${r2.id}`, r2.token);
+      const freedRoom3 = await validateAndActivatePass(pollPaid.code, Date.now(), { roomId: r3.id });
+      assertEquals(freedRoom3.ok, true);
+      await del(`/api/room/${r3.id}`, r3.token);
+
+      // Fast-forward past 4h -> pass is rejected as expired
+      const afterExpiry = await validateAndActivatePass(pollPaid.code, Date.now() + 5 * 3600_000);
       assertEquals(afterExpiry, { ok: false, reason: "expired" });
+
+      // Active-speech-hour ceiling: hitting the Meetup 3h active audio cap refuses further use
+      const { recordPassAudio } = await import("./passes.ts");
+      await recordPassAudio(pollPaid.code, 3 * 3600);
+      const afterLimit = await validateAndActivatePass(pollPaid.code, Date.now(), { roomId: id });
+      assertEquals(afterLimit, { ok: false, reason: "limit" });
+      const limitCheck = await (await handler(new Request(`${base}/api/passes/check?code=${pollPaid.code}`))).json();
+      assertEquals(limitCheck.valid, false);
+      assertEquals(limitCheck.limitReached, true);
 
       // BYO Deepgram escape hatch (`dg:...`) works even without a relay pass
       const byoB64 = btoa("dg:custom_speaker_deepgram_key_12345").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1138,6 +1164,28 @@ Deno.test({
     }
   },
 });
+
+function makeCanonicalWav16k(seconds = 0.25): Uint8Array<ArrayBuffer> {
+  const sampleRate = 16_000;
+  const numSamples = Math.max(1, Math.round(sampleRate * seconds));
+  const dataSize = numSamples * 2;
+  const buf = new Uint8Array(new ArrayBuffer(44 + dataSize));
+  const v = new DataView(buf.buffer);
+  const enc = new TextEncoder();
+  buf.set(enc.encode("RIFF"), 0);
+  v.setUint32(4, 36 + dataSize, true);
+  buf.set(enc.encode("WAVEfmt "), 8);
+  v.setUint32(16, 16, true); // PCM fmt chunk size
+  v.setUint16(20, 1, true); // PCM format
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, sampleRate, true); // 16 kHz
+  v.setUint32(28, sampleRate * 2, true); // byte rate
+  v.setUint16(32, 2, true); // block align
+  v.setUint16(34, 16, true); // bits per sample
+  buf.set(enc.encode("data"), 36);
+  v.setUint32(40, dataSize, true);
+  return buf;
+}
 
 Deno.test({
   name:
@@ -1176,11 +1224,8 @@ Deno.test({
       const s = await openStream(id);
       await s.read(); // backlog
 
-      // Build minimal valid 48-byte RIFF WAVE
-      const wav = new Uint8Array(48);
-      wav.set(new TextEncoder().encode("RIFF"), 0);
-      wav.set(new TextEncoder().encode("WAVEfmt "), 8);
-      wav.set(new TextEncoder().encode("data"), 36);
+      // Build canonical 16kHz mono PCM16 WAV
+      const wav = makeCanonicalWav16k(0.25);
 
       // Missing pass -> 403
       const denied = await handler(
@@ -1192,8 +1237,24 @@ Deno.test({
       );
       assertEquals(denied.status, 403);
 
-      // Valid pass -> forwards WAV + glossary prompt to Groq and broadcasts settled line to SSE listeners
+      // Spoofed/non-16kHz WAV header -> 415 rejected before upstream call
+      const spoofedWav = new Uint8Array(wav);
+      new DataView(spoofedWav.buffer).setUint32(24, 8000, true); // 8kHz instead of 16kHz
       const passB64 = btoa("turbo-pass").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const rejectedWav = await handler(
+        new Request(`${base}/api/room/${id}/transcribe?source=mic&lang=en-AU`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "audio/wav",
+            "x-stagetype-pass": passB64,
+          },
+          body: spoofedWav,
+        }),
+      );
+      assertEquals(rejectedWav.status, 415);
+
+      // Valid pass -> forwards WAV + glossary prompt to Groq and broadcasts settled line to SSE listeners
       const okRes = await handler(
         new Request(`${base}/api/room/${id}/transcribe?source=mic&lang=en-AU&keyterm=Slide-o-Matic&keyterm=StageType`, {
           method: "POST",
@@ -1305,4 +1366,158 @@ Deno.test("host SSE stream requires hostSig and reports audience-only reader cou
   await host2Reader.cancel();
   await hostReader.cancel();
   await del(`/api/room/${id}`, token);
+});
+
+Deno.test({
+  name:
+    "audit hardening: POST /api/passes/check, invalid WAV never activates pass, parallel metering serializes, and cid deduplicates retries",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  fn: async () => {
+    const { resetMemoryStoreForTests } = await import("./passes.ts");
+    resetMemoryStoreForTests();
+    const groqMock = Deno.serve({ port: 0, hostname: "127.0.0.1", onListen: () => {} }, async () => {
+      await new Promise((r) => setTimeout(r, 25));
+      return Response.json({ text: "Metered line." });
+    });
+    const sqMock = Deno.serve({ port: 0, hostname: "127.0.0.1", onListen: () => {} }, (req) => {
+      const u = new URL(req.url);
+      if (req.method === "POST" && u.pathname === "/v2/online-checkout/payment-links") {
+        return Response.json({
+          payment_link: { id: "pl_audit_1", order_id: "ord_audit_1", url: "https://checkout.square.site/pay/ord_audit_1" },
+        });
+      }
+      if (req.method === "GET" && u.pathname === "/v2/orders/ord_audit_1") {
+        return Response.json({ order: { id: "ord_audit_1", state: "COMPLETED" } });
+      }
+      return new Response("not found", { status: 404 });
+    });
+    Deno.env.set("GROQ_API_KEY", "gsk_test_relay_key_1234567890");
+    Deno.env.set("GROQ_API_URL", `http://127.0.0.1:${groqMock.addr.port}/v1/audio/transcriptions`);
+    Deno.env.set("STAGETYPE_PASS_SECRET", "audit-pass-secret-1234567890");
+    Deno.env.set("SQUARE_BASE_URL", `http://127.0.0.1:${sqMock.addr.port}`);
+    Deno.env.set("SQUARE_ACCESS_TOKEN", "sq_audit_token_12345");
+    Deno.env.set("SQUARE_LOCATION_ID", "LS821EYMQCANH");
+    try {
+      const co = await (await handler(
+        new Request(`${base}/api/passes/checkout`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ tier: "meetup" }),
+        }),
+      )).json();
+      const pollPaid = await (await handler(
+        new Request(`${base}/api/passes/checkout/${co.checkoutId}`, {
+          headers: { "x-stagetype-claim": co.claimToken },
+        }),
+      )).json();
+      assertEquals(pollPaid.status, "paid");
+      const mintedCode: string = pollPaid.code;
+      const passB64 = btoa(mintedCode).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+      // POST /api/passes/check accepts lowercase JSON body and returns canonical uppercase code
+      const checkRes = await handler(
+        new Request(`${base}/api/passes/check`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: mintedCode.toLowerCase() }),
+        }),
+      );
+      assertEquals(checkRes.status, 200);
+      const checkJson = await checkRes.json();
+      assertEquals(checkJson.valid, true);
+      assertEquals(checkJson.activated, false);
+      assertEquals(checkJson.code, mintedCode);
+
+      const { id, token } = await mkRoom();
+      const s = await openStream(id);
+      await s.read(); // backlog
+
+      // Malformed WAV (wrong audioFormat=2) -> 415 WITHOUT activating the unused pass
+      const badWav = makeCanonicalWav16k(1);
+      new DataView(badWav.buffer).setUint16(20, 2, true);
+      const badRes = await handler(
+        new Request(`${base}/api/room/${id}/transcribe?source=mic&lang=en-AU`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "audio/wav", "x-stagetype-pass": passB64 },
+          body: badWav,
+        }),
+      );
+      assertEquals(badRes.status, 415);
+      const stillUnused = await (await handler(
+        new Request(`${base}/api/passes/check`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: mintedCode }),
+        }),
+      )).json();
+      assertEquals(stillUnused.activated, false, "415 WAV rejection must not activate an unused pass");
+
+      // Two concurrent valid 2-second WAV chunks serialize cleanly and both charge activeAudioSec (total 4s)
+      const wav2s = makeCanonicalWav16k(2);
+      const [r1, r2] = await Promise.all([
+        handler(
+          new Request(`${base}/api/room/${id}/transcribe?source=mic&lang=en-AU`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${token}`, "content-type": "audio/wav", "x-stagetype-pass": passB64 },
+            body: wav2s,
+          }),
+        ),
+        handler(
+          new Request(`${base}/api/room/${id}/transcribe?source=mic&lang=en-AU`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${token}`, "content-type": "audio/wav", "x-stagetype-pass": passB64 },
+            body: wav2s,
+          }),
+        ),
+      ]);
+      assertEquals(r1.status, 200);
+      assertEquals(r2.status, 200);
+      await s.read();
+      await s.read();
+
+      const afterParallel = await (await handler(
+        new Request(`${base}/api/passes/check`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: mintedCode }),
+        }),
+      )).json();
+      assertEquals(afterParallel.activated, true);
+      assert(afterParallel.activeAudioSec >= 3.9, `parallel chunks lost metering: activeAudioSec=${afterParallel.activeAudioSec}`);
+
+      // Idempotent client cid deduplicates retried finals and echoes cid on SSE
+      const firstPost = await post(`/api/room/${id}`, { text: "Idempotent sentence.", final: true, cid: "retry-1" }, token);
+      assertEquals(firstPost.status, 200);
+      const firstEvt = await s.read();
+      assert(firstEvt.includes("Idempotent sentence.") && firstEvt.includes('"cid":"retry-1"'));
+
+      const dupPost = await post(`/api/room/${id}`, { text: "Idempotent sentence.", final: true, cid: "retry-1" }, token);
+      assertEquals(dupPost.status, 200);
+      assertEquals((await dupPost.json()).deduped, true);
+
+      // Reconnecting stream backlog must have only ONE copy of "Idempotent sentence."
+      const s2 = await openStream(id);
+      const b2 = await s2.read();
+      assertEquals(b2.split("Idempotent sentence.").length - 1, 1);
+
+      await s2.reader.cancel();
+      await s.reader.cancel();
+      await del(`/api/room/${id}`, token);
+    } finally {
+      for (
+        const k of [
+          "GROQ_API_KEY",
+          "GROQ_API_URL",
+          "STAGETYPE_PASS_SECRET",
+          "SQUARE_BASE_URL",
+          "SQUARE_ACCESS_TOKEN",
+          "SQUARE_LOCATION_ID",
+        ]
+      ) Deno.env.delete(k);
+      resetMemoryStoreForTests();
+      await groqMock.shutdown();
+      await sqMock.shutdown();
+    }
+  },
 });

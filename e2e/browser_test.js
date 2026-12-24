@@ -53,6 +53,15 @@ await p.addInitScript(() => {
 });
 await p.goto(base + "/");
 ok(await p.evaluate(() => typeof qrcode === "function"), "vendored qrcode.js loads");
+const endTalk = async (pg = p) => {
+  await pg.click("#stopBtn");
+  await pg.click("#stopBtn");
+};
+// Lobby Lapel mic quick button opens private lapel mic modal in one click before going live
+await p.waitForSelector("#lobbyMicBtn:not([disabled])");
+await p.click("#lobbyMicBtn");
+ok(await p.$eval("#fsModal", (m) => m.classList.contains("open")) && (await p.textContent("#fsNote")).includes("Keys ride"), "lobby Lapel mic button opens private pairing QR directly");
+await p.keyboard.press("Escape");
 await p.click("#startBtn");
 await p.waitForSelector("#stopBtn:not([hidden])");
 const url = await p.textContent("#urlDisplay");
@@ -126,7 +135,11 @@ await new Promise((r) => setTimeout(r, 300));
 ok((await p.textContent("#ticker")).split("Local line.").length === 2, "local final shows once on ticker (relay echo, no local dup)");
 await p.waitForFunction(() => document.querySelectorAll("#ticker span.fresh-lead").length === 1);
 const tick = await p.textContent("#ticker");
-ok(!tick.includes("First sentence.") && tick.includes("Second sentence.") && tick.includes("Local line."), "presenter ticker shows last two finals only: " + JSON.stringify(tick.trim()));
+ok(
+  tick.includes("First sentence.") && tick.includes("Second sentence.") && tick.includes("Local line.") &&
+    (await p.$$eval("#ticker .fresh-accent", (n) => n.length)) === 0,
+  "live console ticker shows rolling history (4 lines) with calm 3-state text (no competing fresh-accent box): " + JSON.stringify(tick.trim()),
+);
 const count = await push({ text: "", final: false });
 ok(count.listeners === 2, "server sees 2 listeners (presenter + audience): " + count.listeners);
 await p.evaluate(() => push({ ping: true }));
@@ -158,8 +171,42 @@ await m.evaluate(() => { document.body.classList.add("live", "started"); documen
 await new Promise((r) => setTimeout(r, 260));
 await m.screenshot({ path: `${SHOTS}/mic.png` });
 
-// End talk
+// End talk: single click arms 2-step confirmation without killing the room; Space disarms & pauses (never ends!); Escape disarms & blurs; two clicks end cleanly
 await p.click("#stopBtn");
+ok(
+  (await p.textContent("#stopBtn")) === "End talk?" &&
+    (await p.$eval("#stopBtn", (b) => b.classList.contains("armed"))) &&
+    (await a.textContent("#state")) === "Live",
+  "first click on End arms 'End talk?' without killing the live room",
+);
+await p.keyboard.press("Space");
+await p.waitForFunction(() => document.querySelector("#pauseBtn").textContent === "Resume");
+ok(
+  (await p.textContent("#stopBtn")) === "End" &&
+    (await a.$eval("#endCard", (c) => c.hidden)) &&
+    (await a.textContent("#state")) !== "Talk ended",
+  "pressing Space while End is armed disarms End and pauses mic (never ends talk!)",
+);
+await p.keyboard.press("Space");
+await p.waitForFunction(() => document.querySelector("#pauseBtn").textContent === "Pause");
+await p.click("#stopBtn");
+await p.keyboard.press("Escape");
+ok(
+  (await p.textContent("#stopBtn")) === "End" &&
+    !(await p.$eval("#stopBtn", (b) => b.classList.contains("armed"))),
+  "Escape disarms End confirmation cleanly",
+);
+await p.keyboard.press("Space");
+await p.waitForFunction(() => document.querySelector("#pauseBtn").textContent === "Resume");
+ok(
+  (await p.textContent("#stopBtn")) === "End" &&
+    (await a.$eval("#endCard", (c) => c.hidden)) &&
+    (await a.textContent("#state")) !== "Talk ended",
+  "pressing Space after Escape disarm pauses mic instead of re-arming End",
+);
+await p.keyboard.press("Space");
+await p.waitForFunction(() => document.querySelector("#pauseBtn").textContent === "Pause");
+await endTalk();
 await a.waitForFunction(() => !document.querySelector("#endCard").hidden);
 ok(true, "audience got end card");
 // Verify [hidden] buttons inside #endCard are genuinely NOT visible (no dead Share / Copy kept / Quote card leaks!)
@@ -175,7 +222,7 @@ ok(!(await p.isVisible(".ticker-dock")) && (await p.textContent("#ticker")).trim
 await p.click("#startBtn");
 await p.waitForSelector("#stopBtn:not([hidden])");
 ok((await p.textContent("#ticker")).trim() === "", "second talk starts with empty ticker");
-await p.click("#stopBtn");
+await endTalk();
 
 // Audience opens a dead room. This browser read that room earlier, so the saved copy comes back;
 // a browser that never saw it gets a plain "Room closed" with no card.
@@ -204,7 +251,9 @@ await p.click('#optionsModal [data-pref="size"] [data-v="50px"]');
 await p.click('#optionsModal [data-pref="style"] [data-v="hemingway"]');
 await p.click('#optionsModal [data-pref="flow"] [data-v="settled"]');
 const tk = await p.$eval("#ticker", (t) => ({ face: t.dataset.face, flow: t.dataset.flow, ring: t.dataset.ring, style: t.dataset.style, ff: getComputedStyle(t).fontFamily, fw: getComputedStyle(t).fontWeight, depth: t.style.getPropertyValue("--ticker-depth") }));
+const optPrev = await p.$eval("#optLivePreview", (el) => ({ style: el.dataset.style, ring: el.dataset.ring, flow: el.dataset.flow }));
 ok(tk.style === "hemingway" && tk.face === "fraunces" && tk.ff.includes("Fraunces") && tk.fw === "400" && tk.depth === "3" && tk.flow === "settled" && tk.ring === "clay", "style preset carries face, weight and frame: " + JSON.stringify(tk));
+ok(optPrev.style === "hemingway" && optPrev.ring === "clay" && optPrev.flow === "settled", "Options live preview mirrors chosen look immediately: " + JSON.stringify(optPrev));
 // Verify Options modal Flow segmented control never overflows its container!
 const moreClean = await p.evaluate(() => {
   const seg = document.querySelector("#optionsModal .opt-flow");
@@ -309,7 +358,7 @@ ok(true, "speaker transition renders .speaker-tag badge on reader");
 // prose() parity between presenter and audience across speaker turns
 const [pProse, aProse] = await Promise.all([p.evaluate(() => prose(transcript, transcriptTimes, transcriptSpeakers, true)), a2.evaluate(() => prose(true))]);
 ok(pProse === aProse && pProse.includes("**Host:** Panel question."), "presenter and audience prose() match on speaker transitions");
-await p.click("#stopBtn");
+await endTalk();
 await a2.waitForFunction(() => !document.querySelector("#endCard").hidden);
 ok((await a2.textContent("#state")) === "Talk ended", "ends with 'Talk ended'");
 ok((await a2.$$eval(".confetti", (n) => n.length)) === 0, "no confetti anywhere");
@@ -370,7 +419,7 @@ await tkp.setViewportSize({ width: 1280, height: 200 });
 await tkp.goto(`${base}/ticker/${roomJ}?style=paper&face=inter&weight=500&depth=1&flow=settled&ring=lilac`);
 await tkp.waitForFunction(() => document.querySelector("#ticker").textContent.includes("Typed by hand"));
 const tkst = await tkp.evaluate(() => ({ style: document.body.dataset.style, ff: getComputedStyle(document.body).fontFamily, fw: getComputedStyle(document.body).fontWeight, bg: getComputedStyle(document.body).backgroundColor, prev: document.querySelectorAll(".prev").length }));
-ok(tkst.style === "paper" && tkst.ff.includes("Inter") && tkst.fw === "500" && tkst.bg === "rgb(251, 241, 228)" && tkst.prev === 0, "standalone ticker honours query prefs: " + JSON.stringify(tkst));
+ok(tkst.style === "paper" && tkst.ff.includes("Inter") && tkst.fw === "500" && tkst.bg === "rgb(255, 253, 247)" && tkst.prev === 0, "standalone ticker honours query prefs: " + JSON.stringify(tkst));
 await p.click("#typed"); await p.keyboard.type("half a"); await new Promise((r) => setTimeout(r, 400));
 ok((await tkp.$eval(".interim", (e) => getComputedStyle(e).display)) === "none", "settled ticker hides typed interim");
 await p.keyboard.press("Enter");
@@ -385,7 +434,7 @@ await p.screenshot({ path: `${SHOTS}/presenter-join.png` });
 await p.click('.stage-controls [data-pref="style"] [data-v="paper"]');
 ok((await p.$eval("#ticker", (t) => t.dataset.style)) === "paper", "console ticker switches to paper");
 await p.click('.stage-controls [data-pref="style"] [data-v="ink"]');
-await p.click("#stopBtn");
+await endTalk();
 await tkp.waitForFunction(() => document.querySelector("#ticker").classList.contains("over"));
 ok(true, "standalone ticker notices the end");
 await p.waitForFunction((prev) => {
@@ -450,7 +499,7 @@ await p.click("body", { position: { x: 5, y: 5 } });
 await p.keyboard.press("Space");
 await p.waitForFunction(() => paused === false);
 ok(await p.evaluate(() => paused === false && window.__rec().started === true), "space resumes the laptop mic even while the phone is live (presenter's call)");
-await p.click("#stopBtn");
+await endTalk();
 ok((await p.textContent("#micSource")) === "Laptop mic", "labels reset after the talk");
 
 // ---- Transcript survives: on the phone, on the console, through a reload
@@ -487,7 +536,7 @@ ok(dl.suggestedFilename().startsWith("persist-101-") && dl.suggestedFilename().e
 const md = await (await import("node:fs/promises")).readFile(await dl.path(), "utf8");
 ok(md.startsWith("# Persist 101") && md.includes("Sentence number 60.") && md.includes("After the reload."), "markdown has the heading and every line");
 // end the talk; the reader page and a fresh visit both keep it
-await p.click("#stopBtn");
+await endTalk();
 await ap.waitForFunction(() => !document.querySelector("#endCard").hidden);
 ok((await p.textContent("#transcriptStat")).includes("saved on this machine") && !(await p.$eval("#saveTxTxt", (b) => b.disabled)) && await p.isVisible("#wrapSummary"), "console wrap card & export work after End talk");
 const [dl2] = await Promise.all([p.waitForEvent("download"), p.click("#wrapTxtBtn")]);
@@ -564,7 +613,36 @@ await ar.click("#lightbox");
 await p.click("#assetTray .tray-thumb");
 await ar.waitForFunction(() => document.querySelectorAll("#feed figure.catch").length === 0);
 ok(true, "pulling a picture back removes it from the phones");
-await p.click("#stopBtn");
+// Presenter Wi-Fi hiccup replay queue: a final spoken during a brief relay blip stays visible locally (even across an SSE reconnect backlog!) and replays to phones with zero duplication
+const txBeforeDrop = await p.evaluate(() => transcript.length);
+await p.evaluate(async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.__realFetch = realFetch;
+  globalThis.fetch = (url, opts) => {
+    if (String(url).includes("/api/room/") && opts?.method === "POST") return Promise.reject(new TypeError("offline blip"));
+    return realFetch(url, opts);
+  };
+  await pushFinalWithReplay({ text: "Survived a wifi blip.", final: true, source: "mic" });
+  globalThis.fetch = realFetch;
+});
+ok(
+  (await p.evaluate(() => transcript.includes("Survived a wifi blip.") && unsentFinals.length === 1)),
+  "offline final lands locally and queues for replay",
+);
+// Simulate an SSE reconnect delivering server backlog BEFORE flush runs: offline line must NOT vanish from #ticker!
+await p.evaluate(() => {
+  listenToRoomStream(room.id, room.hostSig || "");
+});
+await ar.waitForFunction(() => [...document.querySelectorAll("#feed p.line")].some((n) => n.textContent === "Survived a wifi blip."));
+await new Promise((r) => setTimeout(r, 300));
+ok(
+  (await p.evaluate((before) =>
+    transcript.length === before + 1 &&
+    unsentFinals.length === 0 &&
+    document.querySelector("#ticker").textContent.includes("Survived a wifi blip."), txBeforeDrop)),
+  "replayed offline final survives SSE reconnect, reaches audience phones, stays on ticker, and never duplicates",
+);
+await endTalk();
 await ar.waitForFunction(() => !document.querySelector("#endCard").hidden);
 // pointer drag-to-reorder on kept quote handle + keyboard Move Up/Down + reload persistence
 const qHandles = await ar.$$("#keptQuotes .quote-handle");
@@ -621,6 +699,16 @@ ok(
 );
 await mm.close();
 
+// Event Pass modal: Have a pass code? toggle expands #passCodeRow cleanly
+await p.evaluate(() => sessionStorage.removeItem("st-dg-pass"));
+await p.click("#buyPassBtn");
+await p.waitForSelector("#passModal.open");
+ok(await p.$eval("#passCodeRow", (r) => r.hidden), "Event Pass modal keeps pass-code input collapsed by default");
+await p.click("#togglePassCodeBtn");
+ok(!(await p.$eval("#passCodeRow", (r) => r.hidden)), "Have a pass code? toggle expands pass-code input inline");
+await p.keyboard.press("Escape");
+ok(!(await p.$eval("#passModal", (m) => m.classList.contains("open"))), "Escape closes Event Pass modal");
+
 // ---- Studio speech through the relay (Wizard of Oz: zero engine dropdown, auto-engages when pass/studio key is present!)
 await p.evaluate(() => sessionStorage.setItem("st-dg-pass", "studio-test-pass"));
 await p.reload();
@@ -643,7 +731,7 @@ ok(await p.evaluate(() => transcript.join("|")) === "Hello from the relay.|Secon
 await p.click("#pauseBtn");
 await p.waitForFunction(() => document.querySelector("#micSource").textContent === "Laptop mic paused");
 ok(true, "pause stops the audio link");
-await p.click("#stopBtn");
+await endTalk();
 await p.screenshot({ path: `${SHOTS}/presenter-trim.png` });
 
 // ---- On-device offline model load state stays honest through download, warmup, ready, and mid-load abort
@@ -709,10 +797,20 @@ await od.evaluate(() => window.__odCalls[1].finish());
 await od.waitForFunction(() => document.querySelector("#liveText").textContent === "Live");
 ok(
   (await od.textContent("#micSource")) === "Laptop mic · Offline" &&
-    (await od.textContent("#monitorPrompt")) === "Listening on Laptop mic · Offline — speak or type below",
+    (await od.textContent("#monitorPrompt")) === "Listening on Laptop mic · Offline. Speak or type below.",
   "on-device ready hands off cleanly to Live · Laptop mic · Offline",
 );
-await od.click("#stopBtn");
+// Pre-permission mic honesty: while awaiting browser mic permission, never claim Listening prematurely (even past 3s silenceInterval!)
+await od.evaluate(() => { setAwaitingMicPermission(true); setWarmingUp(true); });
+await new Promise((r) => setTimeout(r, 3200));
+ok(
+  (await od.textContent("#liveText")) === "Allow mic" &&
+    (await od.textContent("#monitorPrompt")).includes("Allow mic to start listening"),
+  "pre-permission mic state stays honest past 1.2s warmup and 3s silenceInterval",
+);
+await od.evaluate(() => { setAwaitingMicPermission(false); setWarmingUp(false); });
+await od.waitForFunction(() => document.querySelector("#liveText").textContent === "Live");
+await endTalk(od);
 await od.close();
 
 // ---- Demo: signed noise until the phone scans, then typing lands on it
@@ -723,7 +821,15 @@ await lap.waitForFunction(() => document.querySelector("#link").dataset.url);
 const demoUrl = await lap.$eval("#link", (e) => e.dataset.url);
 ok(/\/live\/d[0-9a-f]{12}\?s=/.test(demoUrl) && await lap.isVisible("#qr svg"), "demo shows a signed QR: " + demoUrl.split("/live/")[1].slice(0, 20));
 const demoId = demoUrl.split("/live/")[1].split("?")[0];
-ok((await (await fetch(`${base}/api/room/${demoId}`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status) === 404, "room doesn't exist before the scan");
+ok((await (await fetch(`${base}/api/room/${demoId}`, { method: "POST", headers: { "content-type": "application/json", body: "{}" } })).status) === 404, "room doesn't exist before the scan");
+// Desktop local sandbox + live mini phone preview works immediately before any phone scans (and keeps room unmaterialised)
+await lap.click("#chipPhone");
+await lap.waitForFunction(() => document.querySelector("#demoCard").dataset.tab === "phone" && document.querySelector("#miniPhoneFeed").textContent.includes("front-row seat"));
+ok(
+  (await (await fetch(`${base}/api/room/${demoId}`, { method: "POST", headers: { "content-type": "application/json", body: "{}" } })).status) === 404,
+  "demo local sandbox + Phone preview work in 1 click without allocating a server room before scan",
+);
+await lap.click("#tabQrBtn");
 await lap.screenshot({ path: `${SHOTS}/demo-waiting.png` });
 const ph = await dctx.newPage(); track(ph, "demo-phone");
 await ph.setViewportSize({ width: 390, height: 800 });

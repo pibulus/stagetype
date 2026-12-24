@@ -1,5 +1,6 @@
 // StageType Event Passes: Square quick-pay checkout, HMAC webhook verification,
-// order-status podium fallback, and first-use clock activation (3h / 24h / 72h).
+// order-status podium fallback, first-use clock activation (4h / 24h / 72h),
+// and per-pass active-speech + concurrent-room abuse guards.
 // Zero external dependencies. Uses atomic JSON files when STAGETYPE_DATA_DIR is set,
 // or an isolated in-memory Map in unit tests.
 
@@ -10,6 +11,8 @@ export type PassTier = {
   name: string;
   label: string;
   hours: number;
+  maxActiveAudioSec: number;
+  maxConcurrentRooms: number;
   priceMinor: number;
   displayPrice: string;
   summary: string;
@@ -18,20 +21,24 @@ export type PassTier = {
 export const PASS_TIERS: Record<TierId, PassTier> = {
   meetup: {
     id: "meetup",
-    name: "StageType Meetup Pass (3h)",
+    name: "StageType Meetup Pass (4h)",
     label: "Meetup Pass",
-    hours: 3,
-    priceMinor: 500,
-    displayPrice: "A$5",
-    summary: "3 hours · single talk, lecture, or evening meetup",
+    hours: 4,
+    maxActiveAudioSec: 3 * 3600, // up to 3h active speaking inside the 4h window
+    maxConcurrentRooms: 2,
+    priceMinor: 900,
+    displayPrice: "A$9",
+    summary: "4 hours · single talk, soundcheck, or evening meetup",
   },
   day: {
     id: "day",
     name: "StageType Day Pass (24h)",
     label: "Day Pass",
     hours: 24,
-    priceMinor: 1200,
-    displayPrice: "A$12",
+    maxActiveAudioSec: 12 * 3600, // up to 12h active speaking inside the 24h window
+    maxConcurrentRooms: 3,
+    priceMinor: 1900,
+    displayPrice: "A$19",
     summary: "24 hours · full workshop, conference track, or class day",
   },
   weekend: {
@@ -39,8 +46,10 @@ export const PASS_TIERS: Record<TierId, PassTier> = {
     name: "StageType Weekend Pass (72h)",
     label: "Weekend Pass",
     hours: 72,
-    priceMinor: 2400,
-    displayPrice: "A$24",
+    maxActiveAudioSec: 30 * 3600, // up to 30h active speaking inside the 72h window
+    maxConcurrentRooms: 3,
+    priceMinor: 3900,
+    displayPrice: "A$39",
     summary: "72 hours · multi-day summit, festival, or weekend services",
   },
 };
@@ -74,6 +83,7 @@ export type PassRecord = {
   issuedAt: number;
   activatedAt: number | null;
   expiresAt: number | null;
+  activeAudioSec?: number;
 };
 
 const PASS_ALPHABET = "ABCDEFGHJKLMNPRSTUVWXYZ23456789";
@@ -81,14 +91,97 @@ const PASS_RE = /^ST-[A-HJ-NPR-Z2-9]{4}-[A-HJ-NPR-Z2-9]{4}$/;
 const COMPACT_RE = /^[A-HJ-NPR-Z2-9]{8}$/;
 const UNUSED_SHELF_MS = 180 * 24 * 60 * 60_000; // 180 days to start the clock
 const ORDER_POLL_MIN_MS = 3_000;
+const PASS_ROOM_LEASE_MS = 5 * 60_000; // room concurrency lease expires 5m after last Studio audio
 
 const enc = new TextEncoder();
 const memStore = new Map<string, string>();
+const activeRoomsByPass = new Map<string, Map<string, number>>(); // codeHash -> (roomId -> lastSeenMs)
+const passByRoom = new Map<string, string>(); // roomId -> codeHash
+const reservedAudioByPass = new Map<string, number>(); // codeHash -> in-flight reserved audio seconds
+const keyLocks = new Map<string, Promise<unknown>>();
+const pendingWrites = new Set<Promise<unknown>>();
 
 const env = (name: string): string => Deno.env.get(name)?.trim() ?? "";
 
+async function withKeyLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const prev = keyLocks.get(key) ?? Promise.resolve();
+  let release!: () => void;
+  const gate = new Promise<void>((r) => {
+    release = r;
+  });
+  const tail = prev.catch(() => {}).then(() => gate);
+  keyLocks.set(key, tail);
+  await prev.catch(() => {});
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (keyLocks.get(key) === tail) keyLocks.delete(key);
+  }
+}
+
+function trackWrite<T>(p: Promise<T>): Promise<T> {
+  pendingWrites.add(p);
+  p.finally(() => pendingWrites.delete(p));
+  return p;
+}
+
+export async function flushPendingWrites(): Promise<void> {
+  if (pendingWrites.size === 0) return;
+  await Promise.allSettled([...pendingWrites]);
+}
+
 export function resetMemoryStoreForTests(): void {
   memStore.clear();
+  activeRoomsByPass.clear();
+  passByRoom.clear();
+  reservedAudioByPass.clear();
+  keyLocks.clear();
+}
+
+export function releasePassRoom(roomId: string): void {
+  const hash = passByRoom.get(roomId);
+  if (!hash) return;
+  passByRoom.delete(roomId);
+  const leased = activeRoomsByPass.get(hash);
+  if (!leased) return;
+  leased.delete(roomId);
+  if (leased.size === 0) activeRoomsByPass.delete(hash);
+}
+
+export function touchPassRoom(roomId: string, now = Date.now()): void {
+  const hash = passByRoom.get(roomId);
+  if (!hash) return;
+  const leased = activeRoomsByPass.get(hash);
+  if (leased && leased.has(roomId)) leased.set(roomId, now);
+}
+
+export function sweepPassRooms(now = Date.now()): void {
+  for (const [hash, leased] of [...activeRoomsByPass]) {
+    for (const [rid, seenAt] of leased) {
+      if (now - seenAt > PASS_ROOM_LEASE_MS) {
+        leased.delete(rid);
+        if (passByRoom.get(rid) === hash) passByRoom.delete(rid);
+      }
+    }
+    if (leased.size === 0) activeRoomsByPass.delete(hash);
+  }
+}
+
+function prunePassRooms(hash: string, now: number): Map<string, number> {
+  let leased = activeRoomsByPass.get(hash);
+  if (!leased) {
+    leased = new Map();
+    activeRoomsByPass.set(hash, leased);
+    return leased;
+  }
+  for (const [rid, seenAt] of leased) {
+    if (now - seenAt > PASS_ROOM_LEASE_MS) {
+      leased.delete(rid);
+      if (passByRoom.get(rid) === hash) passByRoom.delete(rid);
+    }
+  }
+  return leased;
 }
 
 export function passSecret(): string {
@@ -203,8 +296,9 @@ async function storeGet<T>(key: string): Promise<T | null> {
   try {
     const raw = await Deno.readTextFile(`${dir}/${k}.json`);
     return JSON.parse(raw) as T;
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof Deno.errors.NotFound) return null;
+    throw err;
   }
 }
 
@@ -219,8 +313,13 @@ async function storeSet(key: string, value: unknown): Promise<void> {
   await Deno.mkdir(dir, { recursive: true });
   const target = `${dir}/${k}.json`;
   const tmp = `${target}.${randomId(8)}.tmp`;
-  await Deno.writeTextFile(tmp, body);
-  await Deno.rename(tmp, target);
+  try {
+    await Deno.writeTextFile(tmp, body);
+    await Deno.rename(tmp, target);
+  } catch (err) {
+    await Deno.remove(tmp).catch(() => {});
+    throw err;
+  }
 }
 
 // ---------- Square HTTP ----------
@@ -302,33 +401,41 @@ export async function createPassCheckout(opts: {
   return { ok: true, checkoutId, claimToken, checkoutUrl, tier };
 }
 
-async function fulfillCheckout(checkout: CheckoutRecord, now = Date.now()): Promise<{ code: string; pass: PassRecord }> {
+async function fulfillCheckoutLocked(checkout: CheckoutRecord, now = Date.now()): Promise<{ code: string; pass: PassRecord }> {
   const code = await derivePassCode(checkout.id);
   const idxKey = await passIndexKey(code);
-  let pass = await storeGet<PassRecord>(idxKey);
-  if (!pass) {
-    const tierMeta = PASS_TIERS[checkout.tier] ?? PASS_TIERS.meetup;
-    pass = {
-      codeHash: idxKey,
-      code,
-      checkoutId: checkout.id,
-      tier: checkout.tier,
-      label: tierMeta.label,
-      hours: checkout.hours,
-      durationMs: checkout.hours * 60 * 60_000,
-      issuedAt: now,
-      activatedAt: null,
-      expiresAt: null,
-    };
-    await storeSet(idxKey, pass);
-  }
-  if (checkout.status !== "paid" || checkout.code !== code) {
-    checkout.status = "paid";
-    checkout.code = code;
-    checkout.paidAt = checkout.paidAt ?? now;
-    await storeSet(`checkout_${checkout.id}`, checkout);
+  const pass = await withKeyLock(idxKey, async () => {
+    let rec = await storeGet<PassRecord>(idxKey);
+    if (!rec) {
+      const tierMeta = PASS_TIERS[checkout.tier] ?? PASS_TIERS.meetup;
+      rec = {
+        codeHash: idxKey,
+        code,
+        checkoutId: checkout.id,
+        tier: checkout.tier,
+        label: tierMeta.label,
+        hours: checkout.hours,
+        durationMs: checkout.hours * 60 * 60_000,
+        issuedAt: now,
+        activatedAt: null,
+        expiresAt: null,
+      };
+      await storeSet(idxKey, rec);
+    }
+    return rec;
+  });
+  const fresh = (await storeGet<CheckoutRecord>(`checkout_${checkout.id}`)) ?? checkout;
+  if (fresh.status !== "paid" || fresh.code !== code) {
+    fresh.status = "paid";
+    fresh.code = code;
+    fresh.paidAt = fresh.paidAt ?? now;
+    await storeSet(`checkout_${fresh.id}`, fresh);
   }
   return { code, pass };
+}
+
+function fulfillCheckout(checkout: CheckoutRecord, now = Date.now()): Promise<{ code: string; pass: PassRecord }> {
+  return withKeyLock(`checkout_${checkout.id}`, () => fulfillCheckoutLocked(checkout, now));
 }
 
 export async function verifySquareSignature(rawBody: string, sigHeader: string | null): Promise<boolean> {
@@ -398,15 +505,39 @@ export async function pollPassCheckout(
 
   // Podium resilience: if the presenter already returned from Square and the webhook is delayed,
   // check the Square Order directly (throttled to once every 3s per checkout).
-  if (
-    isPassCheckoutConfigured() &&
-    checkout.orderId &&
-    (!checkout.lastOrderCheckAt || now - checkout.lastOrderCheckAt >= ORDER_POLL_MIN_MS)
-  ) {
-    checkout.lastOrderCheckAt = now;
-    await storeSet(`checkout_${checkout.id}`, checkout);
+  const shouldPollOrder = await withKeyLock(`checkout_${checkout.id}`, async () => {
+    const fresh = await storeGet<CheckoutRecord>(`checkout_${checkout.id}`);
+    if (!fresh) return { paid: null as CheckoutRecord | null, pollOrderId: "" };
+    if (fresh.status === "paid" && fresh.code) return { paid: fresh, pollOrderId: "" };
+    if (
+      isPassCheckoutConfigured() &&
+      fresh.orderId &&
+      (!fresh.lastOrderCheckAt || now - fresh.lastOrderCheckAt >= ORDER_POLL_MIN_MS)
+    ) {
+      fresh.lastOrderCheckAt = now;
+      await storeSet(`checkout_${fresh.id}`, fresh);
+      return { paid: null, pollOrderId: fresh.orderId };
+    }
+    return { paid: null, pollOrderId: "" };
+  });
+
+  if (shouldPollOrder.paid && shouldPollOrder.paid.code) {
+    const tierMeta = PASS_TIERS[shouldPollOrder.paid.tier] ?? PASS_TIERS.meetup;
+    return {
+      status: 200,
+      body: {
+        status: "paid",
+        code: shouldPollOrder.paid.code,
+        tier: shouldPollOrder.paid.tier,
+        label: tierMeta.label,
+        hours: shouldPollOrder.paid.hours,
+      },
+    };
+  }
+
+  if (shouldPollOrder.pollOrderId) {
     try {
-      const ordRes = await squareFetch("GET", `/v2/orders/${encodeURIComponent(checkout.orderId)}`);
+      const ordRes = await squareFetch("GET", `/v2/orders/${encodeURIComponent(shouldPollOrder.pollOrderId)}`);
       const order = ordRes.data.order as Record<string, unknown> | undefined;
       const state = typeof order?.state === "string" ? order.state : "";
       const tenders = Array.isArray(order?.tenders) ? order.tenders as Record<string, unknown>[] : [];
@@ -435,13 +566,17 @@ export async function inspectPass(
   now = Date.now(),
 ): Promise<{
   valid: boolean;
+  code?: string;
   expired?: boolean;
+  limitReached?: boolean;
   tier?: TierId;
   label?: string;
   hours?: number;
   activated?: boolean;
   expiresAt?: number | null;
   remainingMs?: number;
+  activeAudioSec?: number;
+  maxActiveAudioSec?: number;
 }> {
   if (!hasPassSecret()) return { valid: false };
   const canonical = normalizePassCode(rawCode);
@@ -449,54 +584,193 @@ export async function inspectPass(
   const idxKey = await passIndexKey(canonical);
   const pass = await storeGet<PassRecord>(idxKey);
   if (!pass) return { valid: false };
+  const tierMeta = PASS_TIERS[pass.tier] ?? PASS_TIERS.meetup;
+  const usedSec = Math.max(0, pass.activeAudioSec ?? 0);
 
   if (pass.activatedAt === null || pass.expiresAt === null) {
-    if (now - pass.issuedAt > UNUSED_SHELF_MS) return { valid: false, expired: true };
+    if (now - pass.issuedAt > UNUSED_SHELF_MS) return { valid: false, code: canonical, expired: true };
     return {
       valid: true,
+      code: canonical,
       tier: pass.tier,
       label: pass.label,
       hours: pass.hours,
       activated: false,
       expiresAt: null,
       remainingMs: pass.durationMs,
+      activeAudioSec: usedSec,
+      maxActiveAudioSec: tierMeta.maxActiveAudioSec,
     };
   }
   if (now >= pass.expiresAt) {
-    return { valid: false, expired: true, tier: pass.tier, label: pass.label, hours: pass.hours };
+    return { valid: false, code: canonical, expired: true, tier: pass.tier, label: pass.label, hours: pass.hours };
+  }
+  if (usedSec >= tierMeta.maxActiveAudioSec) {
+    return {
+      valid: false,
+      code: canonical,
+      expired: true,
+      limitReached: true,
+      tier: pass.tier,
+      label: pass.label,
+      hours: pass.hours,
+      activeAudioSec: usedSec,
+      maxActiveAudioSec: tierMeta.maxActiveAudioSec,
+    };
   }
   return {
     valid: true,
+    code: canonical,
     tier: pass.tier,
     label: pass.label,
     hours: pass.hours,
     activated: true,
     expiresAt: pass.expiresAt,
     remainingMs: pass.expiresAt - now,
+    activeAudioSec: usedSec,
+    maxActiveAudioSec: tierMeta.maxActiveAudioSec,
   };
 }
 
 export async function validateAndActivatePass(
   rawCode: string,
   now = Date.now(),
+  opts: { roomId?: string; audioSecDelta?: number; activate?: boolean; reserveAudioSec?: number } = {},
 ): Promise<
-  | { ok: true; remainingMs: number; tier: TierId; label: string; expiresAt: number }
-  | { ok: false; reason: "invalid" | "expired" }
+  | {
+    ok: true;
+    code: string;
+    remainingMs: number;
+    remainingAudioSec: number;
+    reservedSec: number;
+    tier: TierId;
+    label: string;
+    expiresAt: number | null;
+  }
+  | { ok: false; reason: "invalid" | "expired" | "limit" | "busy" }
 > {
   if (!hasPassSecret()) return { ok: false, reason: "invalid" };
   const canonical = normalizePassCode(rawCode);
   if (!canonical) return { ok: false, reason: "invalid" };
   const idxKey = await passIndexKey(canonical);
-  const pass = await storeGet<PassRecord>(idxKey);
-  if (!pass) return { ok: false, reason: "invalid" };
 
-  if (pass.activatedAt === null || pass.expiresAt === null) {
-    if (now - pass.issuedAt > UNUSED_SHELF_MS) return { ok: false, reason: "expired" };
-    pass.activatedAt = now;
-    pass.expiresAt = now + pass.durationMs;
-    await storeSet(idxKey, pass);
-    return { ok: true, remainingMs: pass.durationMs, tier: pass.tier, label: pass.label, expiresAt: pass.expiresAt };
+  return await trackWrite(withKeyLock(idxKey, async () => {
+    const pass = await storeGet<PassRecord>(idxKey);
+    if (!pass) return { ok: false, reason: "invalid" } as const;
+
+    const tierMeta = PASS_TIERS[pass.tier] ?? PASS_TIERS.meetup;
+    const shouldActivate = opts.activate !== false;
+    let dirty = false;
+
+    if (pass.activatedAt === null || pass.expiresAt === null) {
+      if (now - pass.issuedAt > UNUSED_SHELF_MS) return { ok: false, reason: "expired" } as const;
+      if (shouldActivate) {
+        pass.activatedAt = now;
+        pass.expiresAt = now + pass.durationMs;
+        dirty = true;
+      }
+    } else if (now >= pass.expiresAt) {
+      return { ok: false, reason: "expired" } as const;
+    }
+
+    const usedSec = Math.max(0, pass.activeAudioSec ?? 0);
+    const reserved = Math.max(0, reservedAudioByPass.get(idxKey) ?? 0);
+    if (usedSec + reserved >= tierMeta.maxActiveAudioSec) {
+      return { ok: false, reason: "limit" } as const;
+    }
+
+    if (opts.roomId) {
+      const leased = prunePassRooms(idxKey, now);
+      if (!leased.has(opts.roomId) && leased.size >= tierMeta.maxConcurrentRooms) {
+        return { ok: false, reason: "busy" } as const;
+      }
+      const prevHash = passByRoom.get(opts.roomId);
+      if (prevHash && prevHash !== idxKey) releasePassRoom(opts.roomId);
+      leased.set(opts.roomId, now);
+      passByRoom.set(opts.roomId, idxKey);
+    }
+
+    const delta = typeof opts.audioSecDelta === "number" && Number.isFinite(opts.audioSecDelta) && opts.audioSecDelta > 0
+      ? Math.min(3600, opts.audioSecDelta)
+      : 0;
+    if (delta > 0) {
+      pass.activeAudioSec = Number((usedSec + delta).toFixed(2));
+      if (pass.activatedAt === null || pass.expiresAt === null) {
+        pass.activatedAt = now;
+        pass.expiresAt = now + pass.durationMs;
+      }
+      dirty = true;
+    }
+
+    const reqReserve = typeof opts.reserveAudioSec === "number" && Number.isFinite(opts.reserveAudioSec) && opts.reserveAudioSec > 0
+      ? Math.min(3600, opts.reserveAudioSec)
+      : 0;
+    const availAfterDelta = Math.max(0, tierMeta.maxActiveAudioSec - (pass.activeAudioSec ?? usedSec) - reserved);
+    const grantedReserve = reqReserve > 0 ? Math.min(reqReserve, availAfterDelta) : 0;
+    if (grantedReserve > 0) {
+      reservedAudioByPass.set(idxKey, Number((reserved + grantedReserve).toFixed(2)));
+    }
+
+    if (dirty) await storeSet(idxKey, pass);
+
+    const remainingAudioSec = Math.max(
+      0,
+      tierMeta.maxActiveAudioSec - (pass.activeAudioSec ?? usedSec) - (reserved + grantedReserve),
+    );
+    const remainingMs = pass.expiresAt !== null ? Math.max(0, pass.expiresAt - now) : pass.durationMs;
+    return {
+      ok: true,
+      code: canonical,
+      remainingMs,
+      remainingAudioSec,
+      reservedSec: grantedReserve,
+      tier: pass.tier,
+      label: pass.label,
+      expiresAt: pass.expiresAt,
+    } as const;
+  }));
+}
+
+export async function releasePassReservation(rawCode: string, reservedSec: number): Promise<void> {
+  if (!hasPassSecret() || !Number.isFinite(reservedSec) || reservedSec <= 0) return;
+  const canonical = normalizePassCode(rawCode);
+  if (!canonical) return;
+  const idxKey = await passIndexKey(canonical);
+  const cur = reservedAudioByPass.get(idxKey) ?? 0;
+  const next = Number(Math.max(0, cur - reservedSec).toFixed(2));
+  if (next <= 0) reservedAudioByPass.delete(idxKey);
+  else reservedAudioByPass.set(idxKey, next);
+}
+
+export async function recordPassAudio(
+  rawCode: string,
+  seconds: number,
+  now = Date.now(),
+  releaseReservedSec = 0,
+): Promise<{ ok: boolean; limitReached: boolean }> {
+  if (!hasPassSecret() || !Number.isFinite(seconds) || seconds <= 0) {
+    if (releaseReservedSec > 0) await releasePassReservation(rawCode, releaseReservedSec);
+    return { ok: false, limitReached: false };
   }
-  if (now >= pass.expiresAt) return { ok: false, reason: "expired" };
-  return { ok: true, remainingMs: pass.expiresAt - now, tier: pass.tier, label: pass.label, expiresAt: pass.expiresAt };
+  const canonical = normalizePassCode(rawCode);
+  if (!canonical) return { ok: false, limitReached: false };
+  const idxKey = await passIndexKey(canonical);
+  return await trackWrite(withKeyLock(idxKey, async () => {
+    if (releaseReservedSec > 0) {
+      const cur = reservedAudioByPass.get(idxKey) ?? 0;
+      const next = Number(Math.max(0, cur - releaseReservedSec).toFixed(2));
+      if (next <= 0) reservedAudioByPass.delete(idxKey);
+      else reservedAudioByPass.set(idxKey, next);
+    }
+    const pass = await storeGet<PassRecord>(idxKey);
+    if (!pass) return { ok: false, limitReached: false };
+    const tierMeta = PASS_TIERS[pass.tier] ?? PASS_TIERS.meetup;
+    pass.activeAudioSec = Number((Math.max(0, pass.activeAudioSec ?? 0) + Math.min(tierMeta.maxActiveAudioSec, seconds)).toFixed(2));
+    if (pass.activatedAt === null || pass.expiresAt === null) {
+      pass.activatedAt = now;
+      pass.expiresAt = now + pass.durationMs;
+    }
+    await storeSet(idxKey, pass);
+    return { ok: true, limitReached: pass.activeAudioSec >= tierMeta.maxActiveAudioSec };
+  }));
 }

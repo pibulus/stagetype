@@ -15,6 +15,7 @@ type Chunk = {
   phone?: unknown;
   paused?: unknown;
   links?: unknown;
+  cid?: unknown;
 };
 type Source = "mic" | "phone" | "typed";
 const SOURCES = new Set<string>(["mic", "phone", "typed"]);
@@ -31,12 +32,14 @@ type Room = {
   links: string[]; // presenter-pinned take-home URLs (slides, repo, reading list)
   lines: string[]; // finalized sentences, the backlog late joiners get
   speakers: string[]; // optional speaker label per line ("" when untagged), aligned with `lines`
+  seenCids: Set<string>; // bounded recent client final ids for idempotent Wi-Fi replay
   offset: number; // how many lines have been shifted out of `lines` (so seq = offset + index)
   phone: { live: boolean; seen: number }; // aggregate lapel mic state: live while any paired phone heartbeats
   phones: Map<string, number>; // active phone session IDs -> last heartbeat timestamp (up to MAX_PHONES)
   demo?: number; // demo rooms only: when they expire. Small, short, typing and browser speech only.
   closed: boolean;
   audioSessions: Set<() => void>;
+  inflightTranscribe: number;
   listeners: Set<Listener>;
   assets: Map<string, Asset>;
   assetBytes: number;
@@ -68,6 +71,7 @@ const PUSH_LIMIT_PER_SEC = 120;
 export const cleanSpeaker = (raw: unknown): string =>
   typeof raw === "string" ? raw.slice(0, 128).replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, MAX_SPEAKER) : "";
 const cleanPhoneId = (raw: unknown): string => typeof raw === "string" && /^[a-z0-9_-]{1,32}$/i.test(raw) ? raw : "default";
+const cleanCid = (raw: unknown): string => typeof raw === "string" && /^[a-z0-9_:-]{1,64}$/i.test(raw) ? raw : "";
 const cleanLang = (raw: unknown): string =>
   typeof raw === "string" ? (raw.trim().match(/^[A-Za-z]{2,3}(-[A-Za-z]{2,8})*$/)?.[0] ?? "") : "";
 export function cleanLinks(raw: unknown): string[] {
@@ -117,6 +121,9 @@ const MAX_WS_QUEUE_BYTES = 524_288;
 const MAX_PENDING_CHARS = 4_000;
 const MAX_DEEPGRAM_SESSIONS = 8;
 const MAX_DEEPGRAM_SESSIONS_PER_ROOM = 2; // brief handoff overlap between laptop and phone is allowed
+const MAX_INFLIGHT_TRANSCRIBE = 12;
+const MAX_INFLIGHT_TRANSCRIBE_PER_ROOM = 2;
+const MAX_SEEN_CIDS = 200;
 const DEEPGRAM_SESSION_MAX_MS = 4 * 60 * 60_000;
 const ROOM_CREATE_WINDOW_MS = 60_000;
 const ROOM_CREATE_LIMIT = 10;
@@ -265,6 +272,33 @@ const passCheckoutBuckets = new Map<string, RateBucket>();
 const passPollBuckets = new Map<string, RateBucket>();
 let globalAssetBytes = 0;
 let totalListeners = 0;
+let globalInflightTranscribe = 0;
+
+// Validate canonical 44-byte 16 kHz mono 16-bit PCM WAV header so compressed codecs cannot bypass audio metering.
+export function validateCanonicalWav16k(bytes: Uint8Array): number | null {
+  if (bytes.length < 44) return null;
+  if (
+    bytes[0] !== 0x52 || bytes[1] !== 0x49 || bytes[2] !== 0x46 || bytes[3] !== 0x46 || // RIFF
+    bytes[8] !== 0x57 || bytes[9] !== 0x41 || bytes[10] !== 0x56 || bytes[11] !== 0x45 || // WAVE
+    bytes[12] !== 0x66 || bytes[13] !== 0x6d || bytes[14] !== 0x74 || bytes[15] !== 0x20 || // fmt
+    bytes[36] !== 0x64 || bytes[37] !== 0x61 || bytes[38] !== 0x74 || bytes[39] !== 0x61 // data
+  ) return null;
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const fmtSize = v.getUint32(16, true);
+  const audioFormat = v.getUint16(20, true);
+  const channels = v.getUint16(22, true);
+  const sampleRate = v.getUint32(24, true);
+  const byteRate = v.getUint32(28, true);
+  const blockAlign = v.getUint16(32, true);
+  const bitsPerSample = v.getUint16(34, true);
+  const dataSize = v.getUint32(40, true);
+  if (
+    fmtSize !== 16 || audioFormat !== 1 || channels !== 1 ||
+    sampleRate !== 16_000 || byteRate !== 32_000 || blockAlign !== 2 || bitsPerSample !== 16 ||
+    dataSize !== bytes.length - 44
+  ) return null;
+  return dataSize / 32_000;
+}
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -447,12 +481,14 @@ function makeRoom(opts: { token: string; code: string; title: string; lang?: str
     links: opts.links ?? [],
     lines: [],
     speakers: [],
+    seenCids: new Set(),
     offset: 0,
     phone: { live: false, seen: 0 },
     phones: new Map(),
     ...(opts.demo !== undefined ? { demo: opts.demo } : {}),
     closed: false,
     audioSessions: new Set(),
+    inflightTranscribe: 0,
     listeners: new Set(),
     assets: new Map(),
     assetBytes: 0,
@@ -522,15 +558,24 @@ function send(room: Room, event: string, data: unknown) {
 // The one way words enter a room. HTTP pushes and relay-side speech engines both come through here.
 function pushChunk(
   room: Room,
-  chunk: { text: string; final: boolean; source: Source; speaker?: string; phoneId?: string; touchPhone?: boolean },
-) {
+  chunk: { text: string; final: boolean; source: Source; speaker?: string; phoneId?: string; touchPhone?: boolean; cid?: string },
+): boolean {
   const text = chunk.text.trim().slice(0, MAX_CHUNK);
   const speaker = cleanSpeaker(chunk.speaker);
+  const cid = cleanCid(chunk.cid);
   room.touched = Date.now();
   if (chunk.source === "phone" && chunk.touchPhone !== false) {
     touchPhone(room, chunk.phoneId ?? "default", true, room.touched);
   }
   if (chunk.final) {
+    if (cid) {
+      if (room.seenCids.has(cid)) return false;
+      room.seenCids.add(cid);
+      if (room.seenCids.size > MAX_SEEN_CIDS) {
+        const oldest = room.seenCids.values().next().value;
+        if (oldest) room.seenCids.delete(oldest);
+      }
+    }
     if (text) {
       room.lines.push(text);
       room.speakers.push(speaker);
@@ -539,13 +584,20 @@ function pushChunk(
         room.speakers.shift();
         room.offset++;
       }
-      send(room, "final", { text, seq: room.offset + room.lines.length, source: chunk.source, ...(speaker ? { speaker } : {}) });
+      send(room, "final", {
+        text,
+        seq: room.offset + room.lines.length,
+        source: chunk.source,
+        ...(speaker ? { speaker } : {}),
+        ...(cid ? { cid } : {}),
+      });
     } else {
       send(room, "interim", { text: "", source: chunk.source, ...(speaker ? { speaker } : {}) });
     }
   } else {
     send(room, "interim", { text, source: chunk.source, ...(speaker ? { speaker } : {}) });
   }
+  return true;
 }
 
 function base64(bytes: Uint8Array): string {
@@ -651,6 +703,7 @@ function endRoom(key: string, room: Room) {
   room.assetBytes = 0;
   room.assets.clear();
   if (room.code) codes.delete(room.code);
+  passes.releasePassRoom(key);
   rooms.delete(key);
 }
 
@@ -1044,136 +1097,181 @@ Sitemap: ${origin}/sitemap.xml
   const turboPost = path.match(/^\/api\/room\/([a-z0-9]+)\/transcribe$/);
   if (turboPost && req.method === "POST") {
     if (req.headers.get("sec-fetch-site") === "cross-site") return json({ error: "cross-site refused" }, 403);
+    if (!rooms.has(turboPost[1]) && activeLobby(turboPost[1])) {
+      const derived = await noise.derive(SECRET, turboPost[1], "lobby-write");
+      if (tokenOk(req.headers.get("authorization"), derived)) await materialiseLobby(turboPost[1]);
+    }
     const r = rooms.get(turboPost[1]);
     if (!r) return json({ error: "room gone" }, 404);
     if (!tokenOk(req.headers.get("authorization"), r.token)) return json({ error: "nope" }, 403);
     if (r.demo) return json({ error: "not in the demo" }, 403);
+    if (globalInflightTranscribe >= MAX_INFLIGHT_TRANSCRIBE || r.inflightTranscribe >= MAX_INFLIGHT_TRANSCRIBE_PER_ROOM) {
+      return json({ error: "speech relay is busy; try again shortly" }, 503);
+    }
 
     const rawPassHdr = req.headers.get("x-stagetype-pass") ?? "";
     const provided = rawPassHdr ? (decodePassB64(rawPassHdr) || rawPassHdr.trim()) : "";
     let gKey = groqKey();
     let dgFallbackKey = deepgramKey();
-    if (provided.startsWith("groq:") && provided.slice(5).trim().length >= 16) {
+    const byoGroq = provided.startsWith("groq:") && provided.slice(5).trim().length >= 16;
+    const byoDg = provided.startsWith("dg:") && provided.slice(3).trim().length >= 16;
+    if (byoGroq) {
       gKey = provided.slice(5).trim();
       dgFallbackKey = "";
-    } else if (provided.startsWith("dg:") && provided.slice(3).trim().length >= 16) {
+    } else if (byoDg) {
       gKey = "";
       dgFallbackKey = provided.slice(3).trim();
-    } else {
-      if (!gKey && !dgFallbackKey) return json({ error: "no cloud speech engine on this relay" }, 503);
-      const requiredPass = deepgramPass();
-      const passGate = Boolean(requiredPass || passes.isPassCheckoutConfigured());
-      if (passGate) {
-        if (!provided) return json({ error: "speech pass required" }, 403);
-        if (requiredPass && sameToken(provided, requiredPass)) {
-          // Operator master pass accepted
-        } else if (passes.hasPassSecret()) {
-          const verdict = await passes.validateAndActivatePass(provided);
-          if (!verdict.ok) {
-            return json({ error: verdict.reason === "expired" ? "event pass expired" : "speech pass required" }, 403);
+    } else if (!gKey && !dgFallbackKey) {
+      return json({ error: "no cloud speech engine on this relay" }, 503);
+    }
+
+    globalInflightTranscribe++;
+    r.inflightTranscribe++;
+    let usedEventPass = "";
+    let reservedSec = 0;
+    try {
+      // Read and validate canonical 16 kHz PCM16 WAV before reserving/activating any pass
+      const wavBytes = await readBoundedBytes(req, MAX_WAV_BYTES);
+      if (wavBytes === null) return json({ error: "audio chunk too big" }, 413);
+      const wavSecRaw = validateCanonicalWav16k(wavBytes);
+      if (wavSecRaw === null) return json({ error: "expected 16kHz PCM16 mono WAV" }, 415);
+      const audioSec = Math.max(1, Math.min(40, wavSecRaw));
+
+      if (!byoGroq && !byoDg) {
+        const requiredPass = deepgramPass();
+        const passGate = Boolean(requiredPass || passes.isPassCheckoutConfigured());
+        if (passGate) {
+          if (!provided) return json({ error: "speech pass required" }, 403);
+          if (requiredPass && sameToken(provided, requiredPass)) {
+            // Operator master pass accepted
+          } else if (passes.hasPassSecret()) {
+            const verdict = await passes.validateAndActivatePass(provided, Date.now(), {
+              roomId: turboPost[1],
+              activate: false,
+              reserveAudioSec: audioSec,
+            });
+            if (!verdict.ok) {
+              if (verdict.reason === "busy") return json({ error: "event pass already active in multiple rooms" }, 429);
+              if (verdict.reason === "limit") return json({ error: "event pass active speech limit reached" }, 403);
+              return json({ error: verdict.reason === "expired" ? "event pass expired" : "speech pass required" }, 403);
+            }
+            usedEventPass = verdict.code;
+            reservedSec = verdict.reservedSec;
+            if (r.closed) {
+              passes.releasePassRoom(turboPost[1]);
+              return json({ error: "room gone" }, 404);
+            }
+          } else {
+            return json({ error: "speech pass required" }, 403);
           }
-        } else {
-          return json({ error: "speech pass required" }, 403);
         }
       }
-    }
 
-    const wavBytes = await readBoundedBytes(req, MAX_WAV_BYTES);
-    if (wavBytes === null) return json({ error: "audio chunk too big" }, 413);
-    if (
-      wavBytes.length < 44 ||
-      wavBytes[0] !== 0x52 || wavBytes[1] !== 0x49 || wavBytes[2] !== 0x46 || wavBytes[3] !== 0x46 ||
-      wavBytes[8] !== 0x57 || wavBytes[9] !== 0x41 || wavBytes[10] !== 0x56 || wavBytes[11] !== 0x45
-    ) {
-      return json({ error: "expected 16kHz WAV" }, 415);
-    }
+      const source: Source = url.searchParams.get("source") === "phone" ? "phone" : "mic";
+      const rawLang = cleanLang(url.searchParams.get("lang"));
+      const isoLang = rawLang && rawLang !== "multi" ? rawLang.split("-")[0].toLowerCase() : "";
+      const speaker = cleanSpeaker(url.searchParams.get("speaker"));
+      const phoneId = url.searchParams.get("phone") ? cleanPhoneId(url.searchParams.get("phone")) : (speaker || "default");
+      const terms = keytermsFrom(url);
 
-    const source: Source = url.searchParams.get("source") === "phone" ? "phone" : "mic";
-    const rawLang = cleanLang(url.searchParams.get("lang"));
-    const isoLang = rawLang && rawLang !== "multi" ? rawLang.split("-")[0].toLowerCase() : "";
-    const speaker = cleanSpeaker(url.searchParams.get("speaker"));
-    const phoneId = url.searchParams.get("phone") ? cleanPhoneId(url.searchParams.get("phone")) : (speaker || "default");
-    const terms = keytermsFrom(url);
+      let rawText = "";
+      let succeeded = false;
+      let authRejected = false;
 
-    let rawText = "";
-    let succeeded = false;
-    let authRejected = false;
+      // Primary Cloud Engine: Groq whisper-large-v3-turbo (~320ms, US$0.04/hr)
+      if (gKey) {
+        const form = new FormData();
+        form.append("file", new Blob([wavBytes as unknown as BlobPart], { type: "audio/wav" }), "speech.wav");
+        form.append("model", groqModel());
+        form.append("response_format", "json");
+        form.append("temperature", "0");
+        if (isoLang && isoLang.length === 2) form.append("language", isoLang);
+        if (terms.length) form.append("prompt", terms.join(", "));
+        try {
+          const upRes = await fetch(groqUrl(), {
+            method: "POST",
+            headers: { authorization: `Bearer ${gKey}` },
+            body: form,
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (upRes.ok) {
+            const data = await upRes.json().catch(() => ({})) as { text?: unknown };
+            rawText = typeof data.text === "string" ? data.text.trim() : "";
+            succeeded = true;
+          } else if (upRes.status === 401 && !dgFallbackKey) {
+            authRejected = true;
+          }
+        } catch (err) {
+          if (err instanceof Deno.errors.NotCapable) {
+            console.error("[StageType] permission error in Groq transcribe:", err.message);
+          }
+          // Fall through automatically to Deepgram Nova-3 backup if configured
+        }
+      }
 
-    // Primary Cloud Engine: Groq whisper-large-v3-turbo (~320ms, US$0.04/hr)
-    if (gKey) {
-      const form = new FormData();
-      form.append("file", new Blob([wavBytes as unknown as BlobPart], { type: "audio/wav" }), "speech.wav");
-      form.append("model", groqModel());
-      form.append("response_format", "json");
-      form.append("temperature", "0");
-      if (isoLang && isoLang.length === 2) form.append("language", isoLang);
-      if (terms.length) form.append("prompt", terms.join(", "));
-      try {
-        const upRes = await fetch(groqUrl(), {
-          method: "POST",
-          headers: { authorization: `Bearer ${gKey}` },
-          body: form,
-          signal: AbortSignal.timeout(10_000),
+      // Automatic Redundancy Failover: Deepgram Nova-3 pre-recorded if primary blinked
+      if (!succeeded && dgFallbackKey) {
+        const dgParams = new URLSearchParams({
+          model: deepgramModel(),
+          language: isoLang === "en" || isoLang === "es" ? "multi" : (isoLang || "multi"),
+          smart_format: "true",
+          punctuate: "true",
         });
-        if (upRes.ok) {
-          const data = await upRes.json().catch(() => ({})) as { text?: unknown };
-          rawText = typeof data.text === "string" ? data.text.trim() : "";
-          succeeded = true;
-        } else if (upRes.status === 401 && !dgFallbackKey) {
-          authRejected = true;
+        if (terms.length) {
+          const field = deepgramModel().startsWith("nova-3") ? "keyterm" : "keywords";
+          for (const t of terms) dgParams.append(field, t);
         }
-      } catch {
-        // Fall through automatically to Deepgram Nova-3 backup if configured
-      }
-    }
-
-    // Automatic Redundancy Failover: Deepgram Nova-3 pre-recorded if primary blinked
-    if (!succeeded && dgFallbackKey) {
-      const dgParams = new URLSearchParams({
-        model: deepgramModel(),
-        language: isoLang === "en" || isoLang === "es" ? "multi" : (isoLang || "multi"),
-        smart_format: "true",
-        punctuate: "true",
-      });
-      if (terms.length) {
-        const field = deepgramModel().startsWith("nova-3") ? "keyterm" : "keywords";
-        for (const t of terms) dgParams.append(field, t);
-      }
-      try {
-        const dgRes = await fetch(`${deepgramBatchUrl()}?${dgParams}`, {
-          method: "POST",
-          headers: { authorization: `Token ${dgFallbackKey}`, "content-type": "audio/wav" },
-          body: wavBytes as unknown as BodyInit,
-          signal: AbortSignal.timeout(12_000),
-        });
-        if (dgRes.ok) {
-          const dgData = await dgRes.json().catch(() => ({})) as {
-            results?: { channels?: { alternatives?: { transcript?: string }[] }[] };
-          };
-          rawText = (dgData.results?.channels?.[0]?.alternatives?.[0]?.transcript ?? "").trim();
-          succeeded = true;
-        } else if (dgRes.status === 401) {
-          authRejected = true;
+        try {
+          const dgRes = await fetch(`${deepgramBatchUrl()}?${dgParams}`, {
+            method: "POST",
+            headers: { authorization: `Token ${dgFallbackKey}`, "content-type": "audio/wav" },
+            body: wavBytes as unknown as BodyInit,
+            signal: AbortSignal.timeout(12_000),
+          });
+          if (dgRes.ok) {
+            const dgData = await dgRes.json().catch(() => ({})) as {
+              results?: { channels?: { alternatives?: { transcript?: string }[] }[] };
+            };
+            rawText = (dgData.results?.channels?.[0]?.alternatives?.[0]?.transcript ?? "").trim();
+            succeeded = true;
+          } else if (dgRes.status === 401) {
+            authRejected = true;
+          }
+        } catch (err) {
+          if (err instanceof Deno.errors.NotCapable) {
+            console.error("[StageType] permission error in Deepgram failover:", err.message);
+          }
+          // Both cloud upstreams unreachable
         }
-      } catch {
-        // Both cloud upstreams unreachable
       }
-    }
 
-    if (!succeeded) {
-      return json({ error: authRejected ? "invalid speech key" : "cloud speech temporarily unavailable" }, authRejected ? 403 : 502);
-    }
+      if (!succeeded) {
+        return json({ error: authRejected ? "invalid speech key" : "cloud speech temporarily unavailable" }, authRejected ? 403 : 502);
+      }
 
-    const cleaned = WHISPER_HALLUCINATION_RE.test(rawText) ? "" : rawText;
-    if (cleaned && !r.closed) {
-      pushChunk(r, { text: cleaned, final: true, source, speaker, phoneId });
-    } else if (!r.closed) {
-      pushChunk(r, { text: "", final: false, source, speaker, phoneId, touchPhone: source === "phone" });
+      if (usedEventPass) {
+        const toRelease = reservedSec;
+        reservedSec = 0;
+        await passes.recordPassAudio(usedEventPass, audioSec, Date.now(), toRelease);
+      }
+
+      const cleaned = WHISPER_HALLUCINATION_RE.test(rawText) ? "" : rawText;
+      if (cleaned && !r.closed) {
+        pushChunk(r, { text: cleaned, final: true, source, speaker, phoneId });
+      } else if (!r.closed) {
+        pushChunk(r, { text: "", final: false, source, speaker, phoneId, touchPhone: source === "phone" });
+      }
+      return json({ ok: true, text: cleaned });
+    } finally {
+      if (usedEventPass && reservedSec > 0) {
+        void passes.releasePassReservation(usedEventPass, reservedSec);
+      }
+      globalInflightTranscribe = Math.max(0, globalInflightTranscribe - 1);
+      r.inflightTranscribe = Math.max(0, r.inflightTranscribe - 1);
     }
-    return json({ ok: true, text: cleaned });
   }
 
-  // Event Passes: one-time 3h / 24h / 72h Deepgram relay passes ($1 per pass to Palestine relief).
+  // Event Passes: one-time 4h / 24h / 72h Studio relay passes ($1 per pass to Palestine relief).
   if (get && path === "/api/passes") {
     return json({
       available: passes.isPassCheckoutConfigured(),
@@ -1182,13 +1280,26 @@ Sitemap: ${origin}/sitemap.xml
     });
   }
 
-  if (get && path === "/api/passes/check") {
+  if ((get || req.method === "POST") && path === "/api/passes/check") {
+    if (req.method === "POST" && req.headers.get("sec-fetch-site") === "cross-site") {
+      return json({ error: "cross-site refused" }, 403);
+    }
     const key = clientKey(req, info);
     if (key) {
       const wait = takeSlot(passPollBuckets, key, 45, 60_000);
       if (wait !== null) return json({ error: "slow down" }, 429, { "retry-after": String(Math.ceil(wait / 1000)) });
     }
-    const rawCode = url.searchParams.get("code") ?? "";
+    let rawCode = url.searchParams.get("code") ?? "";
+    if (req.method === "POST") {
+      const raw = await readBody(req, 2048);
+      if (raw === null) return json({ error: "too big" }, 413);
+      try {
+        const parsed = JSON.parse(raw) as { code?: unknown };
+        if (typeof parsed?.code === "string") rawCode = parsed.code;
+      } catch {
+        return json({ error: "bad json" }, 400);
+      }
+    }
     const status = await passes.inspectPass(rawCode);
     return json(status, status.valid ? 200 : 404);
   }
@@ -1265,9 +1376,15 @@ Sitemap: ${origin}/sitemap.xml
     if (!r) return json({ error: "room gone" }, 404);
     if (offered[0] !== "bearer" || !tokenOk(`Bearer ${offered[1] ?? ""}`, r.token)) return json({ error: "nope" }, 403);
     if (r.demo) return json({ error: "not in the demo" }, 403);
+    const activeSessions = [...rooms.values()].reduce((n, room) => n + room.audioSessions.size, 0);
+    if (activeSessions >= MAX_DEEPGRAM_SESSIONS || r.audioSessions.size >= MAX_DEEPGRAM_SESSIONS_PER_ROOM) {
+      return json({ error: "speech relay is at capacity; try again shortly" }, 503);
+    }
     const provided = offered[2] === "pass" ? (offered[3] ?? "") : offered[2] === "pass-b64" ? decodePassB64(offered[3] ?? "") : "";
     let sessionDgKey = deepgramKey();
     let sessionMaxMs = DEEPGRAM_SESSION_MAX_MS;
+    let sessionMaxAudioBytes = Number.POSITIVE_INFINITY;
+    let usedEventPass = "";
     if (provided.startsWith("dg:") && provided.slice(3).trim().length >= 16) {
       sessionDgKey = provided.slice(3).trim();
     } else {
@@ -1279,26 +1396,49 @@ Sitemap: ${origin}/sitemap.xml
         if (requiredPass && sameToken(provided, requiredPass)) {
           // Operator master pass accepted
         } else if (passes.hasPassSecret()) {
-          const verdict = await passes.validateAndActivatePass(provided);
+          const verdict = await passes.validateAndActivatePass(provided, Date.now(), { roomId: audio[1] });
           if (!verdict.ok) {
+            if (verdict.reason === "busy") return json({ error: "event pass already active in multiple rooms" }, 429);
+            if (verdict.reason === "limit") return json({ error: "event pass active speech limit reached" }, 403);
             return json({ error: verdict.reason === "expired" ? "event pass expired" : "speech pass required" }, 403);
           }
-          sessionMaxMs = Math.min(DEEPGRAM_SESSION_MAX_MS, Math.max(5_000, verdict.remainingMs));
+          if (r.closed) {
+            passes.releasePassRoom(audio[1]);
+            return json({ error: "room gone" }, 404);
+          }
+          if (verdict.remainingMs < 1_000 || verdict.remainingAudioSec < 1) {
+            return json({ error: verdict.remainingAudioSec < 1 ? "event pass active speech limit reached" : "event pass expired" }, 403);
+          }
+          usedEventPass = verdict.code;
+          sessionMaxMs = Math.min(
+            DEEPGRAM_SESSION_MAX_MS,
+            Math.max(1_000, Math.min(verdict.remainingMs, Math.round(verdict.remainingAudioSec * 1000))),
+          );
+          sessionMaxAudioBytes = Math.max(32_000, Math.floor(verdict.remainingAudioSec * 32_000));
         } else {
           return json({ error: "speech pass required" }, 403);
         }
       }
-    }
-    const activeSessions = [...rooms.values()].reduce((n, room) => n + room.audioSessions.size, 0);
-    if (activeSessions >= MAX_DEEPGRAM_SESSIONS || r.audioSessions.size >= MAX_DEEPGRAM_SESSIONS_PER_ROOM) {
-      return json({ error: "speech relay is at capacity; try again shortly" }, 503);
     }
     const { socket, response } = Deno.upgradeWebSocket(req, { protocol: "bearer" });
     const source: Source = url.searchParams.get("source") === "phone" ? "phone" : "mic";
     const lang = cleanLang(url.searchParams.get("lang")) || "en";
     const speaker = cleanSpeaker(url.searchParams.get("speaker"));
     const phoneId = url.searchParams.get("phone") ? cleanPhoneId(url.searchParams.get("phone")) : (speaker || "default");
-    deepgramSession(r, socket, source, lang, keytermsFrom(url), speaker, phoneId, sessionDgKey, sessionMaxMs);
+    deepgramSession(
+      r,
+      audio[1],
+      socket,
+      source,
+      lang,
+      keytermsFrom(url),
+      speaker,
+      phoneId,
+      sessionDgKey,
+      sessionMaxMs,
+      usedEventPass,
+      sessionMaxAudioBytes,
+    );
     return response;
   }
 
@@ -1409,10 +1549,18 @@ Sitemap: ${origin}/sitemap.xml
     if (source === "phone" && body.ping) {
       touchPhone(room, phoneId, typeof body.live === "boolean" ? body.live : room.phone.live, now);
     }
+    let deduped = false;
     if (!body.ping && (typeof body.text === "string" || typeof body.final === "boolean")) {
-      pushChunk(room, { text, final: !!body.final, source, speaker, phoneId });
+      const cid = cleanCid(body.cid);
+      deduped = !pushChunk(room, { text, final: !!body.final, source, speaker, phoneId, ...(cid ? { cid } : {}) });
     }
-    return json({ ok: true, listeners: room.listeners.size, readers: audienceCount(room), title: room.title });
+    return json({
+      ok: true,
+      ...(deduped ? { deduped: true } : {}),
+      listeners: room.listeners.size,
+      readers: audienceCount(room),
+      title: room.title,
+    });
   }
 
   // Presenter ends the talk
@@ -1570,6 +1718,7 @@ export function keytermsFrom(url: URL): string[] {
 
 function deepgramSession(
   room: Room,
+  roomId: string,
   client: WebSocket,
   source: Source,
   lang: string,
@@ -1578,6 +1727,8 @@ function deepgramSession(
   phoneId = "default",
   apiKey = deepgramKey(),
   maxSessionMs = DEEPGRAM_SESSION_MAX_MS,
+  eventPassCode = "",
+  maxAudioBytes = Number.POSITIVE_INFINITY,
 ) {
   const params = new URLSearchParams({
     model: deepgramModel(),
@@ -1608,9 +1759,23 @@ function deepgramSession(
   let pendingChars = 0;
   const queue: ArrayBuffer[] = []; // audio that arrived before Deepgram answered
   let queueBytes = 0;
+  let audioBytesSent = 0;
+  let audioBytesUnbilled = 0;
+  let keepaliveTicks = 0;
   let lastClientAudio = Date.now();
   let keepalive: ReturnType<typeof setInterval> | undefined;
   let closed = false;
+  const flushAudioBilling = () => {
+    if (!eventPassCode || audioBytesUnbilled <= 0) return;
+    const sec = audioBytesUnbilled / 32_000;
+    audioBytesUnbilled = 0;
+    void passes.recordPassAudio(eventPassCode, sec).then((res) => {
+      if (res.limitReached && !closed) {
+        tell({ error: "event pass active speech limit reached" });
+        finish(1000, "pass speech limit");
+      }
+    });
+  };
   const tell = (msg: unknown) => {
     try {
       if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(msg));
@@ -1623,6 +1788,7 @@ function deepgramSession(
     clearTimeout(sessionTimeout);
     clearTimeout(connectTimeout);
     room.audioSessions.delete(closeSession);
+    flushAudioBilling();
     try {
       if (up.readyState === WebSocket.OPEN) {
         up.send(JSON.stringify({ type: "Finalize" }));
@@ -1670,8 +1836,15 @@ function deepgramSession(
       return;
     }
     for (const buf of queue.splice(0)) {
+      if (audioBytesSent + buf.byteLength > maxAudioBytes) {
+        tell({ error: "event pass active speech limit reached" });
+        finish(1000, "pass speech limit");
+        return;
+      }
       try {
         up.send(buf);
+        audioBytesSent += buf.byteLength;
+        audioBytesUnbilled += buf.byteLength;
       } catch {
         break;
       }
@@ -1683,6 +1856,11 @@ function deepgramSession(
         tell({ error: "Audio link closed after silence." });
         finish(1000, "client audio idle");
         return;
+      }
+      keepaliveTicks++;
+      if (eventPassCode && keepaliveTicks % 6 === 0) {
+        passes.touchPassRoom(roomId);
+        flushAudioBilling();
       }
       try {
         up.send(JSON.stringify({ type: "KeepAlive" }));
@@ -1749,10 +1927,17 @@ function deepgramSession(
       finish(1009, "audio frame too large");
       return;
     }
+    if (audioBytesSent + buf.byteLength > maxAudioBytes) {
+      tell({ error: "event pass active speech limit reached" });
+      finish(1000, "pass speech limit");
+      return;
+    }
     lastClientAudio = Date.now();
     if (up.readyState === WebSocket.OPEN) {
       try {
         up.send(buf);
+        audioBytesSent += buf.byteLength;
+        audioBytesUnbilled += buf.byteLength;
       } catch { /* upstream closing */ }
     } else if (queue.length < 200 && queueBytes + buf.byteLength <= MAX_WS_QUEUE_BYTES) {
       queue.push(buf);
@@ -1876,6 +2061,7 @@ export function sweep(now: number = Date.now()): void {
     if (now - r.touched > ROOM_TTL_MS || (r.demo && now > r.demo) || emptyDemoIdle) endRoom(k, r);
   }
   for (const [lid, l] of [...lobbies]) if (l.exp <= now) dropLobby(lid);
+  passes.sweepPassRooms(now);
   // Rate-limit buckets hold client addresses; they belong to a window, not to the process.
   for (const buckets of [roomCreateBuckets, joinBuckets, demoMintBuckets, lobbyMintBuckets, passCheckoutBuckets, passPollBuckets]) {
     for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
@@ -1898,6 +2084,7 @@ if (import.meta.main) {
     clearInterval(phoneTimer);
     clearInterval(sweepTimer);
     for (const [k, r] of [...rooms]) endRoom(k, r);
+    await passes.flushPendingWrites().catch(() => {});
     await server.shutdown().catch(() => {});
     Deno.exit(0);
   };

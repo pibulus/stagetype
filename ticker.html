@@ -24,14 +24,14 @@
   body {
     background: var(--ink); color: var(--ground); overflow: hidden;
     display: flex; flex-direction: column; justify-content: flex-end;
-    padding: max(22px, 5vh) 4vw max(18px, 4vh); box-shadow: inset 0 0 0 3px var(--ring);
+    padding: max(22px, 5vh) 4vw max(18px, 4vh); border-top: 4px solid var(--ring);
     font: var(--weight) var(--size)/1.25 var(--face); letter-spacing: -0.01em;
     position: relative;
   }
-  body[data-style="paper"] { background: var(--paper); color: var(--ink); }
-  body[data-style="brut"] { background: #ffc74d; color: var(--ink); }
+  body[data-style="paper"] { background: #fffdf7; color: var(--ink); }
+  body[data-style="brut"] { background: #f6c445; color: var(--ink); }
   body[data-style="hemingway"] { background: #f7ecdc; color: #2c221e; }
-  body[data-ring="none"] { box-shadow: none; }
+  body[data-ring="none"] { border-top: 0; }
   main { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
   #ticker {
     max-height: 100%; padding-top: 0.9em; overflow: hidden;
@@ -42,15 +42,10 @@
   #ticker > div { width: 100%; }
   .ticker-line { margin: 0 0 0.34em; }
   .ticker-line:last-child { margin-bottom: 0; }
-  .fresh-accent {
-    background: color-mix(in srgb, var(--ring) 26%, transparent);
-    border-radius: 5px; padding: 0 4px;
-    box-decoration-break: clone; -webkit-box-decoration-break: clone;
-  }
-  .prev { opacity: .62; font-weight: max(300, calc(var(--weight) - 200)); }
+  .prev { opacity: .52; font-weight: max(300, calc(var(--weight) - 200)); }
   body[data-style="paper"] .prev,
   body[data-style="brut"] .prev,
-  body[data-style="hemingway"] .prev { opacity: .78; }
+  body[data-style="hemingway"] .prev { opacity: .68; }
   .fresh-lead.land { animation: land .48s ease-out; }
   @keyframes land { 0% { opacity: .2; text-shadow: 0 0 0 var(--ring); } 40% { opacity: 1; text-shadow: 0 0 14px var(--ring); } 100% { text-shadow: 0 0 0 transparent; } }
   body[data-ring="none"] .fresh-lead.land { animation: none; }
@@ -59,7 +54,7 @@
     padding: .08em .45em; margin-right: .32em; border-radius: 999px; vertical-align: .14em;
     background: color-mix(in srgb, var(--pink) 34%, transparent); color: inherit;
   }
-  .interim { color: var(--pink); opacity: .95; }
+  .interim { color: #f7a6d4; opacity: .94; }
   body[data-style="paper"] .interim { color: var(--ink); background: color-mix(in srgb, var(--pink) 32%, transparent); border-radius: .15em; padding: 0 .12em; }
   body[data-style="brut"] .interim { color: var(--ink); background: rgba(30, 23, 20, 0.14); border-radius: .15em; padding: 0 .12em; }
   body[data-style="hemingway"] .interim { color: #724c27; background: rgba(114, 76, 39, 0.11); border-radius: .15em; padding: 0 .12em; }
@@ -88,7 +83,7 @@
 <span id="statusPill" role="status" hidden></span>
 <main>
   <div id="ticker" class="empty" dir="auto">
-    <div id="wrap"><span id="settled"></span> <span id="interim" class="interim"></span></div>
+    <div id="wrap"><div id="settled"></div><span id="interim" class="interim"></span></div>
   </div>
 </main>
 <div id="liveAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -140,7 +135,6 @@ function updateEmpty() {
 }
 
 // Render settled lines only when finals change so interim updates never strobe already-landed text.
-const { splitAccentTail } = window.StageTypeShared || { splitAccentTail: (t) => ({ head: "", tail: t }) };
 function renderSettled(animateLatest = false) {
   const maxLines = Math.max(Number(depth) || 2, innerHeight > 360 ? 5 : Number(depth) || 2);
   const tail = finals.slice(-maxLines);
@@ -159,18 +153,7 @@ function renderSettled(animateLatest = false) {
       span.append(tag, " ");
     }
     lastSpeaker = item.speaker || "";
-    if (isLatest) {
-      const { head, tail: accentTail } = splitAccentTail(item.text, 6);
-      if (head) span.append(head + " ");
-      if (accentTail) {
-        const mark = document.createElement("span");
-        mark.className = "fresh-accent";
-        mark.textContent = accentTail;
-        span.append(mark);
-      }
-    } else {
-      span.append(item.text);
-    }
+    span.append(item.text);
     p.append(span);
     frag.append(p);
   });
@@ -197,8 +180,11 @@ es.addEventListener("backlog", (e) => {
   setStatus(paused ? "Paused" : "");
   const start = Math.max(0, lines.length - 10);
   finals = lines.slice(start).map((text, i) => ({ text, speaker: speakers[start + i] || "" }));
+  interim = "";
   renderSettled(false);
+  renderInterim();
 });
+addEventListener("resize", () => renderSettled(false));
 es.addEventListener("final", (e) => {
   const { text, speaker = "" } = JSON.parse(e.data);
   if (text) {

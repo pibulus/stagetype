@@ -47,7 +47,9 @@
   const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   const fileStem = (title, roomId, when = Date.now()) => {
     const base = slug(title) || (roomId ? `stagetype-${slug(roomId) || roomId}` : "stagetype-talk");
-    return `${base}-${new Date(when || Date.now()).toISOString().split("T")[0]}`;
+    const parsed = new Date(when || Date.now());
+    const safe = Number.isFinite(parsed.getTime()) ? parsed : new Date();
+    return `${base}-${safe.toISOString().split("T")[0]}`;
   };
 
   const words = (lines) =>

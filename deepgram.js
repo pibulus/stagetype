@@ -170,10 +170,11 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
   // 1. Deepgram Nova-3 Streaming (with 600ms rolling pre-roll + 9s silence socket hibernate)
   async function start({
     roomId, token, source = "mic", lang = "en", keyterms = [], speaker = "", phoneId = "", pass = "", deviceId = "",
-    onInterim, onFinal, onError, onReady, onLevel,
+    onInterim, onFinal, onError, onReady, onMicReady, onLevel,
   }) {
     if (!window.WebSocket) throw new Error("this browser can't stream audio");
     const { node, teardown } = await openMicWorklet(deviceId);
+    onMicReady?.();
     const q = new URLSearchParams({ source, lang });
     for (const t of keyterms.filter(Boolean).slice(0, 20)) q.append("keyterm", t);
     if (speaker) q.set("speaker", speaker);
@@ -288,12 +289,19 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
   // 2. Cloud Turbo: Dual-Track (0ms live interim + 10-15s VAD-gated Groq Whisper-v3-Turbo WAVs)
   async function startTurbo({
     roomId, token, source = "mic", lang = "en", keyterms = [], speaker = "", phoneId = "", pass = "", deviceId = "",
-    onInterim, onFinal, onError, onReady, onLevel,
+    onInterim, onFinal, onError, onReady, onMicReady, onLevel,
   }) {
     const { node, teardown } = await openMicWorklet(deviceId);
+    onMicReady?.();
     const shadow = startInterimShadow(lang, onInterim);
     let stopped = false;
     let inFlight = Promise.resolve();
+    const stopAll = () => {
+      if (stopped) return;
+      stopped = true;
+      shadow.stop();
+      teardown();
+    };
 
     const SPEECH_RMS = 0.0055;
     const PREROLL_MAX = 4; // 400 ms pre-roll
@@ -332,7 +340,8 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
           const d = await r.json().catch(() => ({}));
           if (stopped) return;
           if (!r.ok) {
-            if (r.status === 401 || r.status === 403 || r.status === 503) {
+            if (r.status === 401 || r.status === 403 || r.status === 404 || r.status === 429 || r.status === 502 || r.status === 503) {
+              stopAll();
               onError?.(d.error || `HTTP ${r.status}`);
             }
             return;
@@ -444,9 +453,10 @@ registerProcessor("pcm16-downsampler", Pcm16Downsampler);`;
     });
   }
 
-  async function startOnDevice({ lang = "en", deviceId = "", signal, onInterim, onFinal, onError, onReady, onStatus, onLevel }) {
+  async function startOnDevice({ lang = "en", deviceId = "", signal, onInterim, onFinal, onError, onReady, onMicReady, onStatus, onLevel }) {
     if (signal?.aborted) return { stop() {} };
     const { node, teardown } = await openMicWorklet(deviceId);
+    onMicReady?.();
     let shadow = { stop() {} };
     let stopped = false;
     let inferQueue = Promise.resolve();
