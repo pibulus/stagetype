@@ -17,18 +17,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StageType">
 <meta property="og:url" content="https://stage.talktype.app/demo">
-<meta property="og:title" content="StageType Live Demo · Scan the QR and watch captions land on your phone.">
-<meta property="og:description" content="Live captions over Keynote, PowerPoint, slides, code, OBS, and every phone in the back row. Open a tab, scan the code, and carry the notes home.">
-<meta property="og:image" content="https://stage.talktype.app/og-image.png">
+<meta property="og:title" content="Try StageType Live · Two-device caption demo">
+<meta property="og:description" content="Scan a QR or open the phone preview to watch live captions land in real time. Tap lines to save notes offline.">
+<meta property="og:image" content="https://stage.talktype.app/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="StageType · The room reads along. Live captions over slides, OBS, and every phone in the back row.">
+<meta property="og:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="StageType Live Demo · Scan the QR and watch captions land on your phone.">
-<meta name="twitter:description" content="Live captions over Keynote, PowerPoint, slides, code, OBS, and every phone in the back row. Open in the browser, read along live, and carry the notes home.">
-<meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
-<meta name="twitter:image:alt" content="StageType · The room reads along. Live captions over slides, OBS, and every phone in the back row.">
+<meta name="twitter:title" content="Try StageType Live · Two-device caption demo">
+<meta name="twitter:description" content="Scan a QR or open the phone preview to watch live captions land in real time. Tap lines to save notes offline.">
+<meta name="twitter:image" content="https://stage.talktype.app/og-image.png?v=2">
+<meta name="twitter:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
 <script defer src="https://hits.madebypablo.app/beacon.js" data-site="stage.talktype.app"></script>
 <script type="application/ld+json">
 {
@@ -788,8 +788,18 @@
     ol.steps { text-align: left; }
     .deck-footer { flex-direction: column; text-align: center; }
   }
+  @media (pointer: coarse) {
+    .btn-link, button { min-height: 44px; }
+  }
   @media (pointer: coarse) and (max-width: 820px) {
     .card, ol.steps, .desktop-only, .sandbox-dock { display: none; }
+    .top-chrome .btn-primary {
+      background: var(--key-bg);
+      color: var(--ink);
+      border: 1.5px solid var(--key-border);
+      box-shadow: 0 2px 0 var(--key-shadow);
+      font-weight: 700;
+    }
     .mobile-note { display: flex; flex-direction: column; gap: 12px; align-items: center; }
     .mobile-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
     #ticker { min-height: 78px; font-size: 18px; padding: 14px 16px; }
@@ -839,14 +849,14 @@
     <section class="hero-copy">
       <h1>The room reads <mark class="hl">along.</mark></h1>
       <p class="lede">Open a tab and speak. The back row gets a front-row seat.</p>
-      <p class="sublede">Live captions pinned over Keynote, PowerPoint, slides, or code, plus a phone lapel mic and offline pocket notes. Zero accounts, zero apps.</p>
+      <p class="sublede">Live captions and subtitles for slides, screens, and every phone in the room. No app, no login, offline notes included.</p>
       <ol class="steps" id="steps">
         <li class="now"><span>1</span>Scan the QR on a phone, or switch to Phone preview.</li>
         <li><span>2</span>Type a line below or tap a sample chip to beam it live.</li>
         <li><span>3</span>Tap lines on the phone to keep them and tune font, size, or theme.</li>
       </ol>
       <div class="mobile-note">
-        <p class="fine" style="font-size:14.5px;color:var(--ink)">A laptop holds the code. This phone reads along.</p>
+        <p class="fine" style="font-size:14.5px;color:var(--ink)">Open on a laptop to host a talk. Phones read along live.</p>
         <div class="mobile-cta">
           <button id="sample" class="btn-primary" type="button">Play a sample</button>
           <a class="btn-link" href="/join">Join a talk</a>
@@ -919,8 +929,8 @@
     </article>
     <article class="surface">
       <span class="n">03</span>
-      <h2>In every pocket</h2>
-      <p>Every phone reads along in its own font and theme, taps lines to keep, and carries the links home.</p>
+      <h2>On every phone</h2>
+      <p>Listeners pick their own text size and dark mode, tap lines to keep, and save notes and links offline.</p>
       <span class="k">ROOM CODE</span>
     </article>
   </section>
@@ -1092,10 +1102,10 @@ function renderMiniPhone() {
     });
   } else {
     const p1 = document.createElement("p");
-    p1.textContent = "Every room has a back row.";
+    p1.textContent = "Cut half the buttons on that screen.";
     const p2 = document.createElement("p");
     p2.className = "fresh";
-    p2.textContent = "Type below or tap Try a quote to see live words land here.";
+    p2.textContent = "Type below or tap Try a quote to see live captions land here.";
     frag.append(p1, p2);
   }
   if (interim) {
@@ -1340,9 +1350,9 @@ $("#typed").addEventListener("keydown", (e) => {
 $("#sendBtn").onclick = () => { submitTyped(); $("#typed").focus(); };
 
 const SAMPLE_QUOTES = [
-  "Open a tab and speak. The back row gets a front-row seat.",
-  "Every listener tunes their own typeface, size, and light.",
-  "When the talk wraps, every phone keeps the notes offline.",
+  "Good tools hide the plumbing, not the point.",
+  "Drop the clutter and people find the door.",
+  "Phones pick their own font, size, or dark mode and save notes offline.",
 ];
 let quoteIdx = 0;
 async function playChipQuote(line) {
@@ -1405,11 +1415,12 @@ function expire() {
 // Phones: a short sample plays into the bar instead.
 $("#sample").onclick = async () => {
   $("#sample").disabled = true;
+  $("#sample").textContent = "Playing…";
   const lines = [
     "Speaking at the front of the room.",
     "Everyone here reads along on their own phone.",
-    "Big text, their own theme, right in the browser.",
-    "When the talk wraps, every phone keeps the notes.",
+    "Big text, dark mode, right in the browser.",
+    "When the talk ends, notes stay saved offline.",
   ];
   for (const line of lines) {
     if (!reduced) {

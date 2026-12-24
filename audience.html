@@ -16,18 +16,18 @@
 <title>StageType · Live Captions</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StageType">
-<meta property="og:title" content="Live Captions · StageType">
-<meta property="og:description" content="Read live captions right in the browser, tune font, size, and theme, and carry the notes home.">
-<meta property="og:image" content="https://stage.talktype.app/og-image.png">
+<meta property="og:title" content="Live Room Captions · StageType">
+<meta property="og:description" content="Read live captions right in the browser. Tune font, size, or dark mode, and tap any line to save notes offline.">
+<meta property="og:image" content="https://stage.talktype.app/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="StageType · Live captions on every phone in the room.">
+<meta property="og:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Live Captions · StageType">
-<meta name="twitter:description" content="Read live captions right in the browser, tune font, size, and theme, and carry the notes home.">
-<meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
-<meta name="twitter:image:alt" content="StageType · Live captions on every phone in the room.">
+<meta name="twitter:title" content="Live Room Captions · StageType">
+<meta name="twitter:description" content="Read live captions right in the browser. Tune font, size, or dark mode, and tap any line to save notes offline.">
+<meta name="twitter:image" content="https://stage.talktype.app/og-image.png?v=2">
+<meta name="twitter:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
 <script src="/shared.js"></script>
 <style>
   :root {
@@ -204,7 +204,9 @@
   .keep-btn[aria-pressed="true"] { opacity: 1; }
   .keep-btn[aria-pressed="true"] { background: var(--pill-soft); color: #1e1714; border-color: #1e1714; }
   @media (pointer: coarse) {
-    .keep-btn { width: 32px; min-width: 32px; min-height: 32px; height: 32px; }
+    .keep-btn { width: 44px; min-width: 44px; min-height: 44px; height: 44px; opacity: 0.36; }
+    .panel-close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+    .quote-handle { width: 44px; min-width: 44px; }
   }
   #feed p { margin: 0 0 .75em; opacity: .82; transition: opacity .5s ease; }
   #feed p.fresh { opacity: 1; font-weight: min(700, calc(var(--weight, 400) + 200)); }
@@ -522,8 +524,8 @@
   <div id="feed" dir="auto">
     <div id="waiting">
       <div class="wait-dot" aria-hidden="true"></div>
-      <p class="wait-main">Listening for the first words</p>
-      <p class="wait-tip">Tap any line to keep it for later. Open Aa to tune font, size, and theme.</p>
+      <p class="wait-main">Waiting for the mic up front</p>
+      <p class="wait-tip">Tap any line to save it. Hit Aa for dark mode or bigger text.</p>
     </div>
     <p id="interim"></p>
   </div>
@@ -548,8 +550,8 @@
   </section>
 
   <section id="closedCard" class="takehome-card" aria-labelledby="closedTitle" hidden>
-    <h2 id="closedTitle">This room has wrapped</h2>
-    <p class="sub">Live rooms belong to the moment. Notes stay right on the phones that were there.</p>
+    <h2 id="closedTitle">This talk has ended</h2>
+    <p class="sub">No cloud archive here. Notes live only on the phones that joined live.</p>
     <div class="actions">
       <a class="btn-link-cta" href="/join">Join another talk</a>
       <a class="btn-link-cta btn-link-secondary" href="/demo">Try StageType</a>

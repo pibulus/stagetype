@@ -18,17 +18,17 @@
 <meta property="og:site_name" content="StageType">
 <meta property="og:url" content="https://stage.talktype.app/join">
 <meta property="og:title" content="Join a Live Talk by Room Code · StageType">
-<meta property="og:description" content="Enter the four-letter room code to read live captions right in the browser and carry the notes home.">
-<meta property="og:image" content="https://stage.talktype.app/og-image.png">
+<meta property="og:description" content="Type the four-letter room code to read live captions right in the browser, tune text size or dark mode, and save notes.">
+<meta property="og:image" content="https://stage.talktype.app/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="StageType · The room reads along. Live captions on every phone.">
+<meta property="og:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Join a Live Talk by Room Code · StageType">
-<meta name="twitter:description" content="Enter the four-letter room code to read live captions right in the browser and carry the notes home.">
-<meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
-<meta name="twitter:image:alt" content="StageType · The room reads along. Live captions on every phone.">
+<meta name="twitter:description" content="Type the four-letter room code to read live captions right in the browser, tune text size or dark mode, and save notes.">
+<meta name="twitter:image" content="https://stage.talktype.app/og-image.png?v=2">
+<meta name="twitter:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
 <script defer src="https://hits.madebypablo.app/beacon.js" data-site="stage.talktype.app"></script>
 <script type="application/ld+json">
 {
@@ -153,19 +153,19 @@
   <section class="join-card" aria-labelledby="joinHeading">
     <div>
       <h1 id="joinHeading">Join a talk</h1>
-      <p style="margin-top:8px">Enter the four-letter code on screen to read along live.</p>
+      <p style="margin-top:8px">Type the 4-letter code on screen.</p>
     </div>
     <form id="form" autocomplete="off">
       <input id="code" name="code" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
              maxlength="4" pattern="[A-Za-z]{4}" placeholder="ABCD" aria-label="Four-letter join code" aria-describedby="joinAutoHint">
-      <p id="joinAutoHint" class="hint-note">Jumps straight into the room on the fourth letter.</p>
+      <p id="joinAutoHint" class="hint-note">Opens automatically on the 4th letter.</p>
       <p id="err" role="alert"></p>
-      <button type="submit">Read along</button>
+      <button id="joinSubmit" type="submit">Read along</button>
     </form>
   </section>
   <section id="saved" hidden>
     <h2>Saved on this phone</h2>
-    <p class="shelf-line">Every talk saved on this phone. Tap any one to reopen, even offline.</p>
+    <p class="shelf-line">Tap any talk to reopen it, even offline.</p>
     <ul id="savedList"></ul>
     <button id="exportAll" type="button">Export all (.md)</button>
   </section>
@@ -179,7 +179,7 @@
 </main>
 <script>
 const { store, download, prose, extractLinks } = window.StageTypeShared;
-const code = document.querySelector("#code"), err = document.querySelector("#err"), form = document.querySelector("#form");
+const code = document.querySelector("#code"), err = document.querySelector("#err"), form = document.querySelector("#form"), submitBtn = document.querySelector("#joinSubmit");
 const params = new URLSearchParams(location.search);
 const NOPE = "No talk is using that code right now. Check the screen and try again.";
 const setErr = (msg) => {
@@ -202,13 +202,16 @@ async function go(fromSubmit = false) {
     return;
   }
   busy = true; setErr("");
+  submitBtn.disabled = true; submitBtn.textContent = "Joining…";
   try {
     const r = await fetch("/api/join/" + c);
     if (r.ok) { location.href = "/live/" + (await r.json()).id; return; }
     setErr(r.status === 404 ? NOPE : r.status === 429 ? "Lots of phones joining at once. Try again in a few seconds." : "Couldn't reach the relay. Try again in a moment.");
+    if (r.status === 404) code.select();
   } catch { setErr("Couldn't reach the relay. Try again in a moment."); }
   code.classList.remove("shake"); void code.offsetWidth; code.classList.add("shake");
   if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  submitBtn.disabled = false; submitBtn.textContent = "Read along";
   busy = false;
 }
 form.onsubmit = (e) => { e.preventDefault(); go(true); };

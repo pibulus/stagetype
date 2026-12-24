@@ -842,7 +842,7 @@ const demoId = demoUrl.split("/live/")[1].split("?")[0];
 ok((await (await fetch(`${base}/api/room/${demoId}`, { method: "POST", headers: { "content-type": "application/json", body: "{}" } })).status) === 404, "room doesn't exist before the scan");
 // Desktop local sandbox + live mini phone preview works immediately before any phone scans (and keeps room unmaterialised)
 await lap.click("#chipPhone");
-await lap.waitForFunction(() => document.querySelector("#demoCard").dataset.tab === "phone" && document.querySelector("#miniPhoneFeed").textContent.includes("front-row seat"));
+await lap.waitForFunction(() => document.querySelector("#demoCard").dataset.tab === "phone" && document.querySelector("#miniPhoneFeed").textContent.includes("hide the plumbing"));
 ok(
   (await (await fetch(`${base}/api/room/${demoId}`, { method: "POST", headers: { "content-type": "application/json", body: "{}" } })).status) === 404,
   "demo local sandbox + Phone preview work in 1 click without allocating a server room before scan",

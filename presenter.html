@@ -17,18 +17,18 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="StageType">
     <meta property="og:url" content="https://stage.talktype.app/">
-    <meta property="og:title" content="StageType · Speak, and every phone in the room reads along.">
-    <meta property="og:description" content="Open a tab, start speaking, and give the back row a front-row seat. Floating captions over slides and OBS, a wireless phone lapel mic, and pocket notes.">
-    <meta property="og:image" content="https://stage.talktype.app/og-image.png">
+    <meta property="og:title" content="StageType · Live captions for talks, slides &amp; phones">
+    <meta property="og:description" content="Open a tab and speak. Live captions and subtitles for any screen or phone, wireless phone lapel mic, and offline notes.">
+    <meta property="og:image" content="https://stage.talktype.app/og-image.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="StageType: The room reads along. Live captions over slides, OBS, and every phone in the back row.">
+    <meta property="og:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="StageType · Speak, and every phone in the room reads along.">
-    <meta name="twitter:description" content="Open a tab, start speaking, and give the back row a front-row seat. Floating captions over slides and OBS, a wireless phone lapel mic, and pocket notes.">
-    <meta name="twitter:image" content="https://stage.talktype.app/og-image.png">
-    <meta name="twitter:image:alt" content="StageType: The room reads along. Live captions over slides, OBS, and every phone in the back row.">
+    <meta name="twitter:title" content="StageType · Live captions for talks, slides &amp; phones">
+    <meta name="twitter:description" content="Open a tab and speak. Live captions and subtitles for any screen or phone, wireless phone lapel mic, and offline notes.">
+    <meta name="twitter:image" content="https://stage.talktype.app/og-image.png?v=2">
+    <meta name="twitter:image:alt" content="StageType live captions card showing a dark stage caption bar synced to a warm-cream audience phone with room code TALK and Save notes.">
     <script defer src="https://hits.madebypablo.app/beacon.js" data-site="stage.talktype.app"></script>
     <script type="application/ld+json">
     {
@@ -1786,9 +1786,10 @@
     .skip-link:focus { left: 0.75rem; outline: 3px solid var(--focus-ring); outline-offset: 2px; }
     [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 32px; }
     @media (pointer: coarse) {
+      button, summary, .vibe-pill { min-height: 44px; }
       .back-seg { min-height: 48px; }
       [data-pview], .ticket-flip-btn, .ticket-flip-back { min-height: 44px; min-width: 44px; }
-      .toast-x { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+      .toast-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
     }
     @media (prefers-contrast: more) {
       :root, :root[data-vibe="night"] {
@@ -2115,8 +2116,8 @@
         </div>
 
         <div id="optLivePreview" class="opt-live-preview" data-style="ink" data-ring="mint" data-size="38px" data-flow="live" aria-hidden="true">
-          <span class="opt-prev-muted">Every room has a back row.</span>
-          <span>Tonight the back row reads along <span class="opt-prev-live">in its own light</span></span>
+          <span class="opt-prev-muted">Cut half the buttons on that screen.</span>
+          <span>Good tools hide the plumbing, <span class="opt-prev-live">not the point.</span></span>
         </div>
 
         <div class="opt-section">
@@ -2846,10 +2847,10 @@
       }
       if (!isLive && !isEnded) {
         const p1 = document.createElement("p");
-        p1.textContent = "Every room has a back row.";
+        p1.textContent = "Cut half the buttons on that screen.";
         const p2 = document.createElement("p");
         p2.className = "pf-fresh";
-        const { head, tail } = splitAccentTail("Phones tune their own font, size, and theme, tap lines to keep, and carry notes home.", 6);
+        const { head, tail } = splitAccentTail("Good tools hide the plumbing, not the point. Phones tune text size or dark mode and save notes offline.", 6);
         if (head) p2.append(head + " ");
         const mk = document.createElement("span");
         mk.className = "pf-accent";
@@ -4805,10 +4806,10 @@
     }
 
     const GHOST = [
-      "Every room has a back row.",
-      "Tonight the back row reads along, in its own type, own size, own light.",
-      "Speak at the desk. The words land on the phones, the ticker, the screen behind.",
-      "Somewhere in the back row, a phone lights up.",
+      "Cut half the buttons on that screen.",
+      "Good tools hide the plumbing, not the point.",
+      "Drop the clutter and people find the door.",
+      "Links and saved quotes stay right on the phone.",
     ];
     let ghostTimer = null, ghostLine = 0, ghostWord = 0;
     function ghostPaint(wordsArr, count) {
